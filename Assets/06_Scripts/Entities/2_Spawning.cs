@@ -110,18 +110,27 @@ public class Spawning : MonoBehaviour
         unsafeSpawn();
     }
 
+    /// <summary> Where new units go: the chosen spawn point, or in front of the building. </summary>
+    Vector3 getSpawnDestination()
+    {
+        if (spawnPointIndicator != null)
+            return spawnPointIndicator.transform.position;
+
+        return transform.position + transform.forward * entity.size;
+    }
+
     /// <summary> Spawn 10 units </summary>
     void unsafeSpawn()
     {
+        Vector3 destination = getSpawnDestination();
+
         for (int i = 0; i < 10; i++)
         {
             timeOfLastSpawn = Time.time;
             UnitQueue -= 1;
             ResourceController.singleton.DecrementGlobalQueue();
 
-            Vector3 direction = (
-                spawnPointIndicator.transform.position - transform.position
-            ).normalized;
+            Vector3 direction = (destination - transform.position).normalized;
 
             // Ensure we do not spawn inside the building, just pick "forward".
             if (direction == Vector3.zero)
@@ -149,7 +158,7 @@ public class Spawning : MonoBehaviour
                 Quaternion.identity
             );
             Moving movEnt = ent.GetComponent<Moving>();
-            movEnt.MoveTo(spawnPointIndicator.transform.position);
+            movEnt.MoveTo(destination);
         }
     }
 }

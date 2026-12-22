@@ -48,6 +48,7 @@ public class Health : MonoBehaviour
             entity.animator.Play("Death", 0);
 
         EntityController.singleton.Remove(entity);
+        EnemyController.singleton.Remove(entity);
         HealthBarDisplay.singleton.Remove(entity);
         Destroy(gameObject, 10f);
     }

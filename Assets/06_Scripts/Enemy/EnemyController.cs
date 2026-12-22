@@ -52,13 +52,9 @@ public class EnemyController : MonoBehaviour
         Vector3 spawnPosition = GridPlane.singleton.Grid.CellToWorld(cell);
 
         Debug.Log($"Spawning enemy on : {spawnPosition}");
-        GameObject newEnemy = Instantiate(
-            enemyPrefab,
-            spawnPosition,
-            Quaternion.identity
-        );
 
-        enemies.Add(newEnemy.GetComponent<Entity>());
+        // The entity adds itself to our enemies when it starts.
+        Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
     }
 
     private void spawnEnemies(int amountOfSpawns)
@@ -86,7 +82,12 @@ public class EnemyController : MonoBehaviour
         int enemiesCount = enemies.Count;
         for (int i = 0; i < enemiesCount; i++)
         {
-            Destroy(enemies[i].gameObject);
+            Entity enemy = enemies[i];
+
+            // Disable first, so units chasing this enemy let go of it.
+            enemy.IsEnabled = false;
+            HealthBarDisplay.singleton.Remove(enemy);
+            Destroy(enemy.gameObject);
         }
         enemies.Clear();
     }
