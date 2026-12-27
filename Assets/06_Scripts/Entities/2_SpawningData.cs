@@ -12,6 +12,12 @@ public class SpawningData : ScriptableObject
     public float Cooldown => cooldown;
 
     [SerializeField]
+    private int unitsPerSpawn = 2;
+
+    // How many units come out together, each time the cooldown is over.
+    public int UnitsPerSpawn => unitsPerSpawn;
+
+    [SerializeField]
     private int unitCost = 1;
 
     public int UnitCost => unitCost;

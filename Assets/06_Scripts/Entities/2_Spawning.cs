@@ -76,27 +76,28 @@ public class Spawning : MonoBehaviour
         if (!entity.IsEnabled || !entity.IsSelected)
             return;
 
-        if (Input.GetKeyDown(KeyCode.Alpha1)) { }
+        if (!Input.GetKeyDown(KeyCode.Q))
+            return;
 
+        if (Input.GetKey(KeyCode.LeftShift) && tryTrain(5))
+            return;
+
+        tryTrain(1);
+    }
+
+    /// <summary> Pay for units and add them to the queue. </summary>
+    /// <returns> Whether there was enough energy. </returns>
+    bool tryTrain(int amount)
+    {
         if (
-            Input.GetKeyDown(KeyCode.Q)
-            && Input.GetKey(KeyCode.LeftShift)
-            && ResourceController.singleton.TrySpendEnergy(
-                spawningData.UnitCost * 5
+            !ResourceController.singleton.TrySpendEnergy(
+                spawningData.UnitCost * amount
             )
         )
-        {
-            AddUnitToQueue(50);
-        }
-        else if (
-            Input.GetKeyDown(KeyCode.Q)
-            && ResourceController.singleton.TrySpendEnergy(
-                spawningData.UnitCost
-            )
-        )
-        {
-            AddUnitToQueue(10);
-        }
+            return false;
+
+        AddUnitToQueue(amount);
+        return true;
     }
 
     void spawn()
@@ -119,12 +120,13 @@ public class Spawning : MonoBehaviour
         return transform.position + transform.forward * entity.size;
     }
 
-    /// <summary> Spawn 10 units </summary>
+    /// <summary> Spawn the next few units from the queue. </summary>
     void unsafeSpawn()
     {
         Vector3 destination = getSpawnDestination();
+        int amount = Mathf.Min(spawningData.UnitsPerSpawn, UnitQueue);
 
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < amount; i++)
         {
             timeOfLastSpawn = Time.time;
             UnitQueue -= 1;
