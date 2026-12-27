@@ -33,7 +33,7 @@ public class EntityController : MonoBehaviour
         selection.Remove(entity);
     }
 
-    /// <summary> Set this controller to be a singleton, without destroy on load. </summary>
+    /// <summary> Set this controller to be a singleton. </summary>
     void Awake()
     {
         if (singleton != null && singleton != this)
@@ -43,7 +43,6 @@ public class EntityController : MonoBehaviour
         }
 
         singleton = this;
-        DontDestroyOnLoad(gameObject);
 
         lastClick = Time.time - 1;
     }

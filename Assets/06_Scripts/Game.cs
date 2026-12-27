@@ -96,7 +96,6 @@ public class Game : MonoBehaviour
             return;
         }
         singleton = this;
-        DontDestroyOnLoad(gameObject);
 
         setStartAndEndTime();
         ensureLayers();

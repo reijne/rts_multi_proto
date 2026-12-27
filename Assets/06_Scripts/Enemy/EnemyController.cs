@@ -18,7 +18,6 @@ public class EnemyController : MonoBehaviour
         }
 
         singleton = this;
-        DontDestroyOnLoad(gameObject);
     }
 
     public void Add(Entity entity)

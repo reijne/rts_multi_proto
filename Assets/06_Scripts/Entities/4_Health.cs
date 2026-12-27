@@ -77,6 +77,9 @@ public class Health : MonoBehaviour
         if (entity.entityData.Actor == EntityActor.enemy)
             ResourceController.singleton.AddGold(healthData.GoldReward);
 
+        if (Match.singleton != null)
+            Match.singleton.CountDeath(entity);
+
         // Leave time for the death animation, which buildings do not have.
         Destroy(gameObject, entity.animator != null ? 10f : 0f);
     }

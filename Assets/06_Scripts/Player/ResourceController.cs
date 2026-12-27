@@ -13,6 +13,9 @@ public class ResourceController : MonoBehaviour
     private int startingGold = 100;
 
     public int Gold { get; private set; }
+
+    /// <summary> All the gold we got during this match. </summary>
+    public int GoldEarned { get; private set; } = 0;
     public int GlobalQueue { get; private set; } = 0;
 
     void Awake()
@@ -24,7 +27,6 @@ public class ResourceController : MonoBehaviour
         }
 
         singleton = this;
-        DontDestroyOnLoad(gameObject);
         Gold = startingGold;
         UpdateResourceText();
     }
@@ -32,6 +34,7 @@ public class ResourceController : MonoBehaviour
     public void AddGold(int amount)
     {
         Gold += amount;
+        GoldEarned += amount;
         UpdateResourceText();
     }
 
