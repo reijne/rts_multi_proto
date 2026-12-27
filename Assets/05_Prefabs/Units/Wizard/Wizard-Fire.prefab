@@ -2374,7 +2374,11 @@ GameObject:
   m_Component:
   - component: {fileID: 4063552230360950}
   - component: {fileID: 95805638432926132}
-  - component: {fileID: 136275810615880682}
+  - component: {fileID: 4907621791387600024}
+  - component: {fileID: 3483786038884138722}
+  - component: {fileID: 6242900041126218186}
+  - component: {fileID: 2346798324087204410}
+  - component: {fileID: 2142389344449021542}
   m_Layer: 0
   m_Name: Wizard-Fire
   m_TagString: Untagged
@@ -2409,7 +2413,7 @@ Animator:
   m_GameObject: {fileID: 1953271650171834}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: bed7a092d53e7c748bd65db98cebf9d6, type: 3}
-  m_Controller: {fileID: 9100000, guid: 2890c9060ce4f6b45b4082d87f47b27e, type: 2}
+  m_Controller: {fileID: 9100000, guid: 7ecd5a229e51d114f975d07b60f61e86, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -2421,8 +2425,8 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!136 &136275810615880682
-CapsuleCollider:
+--- !u!65 &4907621791387600024
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -2439,11 +2443,61 @@ CapsuleCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.32713547
-  m_Height: 1.8772755
-  m_Direction: 1
-  m_Center: {x: 0, y: 0.99, z: 0}
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.9, z: 0.9}
+  m_Center: {x: 0, y: 0.95, z: 0}
+--- !u!114 &3483786038884138722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953271650171834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87b5f92813811418e9894df162c7f2d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entityData: {fileID: 11400000, guid: 79bb8f3647ef1a441a8fc8d3f8f5d157, type: 2}
+--- !u!114 &6242900041126218186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953271650171834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1481c728491449b0bfc32433a04938d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  movingData: {fileID: 11400000, guid: 64593f293f3460446a025db2046b199d, type: 2}
+--- !u!114 &2346798324087204410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953271650171834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d8403c494f57419992ce21870e3d48c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fightingData: {fileID: 11400000, guid: c072cedfad9440f478b44490d1d99890, type: 2}
+--- !u!114 &2142389344449021542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953271650171834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0f039bd37957479f820d2fe9538c47d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  healthData: {fileID: 11400000, guid: 18a987cd24f46484b86a9f5b8f52fef8, type: 2}
 --- !u!1 &1956949540428108
 GameObject:
   m_ObjectHideFlags: 0
