@@ -21,25 +21,29 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     int maximumAlive = 12;
 
-    [Tooltip("Optional: every second group guards this spot instead.")]
+    [Tooltip(
+        "Every group walks past one of these spots, or goes straight to the player."
+    )]
     [SerializeField]
-    Transform guardPoint;
+    Transform[] routes = { };
 
-    [SerializeField]
-    int maximumGuards = 4;
+    class Attacker
+    {
+        public Entity unit;
 
-    // Units on their way to the player, and units sent to the guard point.
-    readonly List<Entity> attackers = new List<Entity>();
-    readonly List<Entity> guards = new List<Entity>();
+        // Where to go first, before attacking the player.
+        public Vector3? via;
+    }
+
+    readonly List<Attacker> attackers = new List<Attacker>();
 
     const float secondsBetweenOrders = 2f;
-    const float closeToGuardPoint = 5f;
+    const float closeToRoute = 8f;
 
     Entity entity;
     Spawning spawning;
     float nextAttack;
     float nextOrders;
-    bool guardsAreNext = false;
 
     void Start()
     {
@@ -68,66 +72,61 @@ public class EnemyAttacks : MonoBehaviour
 
     void sendGroup()
     {
-        attackers.RemoveAll(isDead);
-        guards.RemoveAll(isDead);
-
-        bool sendGuards =
-            guardPoint != null
-            && guardsAreNext
-            && guards.Count < maximumGuards;
-        guardsAreNext = !guardsAreNext;
-
-        Vector3? destination = sendGuards
-            ? guardPoint.position
-            : getPlayerPosition(transform.position);
+        attackers.RemoveAll(attacker => isDead(attacker.unit));
 
         // The player has nothing left to attack.
-        if (destination == null)
+        if (getPlayerPosition(transform.position) == null)
             return;
 
-        int alive = attackers.Count + guards.Count;
-        int amount = Mathf.Min(unitsPerAttack, maximumAlive - alive);
+        sendAttackers();
+    }
 
+    /// <summary> How many of these units can leave, without going over the limit. </summary>
+    int limit(int amount) =>
+        Mathf.Clamp(maximumAlive - attackers.Count, 0, amount);
+
+    void sendAttackers()
+    {
+        // One extra, for going straight to the player.
+        int route = Random.Range(0, routes.Length + 1);
+        Vector3? via = route < routes.Length ? routes[route].position : null;
+        Vector3 destination =
+            via ?? getPlayerPosition(transform.position).Value;
+
+        int amount = limit(unitsPerAttack);
         for (int i = 0; i < amount; i++)
-        {
-            Entity unit = spawning.SpawnUnit(destination.Value);
-            (sendGuards ? guards : attackers).Add(unit);
+            addAttacker(spawning.SpawnUnit(destination), via);
+    }
 
-            // Attackers have no spot to walk back to.
-            unit.fighting.Post = sendGuards ? destination : null;
-        }
+    void addAttacker(Entity unit, Vector3? via)
+    {
+        // Attackers have no spot to walk back to.
+        unit.fighting.Post = null;
+        attackers.Add(new Attacker { unit = unit, via = via });
     }
 
     /// <summary> After a fight units stand still, so send them on their way again. </summary>
     void giveOrders()
     {
-        foreach (Entity attacker in attackers)
+        foreach (Attacker attacker in attackers)
         {
-            if (!isFree(attacker))
+            if (isDead(attacker.unit) || attacker.unit.fighting.IsFighting)
                 continue;
 
-            Vector3? target = getPlayerPosition(attacker.transform.position);
-            if (target != null)
-                attacker.moving.MoveTo(target.Value);
-        }
-
-        foreach (Entity guard in guards)
-        {
+            Vector3 position = attacker.unit.transform.position;
             if (
-                isFree(guard)
-                && Vector3.Distance(
-                    guard.transform.position,
-                    guardPoint.position
-                ) > closeToGuardPoint
+                attacker.via != null
+                && Vector3.Distance(position, attacker.via.Value) < closeToRoute
             )
-                guard.moving.MoveTo(guardPoint.position);
+                attacker.via = null;
+
+            Vector3? target = attacker.via ?? getPlayerPosition(position);
+            if (target != null)
+                attacker.unit.moving.MoveTo(target.Value);
         }
     }
 
     static bool isDead(Entity unit) => unit == null || !unit.IsEnabled;
-
-    static bool isFree(Entity unit) =>
-        !isDead(unit) && !unit.fighting.IsFighting;
 
     /// <summary> The nearest player building, or the nearest unit when there are none. </summary>
     static Vector3? getPlayerPosition(Vector3 from)
