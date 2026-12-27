@@ -67,7 +67,8 @@ public class MinimapSymbols : MaskableGraphic
             return;
 
         foreach (CapturePoint point in capturePoints)
-            drawCapturePoint(mesh, point);
+            if (FogOfWar.IsExplored(point.transform.position))
+                drawCapturePoint(mesh, point);
 
         drawEntities(mesh, EnemyController.singleton.Enemies, enemyColor);
         drawEntities(mesh, EntityController.singleton.entities, playerColor);
@@ -85,6 +86,9 @@ public class MinimapSymbols : MaskableGraphic
 
         foreach (Entity entity in entities)
         {
+            if (entity.IsHidden)
+                continue;
+
             Color shown = entity.IsSelected ? selectedColor : color;
             if (isBlinking && isInFight(entity))
                 shown = fightingColor;

@@ -67,7 +67,7 @@ public class HealthBarDisplay : MonoBehaviour
         for (int i = 0; i < tracked.Count; i++)
         {
             var ent = tracked[i];
-            if (!ent.IsEnabled)
+            if (!ent.IsEnabled || !FogOfWar.IsVisible(ent.transform.position))
                 continue;
 
             // Width/height in world units

@@ -13,6 +13,10 @@ public class Minimap : MonoBehaviour, IPointerDownHandler, IDragHandler
     [SerializeField]
     RawImage picture;
 
+    [Tooltip("Covers what the player has not discovered yet.")]
+    [SerializeField]
+    RawImage fog;
+
     [SerializeField]
     int pictureSize = 512;
 
@@ -26,6 +30,10 @@ public class Minimap : MonoBehaviour, IPointerDownHandler, IDragHandler
         yield return null;
         picture.texture = takePicture();
         picture.color = Color.white;
+
+        fog.enabled = FogOfWar.singleton != null;
+        if (fog.enabled)
+            fog.texture = FogOfWar.singleton.Texture;
     }
 
     void OnDestroy()

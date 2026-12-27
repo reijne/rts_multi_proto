@@ -30,4 +30,9 @@ public class EntityData : ScriptableObject
     [SerializeField]
     private KeyCode selectKey = KeyCode.None;
     public KeyCode SelectKey => selectKey;
+
+    [Tooltip("How far it lifts the fog of war, in meters.")]
+    [SerializeField]
+    private float visionRange = 18f;
+    public float VisionRange => visionRange;
 }

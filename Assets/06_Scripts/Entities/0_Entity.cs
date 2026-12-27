@@ -39,6 +39,25 @@ public class Entity : MonoBehaviour
     }
     public event Action onDisable;
 
+    Renderer[] renderers;
+    bool isHidden = false;
+
+    /// <summary> Whether the fog of war covers this entity. </summary>
+    public bool IsHidden
+    {
+        get => isHidden;
+        set
+        {
+            if (isHidden == value)
+                return;
+
+            isHidden = value;
+            renderers ??= GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer renderer in renderers)
+                renderer.forceRenderingOff = value;
+        }
+    }
+
     void Awake()
     {
         collider = GetComponent<BoxCollider>();

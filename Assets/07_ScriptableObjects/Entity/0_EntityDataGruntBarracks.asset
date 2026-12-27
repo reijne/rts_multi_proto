@@ -15,3 +15,5 @@ MonoBehaviour:
   actor: 0
   displayName: Grunt barracks
   icon: {fileID: 21300000, guid: caecae98b6bd4954994224e933f0b12c, type: 3}
+  selectKey: 0
+  visionRange: 30
