@@ -169,17 +169,17 @@ public class EnemyAttacks : MonoBehaviour
         Vector3 destination =
             via ?? getPlayerPosition(transform.position).Value;
 
+        attacks++;
+        SpawningData strongUnit = getStrongUnit();
+        if (strongUnit != null && limit(1) > 0)
+            addAttacker(spawning.SpawnUnit(strongUnit, destination), via);
+
         int amount = limit(getGroupSize());
         for (int i = 0; i < amount; i++)
             addAttacker(
                 spawning.SpawnUnit(spawning.units[0], destination),
                 via
             );
-
-        attacks++;
-        SpawningData strongUnit = getStrongUnit();
-        if (strongUnit != null)
-            addAttacker(spawning.SpawnUnit(strongUnit, destination), via);
     }
 
     /// <returns> Nothing when none comes along with this attack. </returns>
