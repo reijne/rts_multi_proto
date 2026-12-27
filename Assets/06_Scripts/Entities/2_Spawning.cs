@@ -57,7 +57,6 @@ public class Spawning : MonoBehaviour
 
     void Update()
     {
-        handleMouse();
         handleKeyboard();
     }
 
@@ -75,15 +74,9 @@ public class Spawning : MonoBehaviour
         );
     }
 
-    void handleMouse()
-    {
-        if (
-            entity.IsSelected
-            && Input.GetMouseButtonDown(1)
-            && !Game.IsCursorOnInterface
-        )
-            Game.GetHit().ifJust(updateSpawnPointIndicator);
-    }
+    /// <summary> Units that come out from now on go here. </summary>
+    public void SetGatheringPoint(Vector3 spot) =>
+        updateSpawnPointIndicator(spot);
 
     public void AddUnitToQueue(SpawningData unit, int amount)
     {

@@ -110,11 +110,21 @@ public class EntityController : MonoBehaviour
             && selection.Count > 0
             && !Game.IsCursorOnInterface
         )
-            Game.GetHit().ifJust(MoveSelection);
+            Game.GetHit().ifJust(OrderSelection);
     }
 
-    /// <summary> Send the selected units somewhere, Shift adds it to their route. </summary>
-    public void MoveSelection(Vector3 hit)
+    /// <summary> Send the selected units somewhere, and the ones buildings train. </summary>
+    public void OrderSelection(Vector3 hit)
+    {
+        foreach (Entity entity in selection)
+            if (entity.TryGetComponent(out Spawning building))
+                building.SetGatheringPoint(hit);
+
+        moveSelection(hit);
+    }
+
+    /// <summary> Shift adds the spot to the route of the units. </summary>
+    void moveSelection(Vector3 hit)
     {
         Vector3 desiredLocation = GridPlane.singleton.Grid.GetCellCenterWorld(
             GridPlane.singleton.Grid.WorldToCell(hit)
