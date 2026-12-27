@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: 4_HealthDataLich
   m_EditorClassIdentifier: 
   health: 150
-  goldReward: 25
+  goldReward: 35

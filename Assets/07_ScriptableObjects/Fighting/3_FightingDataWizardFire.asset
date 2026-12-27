@@ -15,8 +15,8 @@ MonoBehaviour:
   ranges:
     attack: 7
     vision: 12
-  damage: 40
-  cooldown: 3
+  damage: 50
+  cooldown: 2.5
   callDistance: 12
   passOnCalls: 0
   chaseDistance: 25

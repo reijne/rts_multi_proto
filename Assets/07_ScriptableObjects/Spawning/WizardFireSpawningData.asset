@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cooldown: 6
   unitsPerSpawn: 1
-  unitCost: 30
+  unitCost: 20
   spawnPointIndicatorPrefab: {fileID: 4840034898353675931, guid: 3c2f94c542c3a416fa93d35a2faa1eec, type: 3}
   entityPrefab: {fileID: 1953271650171834, guid: f0f1e1a2e44464eb5a8e59788cdf1695, type: 3}

@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: 4_HealthDataGolem
   m_EditorClassIdentifier: 
   health: 1000
-  goldReward: 60
+  goldReward: 100

@@ -15,7 +15,7 @@ MonoBehaviour:
   ranges:
     attack: 7
     vision: 12
-  damage: 50
+  damage: 60
   cooldown: 3
   callDistance: 12
   passOnCalls: 0
@@ -23,7 +23,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 4099116530754549128, guid: ef0ea3585a22cd142ac2b2e7c92e7ce3, type: 3}
   secondsToRelease: 0.4
   splashRadius: 0
-  buildingDamageMultiplier: 3
+  buildingDamageMultiplier: 4
   slowedSpeed: 1
   secondsSlowed: 3
   releaseSound: 13

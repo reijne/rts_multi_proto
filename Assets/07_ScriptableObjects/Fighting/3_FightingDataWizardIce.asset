@@ -22,7 +22,7 @@ MonoBehaviour:
   chaseDistance: 25
   projectilePrefab: {fileID: 774112788744895689, guid: eaaf49fe37d3554438086a1807bdd03d, type: 3}
   secondsToRelease: 0.4
-  splashRadius: 0
+  splashRadius: 2.5
   buildingDamageMultiplier: 1
   slowedSpeed: 0.5
   secondsSlowed: 4
