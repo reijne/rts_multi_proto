@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class EnemyController : MonoBehaviour
 {
@@ -42,37 +43,113 @@ public class EnemyController : MonoBehaviour
         enemies.Remove(entity);
     }
 
-    private void spawnEnemy(Vector3 minimum, Vector3 maximum)
+    private void spawnEnemy(Vector3? playerPosition)
     {
-        // Pick a random cell coordinate
-        int randX = UnityEngine.Random.Range(0, GridPlane.singleton.GridSize.x);
-        int randZ = UnityEngine.Random.Range(0, GridPlane.singleton.GridSize.y);
+        // Many cells are water, trees or hills, so try a few.
+        for (int attempt = 0; attempt < 50; attempt++)
+        {
+            if (
+                !tryGetWalkableSpot(
+                    getRandomCell(),
+                    playerPosition,
+                    out Vector3 spot
+                )
+            )
+                continue;
 
-        Vector3Int cell = new Vector3Int(randX, 0, randZ);
-        Vector3 spawnPosition = GridPlane.singleton.Grid.CellToWorld(cell);
+            // The entity adds itself to our enemies when it starts.
+            Instantiate(enemyPrefab, spot, Quaternion.identity);
+            return;
+        }
 
-        Debug.Log($"Spawning enemy on : {spawnPosition}");
+        Debug.LogWarning("EnemyController: found no walkable spot for an enemy.");
+    }
 
-        // The entity adds itself to our enemies when it starts.
-        Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+    private Vector3Int getRandomCell()
+    {
+        Vector2Int size = GridPlane.singleton.GridSize;
+        return new Vector3Int(
+            UnityEngine.Random.Range(0, size.x),
+            0,
+            UnityEngine.Random.Range(0, size.y)
+        );
+    }
+
+    /// <summary>
+    ///     Find the spot in this cell where an enemy can stand, and walk to the player.
+    /// </summary>
+    /// <returns> Whether there is such a spot. </returns>
+    private bool tryGetWalkableSpot(
+        Vector3Int cell,
+        Vector3? playerPosition,
+        out Vector3 spot
+    )
+    {
+        spot = Vector3.zero;
+
+        // Look down from above, so we land on top of plateaus and bridges.
+        Vector3 above =
+            GridPlane.singleton.Grid.GetCellCenterWorld(cell)
+            + Vector3.up * 200f;
+
+        if (
+            !Physics.Raycast(
+                above,
+                Vector3.down,
+                out RaycastHit ground,
+                Mathf.Infinity,
+                Layers.Environment
+            )
+            || !NavMesh.SamplePosition(
+                ground.point,
+                out NavMeshHit walkable,
+                1f,
+                NavMesh.AllAreas
+            )
+        )
+            return false;
+
+        spot = walkable.position;
+        if (playerPosition == null)
+            return true;
+
+        NavMeshPath path = new NavMeshPath();
+        NavMesh.CalculatePath(
+            spot,
+            playerPosition.Value,
+            NavMesh.AllAreas,
+            path
+        );
+
+        return path.status == NavMeshPathStatus.PathComplete;
+    }
+
+    /// <summary> Walkable ground next to any of the player's units or buildings. </summary>
+    private Vector3? getPlayerPosition()
+    {
+        foreach (Entity entity in EntityController.singleton.entities)
+        {
+            if (
+                NavMesh.SamplePosition(
+                    entity.transform.position,
+                    out NavMeshHit spot,
+                    entity.size,
+                    NavMesh.AllAreas
+                )
+            )
+                return spot.position;
+        }
+
+        return null;
     }
 
     private void spawnEnemies(int amountOfSpawns)
     {
-        // First and last valid cell positions
-        Vector3Int minCell = new Vector3Int(0, 0, 0);
-        Vector3Int maxCell = new Vector3Int(
-            GridPlane.singleton.GridSize.x - 1,
-            0,
-            GridPlane.singleton.GridSize.y - 1
-        );
-
-        Vector3 minWorld = GridPlane.singleton.Grid.CellToWorld(minCell);
-        Vector3 maxWorld = GridPlane.singleton.Grid.CellToWorld(maxCell);
+        Vector3? playerPosition = getPlayerPosition();
 
         for (int i = 0; i < amountOfSpawns; i++)
         {
-            spawnEnemy(minWorld, maxWorld);
+            spawnEnemy(playerPosition);
         }
     }
 
