@@ -82,12 +82,12 @@ public class Game : MonoBehaviour
     // private Camera mainCamera;
     // public Camera MainCamera => mainCamera??= Camera.main;
 
-    // Variables for stopping the game automatically, only in the Unity editor.
-    private DateTime start;
+    [Tooltip(
+        "A match stops by itself after this time, only in the Unity editor."
+    )]
     public int editorRuntimeInMinutes = 30;
-    private TimeSpan maximumRuntime;
 
-    /// <summary> Set controller to be a singleton, and capture starting time. </summary>
+    /// <summary> Set controller to be a singleton. </summary>
     void Awake()
     {
         if (singleton != null && singleton != this)
@@ -97,18 +97,7 @@ public class Game : MonoBehaviour
         }
         singleton = this;
 
-        setStartAndEndTime();
         ensureLayers();
-    }
-
-    void setStartAndEndTime()
-    {
-        start = DateTime.Now;
-        maximumRuntime = new TimeSpan(
-            hours: 0,
-            minutes: editorRuntimeInMinutes,
-            seconds: 0
-        );
     }
 
     /// <summary> Access custom layer to ensure Layers class instantiates. </summary>
@@ -128,12 +117,11 @@ public class Game : MonoBehaviour
     /// <summary> Stop the game, when we have exceeded the configured runtime. </summary>
     void ExitWhenRuntimeExceeded()
     {
-        if (DateTime.Now - start > maximumRuntime)
-        {
+        // Only counts the time that is played, so a break never ends a match.
+        if (Time.timeSinceLevelLoad > editorRuntimeInMinutes * 60f)
             Quit(
-                $"Maximum runtime reached. Exiting the game. runtime: {maximumRuntime}"
+                $"Maximum runtime reached. Exiting the game. runtime: {editorRuntimeInMinutes} minutes"
             );
-        }
     }
 
     /// <summary> Whether a click would hit a button, instead of the world behind it. </summary>
@@ -152,9 +140,7 @@ public class Game : MonoBehaviour
         Ray ray = Camera.main.ScreenPointToRay(mousePosition);
 
         // No distance limit: zoomed out, the ground can be over 100 m away.
-        if (
-            Physics.Raycast(ray, out hit, Mathf.Infinity, Layers.Environment)
-        )
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, Layers.Environment))
         {
             if (hit.transform != null)
             {
