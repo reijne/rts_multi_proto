@@ -9,6 +9,9 @@ public class Fighting : MonoBehaviour
     float lastAttackTime = Mathf.NegativeInfinity;
     Entity currentTargetEnemy;
 
+    public bool IsFighting =>
+        currentTargetEnemy != null && currentTargetEnemy.IsEnabled;
+
     bool drawGizmos = false;
 
     void Start()

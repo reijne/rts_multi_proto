@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: -6030689920046295448}
   - component: {fileID: 8926592233282884272}
   - component: {fileID: 3847358493556426078}
+  - component: {fileID: 7370367304572386966}
   m_Layer: 7
   m_Name: grunt_barracks
   m_TagString: Untagged
@@ -168,6 +169,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healthData: {fileID: 11400000, guid: 9053c52aa1b3fff49a4a43801961ca9a, type: 2}
+--- !u!114 &7370367304572386966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1275909538635612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0150bf43f4d64b4bab8ce65d19634ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  firstAttackAfter: 45
+  secondsBetweenAttacks: 20
+  unitsPerAttack: 2
+  maximumAlive: 12
+  guardPoint: {fileID: 0}
+  maximumGuards: 4
 --- !u!1001 &5612246826989866220
 PrefabInstance:
   m_ObjectHideFlags: 0

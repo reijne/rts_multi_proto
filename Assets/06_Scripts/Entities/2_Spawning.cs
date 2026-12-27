@@ -132,35 +132,41 @@ public class Spawning : MonoBehaviour
             UnitQueue -= 1;
             ResourceController.singleton.DecrementGlobalQueue();
 
-            Vector3 direction = (destination - transform.position).normalized;
-
-            // Ensure we do not spawn inside the building, just pick "forward".
-            if (direction == Vector3.zero)
-                direction = transform.forward;
-
-            // Half extents of the building in world space
-            Vector3 halfExtents = entity.collider.bounds.size / 1.8f;
-
-            // Build the offset: only use X and Z, match Y with current position
-            Vector3 spawnOffset = new Vector3(
-                direction.x * halfExtents.x,
-                transform.position.y, // Height of the building.
-                direction.z * halfExtents.z
-            );
-
-            // Final spawn point is the building position + offset
-            Vector3 instantiatePosition = transform.position + spawnOffset;
-
-            // Match Y with the building's base Y
-            instantiatePosition.y = 0;
-
-            GameObject ent = Instantiate(
-                spawningData.EntityPrefab,
-                instantiatePosition,
-                Quaternion.identity
-            );
-            Moving movEnt = ent.GetComponent<Moving>();
-            movEnt.MoveTo(destination);
+            SpawnUnit(destination);
         }
+    }
+
+    /// <summary> Place one unit outside the building, and send it on its way. </summary>
+    public Entity SpawnUnit(Vector3 destination)
+    {
+        Vector3 direction = (destination - transform.position).normalized;
+
+        // Ensure we do not spawn inside the building, just pick "forward".
+        if (direction == Vector3.zero)
+            direction = transform.forward;
+
+        // Half extents of the building in world space
+        Vector3 halfExtents = entity.collider.bounds.size / 1.8f;
+
+        // Build the offset: only use X and Z, match Y with current position
+        Vector3 spawnOffset = new Vector3(
+            direction.x * halfExtents.x,
+            transform.position.y, // Height of the building.
+            direction.z * halfExtents.z
+        );
+
+        // Final spawn point is the building position + offset
+        Vector3 instantiatePosition = transform.position + spawnOffset;
+
+        // Match Y with the building's base Y
+        instantiatePosition.y = 0;
+
+        GameObject ent = Instantiate(
+            spawningData.EntityPrefab,
+            instantiatePosition,
+            Quaternion.identity
+        );
+        ent.GetComponent<Moving>().MoveTo(destination);
+        return ent.GetComponent<Entity>();
     }
 }
