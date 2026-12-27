@@ -56,6 +56,7 @@ public class EntityController : MonoBehaviour
     void LateUpdate()
     {
         EntitySelectionDisplay.singleton.DrawForEntities(selection);
+        EntitySelectionDisplay.singleton.DrawRoutes(selection);
     }
 
     void OnGUI()
@@ -125,7 +126,14 @@ public class EntityController : MonoBehaviour
         if (movingSelection.Count == 0)
             return;
 
-        moveSelectionInFormation(desiredLocation, movingSelection);
+        bool isNextInRoute =
+            Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+
+        moveSelectionInFormation(
+            desiredLocation,
+            movingSelection,
+            isNextInRoute
+        );
     }
 
     Vector3 getFormationOffset(
@@ -142,7 +150,12 @@ public class EntityController : MonoBehaviour
         return new Vector3(offsetX, 0, offsetZ);
     }
 
-    void moveSelectionInFormation(Vector3 hit, List<Moving> movingSelection)
+    /// <param name="isNextInRoute"> Finish the current orders first. </param>
+    void moveSelectionInFormation(
+        Vector3 hit,
+        List<Moving> movingSelection,
+        bool isNextInRoute
+    )
     {
         Vector3[] destinations = new Vector3[movingSelection.Count];
         int formationRadius = Mathf.CeilToInt(
@@ -160,7 +173,10 @@ public class EntityController : MonoBehaviour
 
         for (int i = 0; i < movingSelection.Count; i++)
         {
-            movingSelection[i].MoveTo(destinations[i]);
+            if (isNextInRoute)
+                movingSelection[i].AddToRoute(destinations[i]);
+            else
+                movingSelection[i].MoveTo(destinations[i]);
         }
     }
 

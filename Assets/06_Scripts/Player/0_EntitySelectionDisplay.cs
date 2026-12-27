@@ -8,14 +8,20 @@ public class EntitySelectionDisplay : MonoBehaviour
 
     static Mesh boxMesh;
     static Mesh ringMesh;
+    static Mesh lineMesh;
 
     readonly List<Matrix4x4> matrices = new(1023);
+    readonly List<Matrix4x4> routeSpots = new();
+    readonly List<Matrix4x4> routeLines = new();
     readonly Dictionary<Color32, Material> materials = new();
 
     Quaternion rotation = Quaternion.identity;
 
     const float innerDefault = 0.8f;
     const float outerDefault = 1f;
+
+    const float routeSpotSize = 0.45f;
+    const float routeLineWidth = 0.08f;
 
     // Draw above the ground, since roads lie up to 5 cm on top of it.
     static readonly Vector3 lift = new(0f, 0.1f, 0f);
@@ -132,6 +138,29 @@ public class EntitySelectionDisplay : MonoBehaviour
         return m;
     }
 
+    /// <summary> A flat strip along Z, one long and one wide. </summary>
+    Mesh makeLineMesh()
+    {
+        var mesh = new Mesh { name = "RouteLine" };
+        mesh.SetVertices(
+            new List<Vector3>
+            {
+                new(-0.5f, 0f, -0.5f),
+                new(-0.5f, 0f, 0.5f),
+                new(0.5f, 0f, 0.5f),
+                new(0.5f, 0f, -0.5f),
+            }
+        );
+        mesh.SetUVs(
+            0,
+            new List<Vector2> { new(0, 0), new(0, 1), new(1, 1), new(1, 0) }
+        );
+        mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
     Material makeMaterial(Color color)
     {
         Material material = new Material(baseMaterial);
@@ -180,6 +209,9 @@ public class EntitySelectionDisplay : MonoBehaviour
 
         if (!boxMesh)
             boxMesh = makeBoxOutlineMesh();
+
+        if (!lineMesh)
+            lineMesh = makeLineMesh();
     }
 
     void drawMatrices(List<Matrix4x4> matrices, Mesh mesh, Material material)
@@ -193,6 +225,62 @@ public class EntitySelectionDisplay : MonoBehaviour
             UnityEngine.Rendering.ShadowCastingMode.Off,
             false
         );
+    }
+
+    /// <summary> Show where units go that have more than one spot to walk to. </summary>
+    public void DrawRoutes(List<Entity> entities)
+    {
+        routeSpots.Clear();
+        routeLines.Clear();
+
+        foreach (Entity entity in entities)
+        {
+            Moving moving = entity.moving;
+            if (moving == null || moving.Route.Count == 0)
+                continue;
+
+            Vector3 from = entity.transform.position;
+            if (moving.Destination != null)
+                from = addToRoute(from, moving.Destination.Value);
+
+            foreach (Vector3 spot in moving.Route)
+                from = addToRoute(from, spot);
+        }
+
+        // More than this does not fit in one call, and is not readable either.
+        limit(routeSpots);
+        limit(routeLines);
+
+        if (routeSpots.Count == 0)
+            return;
+
+        Material material = getMaterial(Color.white);
+        drawMatrices(routeSpots, ringMesh, material);
+        drawMatrices(routeLines, lineMesh, material);
+    }
+
+    Vector3 addToRoute(Vector3 from, Vector3 to)
+    {
+        Vector3 way = to - from;
+        if (way.sqrMagnitude > 0.01f)
+            routeLines.Add(
+                Matrix4x4.TRS(
+                    from + way / 2f + lift,
+                    Quaternion.LookRotation(way),
+                    new Vector3(routeLineWidth, 1f, way.magnitude)
+                )
+            );
+
+        routeSpots.Add(
+            Matrix4x4.TRS(to + lift, rotation, Vector3.one * routeSpotSize)
+        );
+        return to;
+    }
+
+    static void limit(List<Matrix4x4> matrices)
+    {
+        if (matrices.Count > 1023)
+            matrices.RemoveRange(1023, matrices.Count - 1023);
     }
 
     public void DrawForEntities(List<Entity> entities) =>

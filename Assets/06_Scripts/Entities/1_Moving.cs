@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -10,6 +11,20 @@ public class Moving : MonoBehaviour
 
     GameObject moveIndicator;
     MovingTarget? movingTarget;
+
+    // The spot we were sent to. After a fight on the way we continue to it.
+    Vector3? destination;
+
+    // Where to go after that.
+    readonly List<Vector3> route = new List<Vector3>();
+
+    // We left our route to follow an enemy.
+    bool isOffRoute = false;
+
+    // Close enough to a spot halfway the route to go to the next one.
+    const float closeToRoute = 1.5f;
+    const float closeToDestination = 0.2f;
+
     Vector3Int gridPosition;
 
     public bool IsChasing => movingTarget.HasValue;
@@ -17,6 +32,11 @@ public class Moving : MonoBehaviour
     public bool IsWalking =>
         entity.IsEnabled
         && (navMeshAgent.pathPending || navMeshAgent.velocity.magnitude > 0.5f);
+
+    public Vector3? Destination => destination;
+
+    /// <summary> Where this unit goes after its destination. </summary>
+    public IReadOnlyList<Vector3> Route => route;
 
     void Awake()
     {
@@ -62,22 +82,66 @@ public class Moving : MonoBehaviour
         if (!entity.IsEnabled)
             return;
 
+        route.Clear();
+        walkTo(dest);
+    }
+
+    /// <summary> Go to a spot after all the ones we are already going to. </summary>
+    public void AddToRoute(Vector3 dest)
+    {
+        if (!entity.IsEnabled)
+            return;
+
+        route.Add(dest);
+        if (destination == null && !isOffRoute)
+            continueRoute();
+    }
+
+    void walkTo(Vector3 dest)
+    {
         // This order replaces the enemy we were chasing.
         removeMovingTarget(false);
+        isOffRoute = false;
+        destination = dest;
 
         navMeshAgent.SetDestination(dest);
         navMeshAgent.stoppingDistance = movingData.StoppingDistance;
         updateMoveIndicator(dest);
     }
 
-    /// <summary> Stand still if we were following an enemy, other orders continue. </summary>
+    /// <summary> Continue where we were going, or stand still when we were not. </summary>
+    void continueRoute()
+    {
+        if (destination == null && route.Count > 0)
+        {
+            destination = route[0];
+            route.RemoveAt(0);
+        }
+
+        if (destination != null)
+            walkTo(destination.Value);
+        else
+            navMeshAgent.ResetPath();
+    }
+
+    /// <summary> Go back to our own orders if we were following an enemy. </summary>
     public void StopChasing()
     {
-        if (!entity.IsEnabled || !IsChasing)
+        if (!entity.IsEnabled || !isOffRoute)
             return;
 
         removeMovingTarget(false);
-        navMeshAgent.ResetPath();
+        isOffRoute = false;
+        continueRoute();
+    }
+
+    bool hasArrived()
+    {
+        float closeEnough = route.Count > 0 ? closeToRoute : closeToDestination;
+
+        return !navMeshAgent.pathPending
+            && navMeshAgent.remainingDistance
+                <= navMeshAgent.stoppingDistance + closeEnough;
     }
 
     void updateMoveIndicator(Vector3 dest)
@@ -98,6 +162,7 @@ public class Moving : MonoBehaviour
             && movingTarget.Value.entity == newTarget.entity;
 
         movingTarget = newTarget;
+        isOffRoute = true;
         navMeshAgent.stoppingDistance = newTarget.closeEnoughDistance;
 
         // Remove the target if it is disabled and that is still the target.
@@ -124,6 +189,12 @@ public class Moving : MonoBehaviour
             );
             navMeshAgent.SetDestination(target);
             updateMoveIndicator(target);
+        }
+        else if (destination != null && !isOffRoute && hasArrived())
+        {
+            destination = null;
+            if (route.Count > 0)
+                continueRoute();
         }
 
         SetMoving(navMeshAgent.velocity.magnitude > 0);
