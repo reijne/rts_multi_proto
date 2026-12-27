@@ -12641,7 +12641,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   resourceText: {fileID: 2003557053}
   globalQueueText: {fileID: 1098198658}
-  startingGold: 130
+  startingGold: 160
 --- !u!114 &405473996
 MonoBehaviour:
   m_ObjectHideFlags: 0
