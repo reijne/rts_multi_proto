@@ -144,7 +144,10 @@ public class Game : MonoBehaviour
         RaycastHit hit;
         Ray ray = Camera.main.ScreenPointToRay(mousePosition);
 
-        if (Physics.Raycast(ray, out hit, 100f, Layers.Environment))
+        // No distance limit: zoomed out, the ground can be over 100 m away.
+        if (
+            Physics.Raycast(ray, out hit, Mathf.Infinity, Layers.Environment)
+        )
         {
             if (hit.transform != null)
             {
