@@ -27,6 +27,15 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     Transform[] routes = { };
 
+    [Header("Portal, optional")]
+    [Tooltip("Adds one unit to every attack while it belongs to the enemy.")]
+    [SerializeField]
+    CapturePoint portal;
+
+    [Tooltip("Groups also go and hold the portal, until this many are there.")]
+    [SerializeField]
+    int maximumGuards = 4;
+
     class Attacker
     {
         public Entity unit;
@@ -36,6 +45,7 @@ public class EnemyAttacks : MonoBehaviour
     }
 
     readonly List<Attacker> attackers = new List<Attacker>();
+    readonly List<Entity> guards = new List<Entity>();
 
     const float secondsBetweenOrders = 2f;
     const float closeToRoute = 8f;
@@ -73,17 +83,45 @@ public class EnemyAttacks : MonoBehaviour
     void sendGroup()
     {
         attackers.RemoveAll(attacker => isDead(attacker.unit));
+        guards.RemoveAll(isDead);
 
         // The player has nothing left to attack.
         if (getPlayerPosition(transform.position) == null)
             return;
 
-        sendAttackers();
+        // Not predictable, so the player has to scout.
+        bool sendToPortal =
+            portal != null
+            && guards.Count < maximumGuards
+            && Random.value < 0.5f;
+
+        if (sendToPortal)
+            sendGuards();
+        else
+            sendAttackers();
+
+        if (portal != null && portal.Owner == EntityActor.enemy)
+            sendFromPortal();
     }
 
     /// <summary> How many of these units can leave, without going over the limit. </summary>
     int limit(int amount) =>
-        Mathf.Clamp(maximumAlive - attackers.Count, 0, amount);
+        Mathf.Clamp(maximumAlive - attackers.Count - guards.Count, 0, amount);
+
+    void sendGuards()
+    {
+        int amount = limit(
+            Mathf.Min(unitsPerAttack, maximumGuards - guards.Count)
+        );
+
+        for (int i = 0; i < amount; i++)
+        {
+            Vector3 spot = portal.GetRandomSpot();
+            Entity guard = spawning.SpawnUnit(spot);
+            guard.fighting.Post = spot;
+            guards.Add(guard);
+        }
+    }
 
     void sendAttackers()
     {
@@ -96,6 +134,15 @@ public class EnemyAttacks : MonoBehaviour
         int amount = limit(unitsPerAttack);
         for (int i = 0; i < amount; i++)
             addAttacker(spawning.SpawnUnit(destination), via);
+    }
+
+    void sendFromPortal()
+    {
+        if (limit(1) == 0)
+            return;
+
+        Vector3 destination = getPlayerPosition(portal.Exit).Value;
+        addAttacker(spawning.SpawnUnitAt(portal.Exit, destination), null);
     }
 
     void addAttacker(Entity unit, Vector3? via)

@@ -161,9 +161,15 @@ public class Spawning : MonoBehaviour
         // Match Y with the building's base Y
         instantiatePosition.y = 0;
 
+        return SpawnUnitAt(instantiatePosition, destination);
+    }
+
+    /// <summary> Place one unit anywhere on the map, and send it on its way. </summary>
+    public Entity SpawnUnitAt(Vector3 position, Vector3 destination)
+    {
         GameObject ent = Instantiate(
             spawningData.EntityPrefab,
-            instantiatePosition,
+            position,
             Quaternion.identity
         );
         ent.GetComponent<Moving>().MoveTo(destination);
