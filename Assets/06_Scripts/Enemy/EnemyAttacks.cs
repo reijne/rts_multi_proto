@@ -17,24 +17,39 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     int unitsPerAttack = 2;
 
+    [Tooltip("After every so many seconds, groups are one unit bigger.")]
+    [SerializeField]
+    float secondsToGrow = 60f;
+
+    [SerializeField]
+    int maximumPerAttack = 6;
+
     [Tooltip("No new group leaves while this many units are alive.")]
     [SerializeField]
-    int maximumAlive = 12;
+    int maximumAlive = 20;
 
-    [Tooltip(
-        "Every group walks past one of these spots, or goes straight to the player."
-    )]
+    [Tooltip("Every group picks one of these spots to walk past.")]
     [SerializeField]
     Transform[] routes = { };
+
+    [Tooltip("Groups can also go straight to the player.")]
+    [SerializeField]
+    bool canGoStraight = true;
 
     [Header("Portal, optional")]
     [Tooltip("Adds one unit to every attack while it belongs to the enemy.")]
     [SerializeField]
     CapturePoint portal;
 
-    [Tooltip("Groups also go and hold the portal, until this many are there.")]
+    [Tooltip(
+        "This many also leave with every attack to take the portal back, while it belongs to the player."
+    )]
     [SerializeField]
-    int maximumGuards = 4;
+    int unitsPerPortalAttack = 2;
+
+    [Tooltip("No more go to the portal while this many are there.")]
+    [SerializeField]
+    int maximumGuards = 6;
 
     class Attacker
     {
@@ -52,6 +67,7 @@ public class EnemyAttacks : MonoBehaviour
 
     Entity entity;
     Spawning spawning;
+    float firstAttack;
     float nextAttack;
     float nextOrders;
 
@@ -59,7 +75,8 @@ public class EnemyAttacks : MonoBehaviour
     {
         entity = GetComponent<Entity>();
         spawning = GetComponent<Spawning>();
-        nextAttack = Time.time + firstAttackAfter;
+        firstAttack = Time.time + firstAttackAfter;
+        nextAttack = firstAttack;
     }
 
     void Update()
@@ -89,19 +106,29 @@ public class EnemyAttacks : MonoBehaviour
         if (getPlayerPosition(transform.position) == null)
             return;
 
-        // Not predictable, so the player has to scout.
-        bool sendToPortal =
-            portal != null
-            && guards.Count < maximumGuards
-            && Random.value < 0.5f;
+        sendAttackers();
 
-        if (sendToPortal)
-            sendGuards();
-        else
-            sendAttackers();
+        if (portal == null)
+            return;
 
-        if (portal != null && portal.Owner == EntityActor.enemy)
+        // Either way the player has to watch two places at once.
+        if (portal.Owner == EntityActor.enemy)
             sendFromPortal();
+        else
+            sendGuards();
+    }
+
+    /// <summary> Groups get bigger during the match. </summary>
+    int getGroupSize()
+    {
+        int growth = Mathf.FloorToInt(
+            (Time.time - firstAttack) / secondsToGrow
+        );
+        return Mathf.Clamp(
+            unitsPerAttack + growth,
+            unitsPerAttack,
+            maximumPerAttack
+        );
     }
 
     /// <summary> How many of these units can leave, without going over the limit. </summary>
@@ -111,7 +138,7 @@ public class EnemyAttacks : MonoBehaviour
     void sendGuards()
     {
         int amount = limit(
-            Mathf.Min(unitsPerAttack, maximumGuards - guards.Count)
+            Mathf.Min(unitsPerPortalAttack, maximumGuards - guards.Count)
         );
 
         for (int i = 0; i < amount; i++)
@@ -125,13 +152,14 @@ public class EnemyAttacks : MonoBehaviour
 
     void sendAttackers()
     {
-        // One extra, for going straight to the player.
-        int route = Random.Range(0, routes.Length + 1);
+        // Not predictable, so the player has to scout.
+        int choices = routes.Length + (canGoStraight ? 1 : 0);
+        int route = Random.Range(0, choices);
         Vector3? via = route < routes.Length ? routes[route].position : null;
         Vector3 destination =
             via ?? getPlayerPosition(transform.position).Value;
 
-        int amount = limit(unitsPerAttack);
+        int amount = limit(getGroupSize());
         for (int i = 0; i < amount; i++)
             addAttacker(spawning.SpawnUnit(destination), via);
     }
