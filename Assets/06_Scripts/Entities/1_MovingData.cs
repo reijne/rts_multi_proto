@@ -34,4 +34,9 @@ public class MovingData : ScriptableObject
 
     // Distance to stop moving when close enough to the target.
     public float StoppingDistance => stoppingDistance;
+
+    [Tooltip("How much room it needs, in meters from its center.")]
+    [SerializeField]
+    private float radius = 0.5f;
+    public float Radius => radius;
 }

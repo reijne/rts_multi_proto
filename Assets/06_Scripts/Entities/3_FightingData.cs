@@ -37,6 +37,42 @@ public class FightingData : ScriptableObject
     [SerializeField]
     private float chaseDistance = 25f;
     public float ChaseDistance => chaseDistance;
+
+    [Header("Magic and heavy attacks, optional")]
+    [Tooltip("Flies to the enemy, and does the damage when it gets there.")]
+    [SerializeField]
+    private Projectile projectilePrefab;
+    public Projectile ProjectilePrefab => projectilePrefab;
+
+    [Tooltip("When in the attack animation the hit or the projectile comes.")]
+    [SerializeField]
+    private float secondsToRelease = 0f;
+    public float SecondsToRelease => secondsToRelease;
+
+    [Tooltip("Also hits all enemies this close to the target.")]
+    [SerializeField]
+    private float splashRadius = 0f;
+    public float SplashRadius => splashRadius;
+
+    [Tooltip("Buildings get this many times the damage.")]
+    [SerializeField]
+    private float buildingDamageMultiplier = 1f;
+    public float BuildingDamageMultiplier => buildingDamageMultiplier;
+
+    [Tooltip("How fast enemies still are after a hit, 1 is normal.")]
+    [Range(0.1f, 1f)]
+    [SerializeField]
+    private float slowedSpeed = 1f;
+    public float SlowedSpeed => slowedSpeed;
+
+    [SerializeField]
+    private float secondsSlowed = 3f;
+    public float SecondsSlowed => secondsSlowed;
+
+    [Tooltip("Appears where the hit lands.")]
+    [SerializeField]
+    private GameObject hitEffectPrefab;
+    public GameObject HitEffectPrefab => hitEffectPrefab;
 }
 
 [Serializable]

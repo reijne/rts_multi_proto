@@ -36,6 +36,15 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     bool canGoStraight = true;
 
+    [Header("Strong units, optional")]
+    [Tooltip("These take turns to come along with an attack.")]
+    [SerializeField]
+    SpawningData[] strongUnits = { };
+
+    [Tooltip("One of them comes along every so many attacks.")]
+    [SerializeField]
+    int attacksPerStrongUnit = 4;
+
     [Header("Portal, optional")]
     [Tooltip("Adds one unit to every attack while it belongs to the enemy.")]
     [SerializeField]
@@ -70,6 +79,7 @@ public class EnemyAttacks : MonoBehaviour
     float firstAttack;
     float nextAttack;
     float nextOrders;
+    int attacks = 0;
 
     void Start()
     {
@@ -165,6 +175,21 @@ public class EnemyAttacks : MonoBehaviour
                 spawning.SpawnUnit(spawning.units[0], destination),
                 via
             );
+
+        attacks++;
+        SpawningData strongUnit = getStrongUnit();
+        if (strongUnit != null)
+            addAttacker(spawning.SpawnUnit(strongUnit, destination), via);
+    }
+
+    /// <returns> Nothing when none comes along with this attack. </returns>
+    SpawningData getStrongUnit()
+    {
+        if (strongUnits.Length == 0 || attacks % attacksPerStrongUnit != 0)
+            return null;
+
+        int turn = attacks / attacksPerStrongUnit - 1;
+        return strongUnits[turn % strongUnits.Length];
     }
 
     void sendFromPortal()

@@ -49,11 +49,13 @@ public class Moving : MonoBehaviour
         navMeshAgent.speed = movingData.MovementSpeed;
         navMeshAgent.acceleration = movingData.Acceleration;
         navMeshAgent.angularSpeed = movingData.AngularSpeed;
+        navMeshAgent.radius = movingData.Radius;
     }
 
     void OnDisabled()
     {
         removeMovingTarget(true);
+        GridPlane.singleton.Remove(gridPosition, entity);
         Destroy(navMeshAgent);
     }
 
@@ -181,6 +183,8 @@ public class Moving : MonoBehaviour
     {
         if (!entity.IsEnabled)
             return;
+
+        navMeshAgent.speed = movingData.MovementSpeed * entity.SpeedFactor;
 
         if (movingTarget.HasValue)
         {

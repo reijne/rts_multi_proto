@@ -39,6 +39,9 @@ public class Entity : MonoBehaviour
     }
     public event Action onDisable;
 
+    /// <summary> How fast it walks and attacks, 1 is normal. </summary>
+    public float SpeedFactor { get; set; } = 1f;
+
     Renderer[] renderers;
     bool isHidden = false;
 
@@ -93,10 +96,13 @@ public class Entity : MonoBehaviour
 
         // Units add themselves to the grid when they move, buildings never do.
         if (IsBuilding)
-            GridPlane.singleton.Spawn(
-                GridPlane.singleton.Grid.WorldToCell(transform.position),
-                this
+        {
+            Vector3Int cell = GridPlane.singleton.Grid.WorldToCell(
+                transform.position
             );
+            GridPlane.singleton.Spawn(cell, this);
+            onDisable += () => GridPlane.singleton.Remove(cell, this);
+        }
     }
 
     public bool IsBuilding => moving == null;

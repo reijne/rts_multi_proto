@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem.Utilities;
 
@@ -8,6 +9,9 @@ public class Fighting : MonoBehaviour
     Moving moving;
     float lastAttackTime = Mathf.NegativeInfinity;
     Entity currentTargetEnemy;
+
+    // Whose side we are on, also after we are gone.
+    EntityActor fightingActor;
 
     public bool IsFighting =>
         currentTargetEnemy != null && currentTargetEnemy.IsEnabled;
@@ -46,6 +50,7 @@ public class Fighting : MonoBehaviour
         moving = GetComponent<Moving>();
 
         allowedDistance = fightingData.ChaseDistance;
+        fightingActor = entity.entityData.Actor;
 
         // Enemies guard the spot where they are placed on the map.
         if (entity.entityData.Actor == EntityActor.enemy)
@@ -322,16 +327,113 @@ public class Fighting : MonoBehaviour
             return;
         }
 
-        if (Time.time - lastAttackTime < fightingData.Cooldown)
+        float cooldown = fightingData.Cooldown / entity.SpeedFactor;
+        if (Time.time - lastAttackTime < cooldown)
         {
             return;
         }
 
         transform.LookAt(currentTargetEnemy.transform);
-        currentTargetEnemy.health.GetHit(fightingData.Damage, entity);
         lastAttackTime = Time.time;
 
         if (entity.animator != null)
             entity.animator.SetTrigger("Attack");
+
+        if (fightingData.SecondsToRelease > 0f)
+            StartCoroutine(releaseLater(currentTargetEnemy));
+        else
+            release(currentTargetEnemy);
+    }
+
+    IEnumerator releaseLater(Entity target)
+    {
+        yield return new WaitForSeconds(
+            fightingData.SecondsToRelease / entity.SpeedFactor
+        );
+
+        if (entity.IsEnabled && target != null)
+            release(target);
+    }
+
+    void release(Entity target)
+    {
+        if (fightingData.ProjectilePrefab == null)
+        {
+            hit(target, target.GetNearestPoint(transform.position));
+            return;
+        }
+
+        Vector3 hand =
+            transform.position
+            + transform.forward * entity.halfSize
+            + Vector3.up * (entity.height * 0.8f);
+
+        Instantiate(fightingData.ProjectilePrefab, hand, transform.rotation)
+            .Launch(target, spot => hit(target, spot));
+    }
+
+    /// <summary> Do the damage. We might be gone when a projectile gets there. </summary>
+    void hit(Entity target, Vector3 spot)
+    {
+        if (fightingData.HitEffectPrefab != null)
+            Instantiate(
+                fightingData.HitEffectPrefab,
+                spot,
+                Quaternion.identity
+            );
+
+        if (fightingData.SplashRadius <= 0f)
+        {
+            damage(target);
+            return;
+        }
+
+        ReadOnlyArray<Entity> inRange = GridPlane.singleton.GetEntitiesInRange(
+            spot,
+            Mathf.CeilToInt(fightingData.SplashRadius)
+        );
+
+        bool isTargetHit = false;
+        foreach (Entity other in inRange)
+        {
+            if (
+                other == null
+                || other.health == null
+                || other.entityData.Actor == fightingActor
+            )
+                continue;
+
+            float distance = Vector3.Distance(
+                spot,
+                other.GetNearestPoint(spot)
+            );
+            if (distance > fightingData.SplashRadius)
+                continue;
+
+            damage(other);
+            isTargetHit |= other == target;
+        }
+
+        if (!isTargetHit)
+            damage(target);
+    }
+
+    void damage(Entity enemy)
+    {
+        if (enemy == null || !enemy.IsEnabled)
+            return;
+
+        float amount = fightingData.Damage;
+        if (enemy.IsBuilding)
+            amount *= fightingData.BuildingDamageMultiplier;
+
+        enemy.health.GetHit(amount, entity);
+
+        if (fightingData.SlowedSpeed < 1f && enemy.IsEnabled)
+            Slowed.Apply(
+                enemy,
+                fightingData.SlowedSpeed,
+                fightingData.SecondsSlowed
+            );
     }
 }

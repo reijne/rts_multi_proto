@@ -122,6 +122,12 @@ public class GridPlane : MonoBehaviour
         entities.Add(loc.x, loc.z, ent);
     }
 
+    /// <summary> Forget an entity that is gone. </summary>
+    public void Remove(Vector3Int loc, Entity ent)
+    {
+        entities.Remove(loc.x, loc.z, ent);
+    }
+
     /// <summary> Move an entity from a location, to the current one. </summary>
     /// <returns> Whether the entity actually moved grid positions. </returns>
     public bool Move(Vector3Int from, Vector3Int to, Entity ent)
