@@ -95,10 +95,11 @@ public class Moving : MonoBehaviour
 
         if (movingTarget.HasValue)
         {
-            navMeshAgent.SetDestination(
-                movingTarget.Value.entity.transform.position
+            Vector3 target = movingTarget.Value.entity.GetNearestPoint(
+                transform.position
             );
-            updateMoveIndicator(movingTarget.Value.entity.transform.position);
+            navMeshAgent.SetDestination(target);
+            updateMoveIndicator(target);
         }
 
         SetMoving(navMeshAgent.velocity.magnitude > 0);

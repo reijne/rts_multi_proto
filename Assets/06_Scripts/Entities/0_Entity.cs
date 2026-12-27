@@ -71,7 +71,24 @@ public class Entity : MonoBehaviour
         {
             EnemyController.singleton.Add(this);
         }
+
+        // Units add themselves to the grid when they move, buildings never do.
+        if (IsBuilding)
+            GridPlane.singleton.Spawn(
+                GridPlane.singleton.Grid.WorldToCell(transform.position),
+                this
+            );
     }
+
+    public bool IsBuilding => moving == null;
+
+    /// <summary>
+    ///     The point of this entity that others walk to and measure distance from.
+    ///
+    ///     For a building that is the nearest wall, since its center is out of reach.
+    /// </summary>
+    public Vector3 GetNearestPoint(Vector3 from) =>
+        IsBuilding ? collider.ClosestPoint(from) : transform.position;
 
     /// <summary>
     ///     Get this entities renderer bounds in screen space.

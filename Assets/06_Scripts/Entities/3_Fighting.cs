@@ -50,7 +50,10 @@ public class Fighting : MonoBehaviour
     }
 
     float distanceTo(Entity target) =>
-        Vector3.Distance(transform.position, target.transform.position);
+        Vector3.Distance(
+            transform.position,
+            target.GetNearestPoint(transform.position)
+        );
 
     bool isWithinVision(Entity target) =>
         distanceTo(target) <= fightingData.Ranges.vision;
@@ -88,6 +91,15 @@ public class Fighting : MonoBehaviour
             Entity enemy = inRange[i];
             if (enemy.health == null || !enemy.isDifferentTeam(entity))
                 continue;
+
+            // Units go first, only attack a building when nobody defends it.
+            if (closestEnemy != null && closestEnemy.IsBuilding != enemy.IsBuilding)
+            {
+                if (enemy.IsBuilding)
+                    continue;
+
+                closestDistance = float.PositiveInfinity;
+            }
 
             float distanceToEnemy = distanceTo(enemy);
             if (distanceToEnemy < closestDistance)
