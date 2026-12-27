@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -28,6 +29,8 @@ public class CameraController : NetworkBehaviour
     )]
     public float mapMarginPerHeight = 0.6f;
 
+    public static CameraController singleton { get; private set; }
+
     private new Camera camera;
 
     // The height we are zooming towards.
@@ -41,6 +44,8 @@ public class CameraController : NetworkBehaviour
             Destroy(gameObject);
             return;
         }
+
+        singleton = this;
 
         // Get the camera that is a direct child of the CameraRig.
         camera = GetComponentInChildren<Camera>();
@@ -68,6 +73,28 @@ public class CameraController : NetworkBehaviour
 
         transform.position += offset;
         stayInsideMap();
+    }
+
+    /// <summary> Bring a group to the middle of the screen. </summary>
+    public void LookAt(IReadOnlyList<Entity> group)
+    {
+        if (group.Count == 0)
+            return;
+
+        Vector3 middle = Vector3.zero;
+        foreach (Entity entity in group)
+            middle += entity.transform.position / group.Count;
+
+        // There may be nobody in the middle of a group that is split up.
+        Entity closest = group[0];
+        foreach (Entity entity in group)
+            if (
+                Vector3.Distance(entity.transform.position, middle)
+                < Vector3.Distance(closest.transform.position, middle)
+            )
+                closest = entity;
+
+        LookAt(closest.transform.position);
     }
 
     /// <summary> The spot on the ground that is in the middle of the screen. </summary>
