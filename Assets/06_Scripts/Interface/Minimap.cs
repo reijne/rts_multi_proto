@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -66,11 +67,31 @@ public class Minimap : MonoBehaviour, IPointerDownHandler, IDragHandler
             | Layers.Water
             | Layers.Environment;
         photographer.targetTexture = texture;
-        photographer.Render();
+
+        renderWithoutEntities(photographer);
 
         photographer.targetTexture = null;
         Destroy(photographer.gameObject);
         return texture;
+    }
+
+    /// <summary> Those move, and get their own symbols. </summary>
+    static void renderWithoutEntities(Camera photographer)
+    {
+        var shown = new List<Entity>();
+        foreach (
+            Entity entity in FindObjectsByType<Entity>(FindObjectsSortMode.None)
+        )
+            if (!entity.IsHidden)
+                shown.Add(entity);
+
+        foreach (Entity entity in shown)
+            entity.IsHidden = true;
+
+        photographer.Render();
+
+        foreach (Entity entity in shown)
+            entity.IsHidden = false;
     }
 
     /// <summary> The minimap is a square, also when the map is not. </summary>
