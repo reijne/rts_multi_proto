@@ -112,6 +112,7 @@ public class MatchEndScreen : MonoBehaviour
 
     static void load(string scene)
     {
+        SoundPlayer.Play(Sound.Click);
         Time.timeScale = 1f;
         SceneManager.LoadScene(scene);
     }

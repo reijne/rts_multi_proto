@@ -115,6 +115,8 @@ public class EntityController : MonoBehaviour
     /// <summary> Send the selected units somewhere, and the ones buildings train. </summary>
     public void OrderSelection(Vector3 hit)
     {
+        SoundPlayer.Play(Sound.Order);
+
         foreach (Entity entity in selection)
             if (entity.TryGetComponent(out Spawning building))
                 building.SetGatheringPoint(hit);
@@ -284,6 +286,20 @@ public class EntityController : MonoBehaviour
                 selection.Add(entity);
 
         select();
+        playSelectionSound();
+    }
+
+    void playSelectionSound()
+    {
+        if (selection.Count == 0)
+            return;
+
+        bool isOnlyBuildings = selection.TrueForAll(
+            entity => entity.IsBuilding
+        );
+        SoundPlayer.Play(
+            isOnlyBuildings ? Sound.SelectBuilding : Sound.SelectUnits
+        );
     }
 
     void performActionOnSelection(Action<Entity, int> performAction)

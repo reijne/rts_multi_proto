@@ -65,6 +65,9 @@ public class CameraController : NetworkBehaviour
         stayInsideMap();
     }
 
+    /// <summary> The spot on the map that the player looks at. </summary>
+    public Vector3 Focus => getMiddleOfScreen();
+
     /// <summary> Bring a spot on the map to the middle of the screen. </summary>
     public void LookAt(Vector3 spot)
     {

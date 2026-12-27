@@ -53,6 +53,12 @@ public class Health : MonoBehaviour
         if (attacker != null)
         {
             lastAttack = Time.time;
+            if (
+                entity.IsBuilding
+                && entity.entityData.Actor == EntityActor.player
+            )
+                SoundPlayer.PlayAlarm();
+
             OnAttacked?.Invoke(attacker);
 
             if (entity.fighting != null)
@@ -65,6 +71,10 @@ public class Health : MonoBehaviour
 
     void die()
     {
+        SoundPlayer.PlayAt(
+            entity.IsBuilding ? Sound.BuildingDestroyed : Sound.Death,
+            transform.position
+        );
         entity.IsEnabled = false;
 
         if (entity.animator != null)

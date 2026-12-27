@@ -26,4 +26,6 @@ MonoBehaviour:
   buildingDamageMultiplier: 3
   slowedSpeed: 1
   secondsSlowed: 3
+  releaseSound: 13
+  hitSound: 14
   hitEffectPrefab: {fileID: 46849171570864591, guid: ba1c7d6a574021c4888bcb6b2ac65c8f, type: 3}

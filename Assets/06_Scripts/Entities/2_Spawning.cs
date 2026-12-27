@@ -115,6 +115,9 @@ public class Spawning : MonoBehaviour
         int amount = many ? ManyUnits : 1;
         while (amount > 0 && !tryTrain(unit, amount))
             amount--;
+
+        if (amount == 0)
+            SoundPlayer.Play(Sound.NotEnoughGold);
     }
 
     /// <summary> Pay for units and add them to the queue. </summary>
@@ -124,6 +127,7 @@ public class Spawning : MonoBehaviour
         if (!ResourceController.singleton.TrySpendGold(unit.UnitCost * amount))
             return false;
 
+        SoundPlayer.Play(Sound.Train);
         AddUnitToQueue(unit, amount);
         return true;
     }
@@ -150,6 +154,7 @@ public class Spawning : MonoBehaviour
     {
         Vector3 destination = getSpawnDestination();
         SpawningData unit = queue[0];
+        SoundPlayer.Play(Sound.UnitReady);
 
         // Only the same units come out together.
         for (

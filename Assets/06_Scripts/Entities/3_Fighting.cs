@@ -363,6 +363,8 @@ public class Fighting : MonoBehaviour
             return;
         }
 
+        SoundPlayer.PlayAt(fightingData.ReleaseSound, transform.position);
+
         Vector3 hand =
             transform.position
             + transform.forward * entity.halfSize
@@ -375,6 +377,8 @@ public class Fighting : MonoBehaviour
     /// <summary> Do the damage. We might be gone when a projectile gets there. </summary>
     void hit(Entity target, Vector3 spot)
     {
+        SoundPlayer.PlayAt(fightingData.HitSound, spot);
+
         if (fightingData.HitEffectPrefab != null)
             Instantiate(
                 fightingData.HitEffectPrefab,

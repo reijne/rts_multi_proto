@@ -69,6 +69,16 @@ public class FightingData : ScriptableObject
     private float secondsSlowed = 3f;
     public float SecondsSlowed => secondsSlowed;
 
+    [Header("Sounds")]
+    [Tooltip("When a projectile leaves.")]
+    [SerializeField]
+    private Sound releaseSound = Sound.None;
+    public Sound ReleaseSound => releaseSound;
+
+    [SerializeField]
+    private Sound hitSound = Sound.Sword;
+    public Sound HitSound => hitSound;
+
     [Tooltip("Appears where the hit lands.")]
     [SerializeField]
     private GameObject hitEffectPrefab;
