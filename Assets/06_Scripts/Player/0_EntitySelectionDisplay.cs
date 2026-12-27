@@ -17,6 +17,9 @@ public class EntitySelectionDisplay : MonoBehaviour
     const float innerDefault = 0.8f;
     const float outerDefault = 1f;
 
+    // Draw above the ground, since roads lie up to 5 cm on top of it.
+    static readonly Vector3 lift = new(0f, 0.1f, 0f);
+
     Mesh makeRingOutlineMesh(
         float innerRadius = innerDefault,
         float outerRadius = outerDefault,
@@ -211,7 +214,7 @@ public class EntitySelectionDisplay : MonoBehaviour
             Entity ent = entities[i];
             Vector3 scale = new Vector3(ent.halfSize, 1f, ent.halfSize);
             matrices.Add(
-                Matrix4x4.TRS(ent.transform.position, rotation, scale)
+                Matrix4x4.TRS(ent.transform.position + lift, rotation, scale)
             );
 
             if (matrices.Count == 1023)
