@@ -21,7 +21,7 @@ public class FightingData : ScriptableObject
 
     [Tooltip("Allies this close join in when this unit starts a fight.")]
     [SerializeField]
-    private int callDistance = 10;
+    private int callDistance = 12;
     public int CallDistance => callDistance;
 
     [Tooltip(
