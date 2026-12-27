@@ -15,6 +15,9 @@ public class Fighting : MonoBehaviour
     /// <summary> The spot this unit walks back to after a fight, if it has one. </summary>
     public Vector3? Post { get; set; }
 
+    // From the first enemy we see or get called to, until there are none left.
+    bool isAlarmed = false;
+
     // We gave up a chase, and ignore enemies until we are back.
     bool isWalkingBack = false;
 
@@ -82,7 +85,7 @@ public class Fighting : MonoBehaviour
 
         Entity seen = isWalkingBack ? null : getClosetEnemyInSight();
         if (seen != null)
-            currentTargetEnemy = seen;
+            startFighting(seen);
         else if (!canKeepChasing())
             stopFighting();
 
@@ -111,12 +114,69 @@ public class Fighting : MonoBehaviour
         && moving.IsChasing
         && distanceTo(currentTargetEnemy) <= fightingData.ChaseDistance;
 
+    void startFighting(Entity enemy)
+    {
+        currentTargetEnemy = enemy;
+
+        // Only the first one calls, otherwise the whole camp comes at once.
+        if (!isAlarmed)
+            callAllies(enemy);
+
+        isAlarmed = true;
+    }
+
     void stopFighting()
     {
         currentTargetEnemy = null;
+        isAlarmed = false;
 
         if (moving != null)
             moving.StopChasing();
+    }
+
+    void callAllies(Entity enemy)
+    {
+        ReadOnlyArray<Entity> inRange = GridPlane.singleton.GetEntitiesInRange(
+            transform.position,
+            fightingData.CallDistance
+        );
+
+        for (int i = 0; i < inRange.Count; i++)
+        {
+            Entity ally = inRange[i];
+            if (
+                ally != entity
+                && ally.fighting != null
+                && !ally.isDifferentTeam(entity)
+                && distanceTo(ally) <= fightingData.CallDistance
+            )
+                ally.fighting.JoinFight(enemy);
+        }
+    }
+
+    /// <summary> An ally nearby calls for help against this enemy. </summary>
+    public void JoinFight(Entity enemy)
+    {
+        if (!entity.IsEnabled || isAlarmed || isWalkingBack || moving == null)
+            return;
+
+        // The orders of the player come first.
+        if (entity.entityData.Actor == EntityActor.player && moving.IsWalking)
+            return;
+
+        isAlarmed = true;
+        currentTargetEnemy = enemy;
+        chase(enemy);
+    }
+
+    /// <summary> Fight back, also when we did not see the attacker coming. </summary>
+    public void DefendAgainst(Entity attacker)
+    {
+        if (!entity.IsEnabled || IsFighting)
+            return;
+
+        isWalkingBack = false;
+        startFighting(attacker);
     }
 
     Entity getClosetEnemyInSight()
@@ -192,7 +252,7 @@ public class Fighting : MonoBehaviour
         }
 
         transform.LookAt(currentTargetEnemy.transform);
-        currentTargetEnemy.health.GetHit(fightingData.Damage);
+        currentTargetEnemy.health.GetHit(fightingData.Damage, entity);
         lastAttackTime = Time.time;
 
         if (entity.animator != null)

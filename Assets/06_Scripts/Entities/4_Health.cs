@@ -23,7 +23,7 @@ public class Health : MonoBehaviour
         }
     }
 
-    public void GetHit(float amount)
+    public void GetHit(float amount, Entity attacker = null)
     {
         if (!entity.IsEnabled)
         {
@@ -36,6 +36,9 @@ public class Health : MonoBehaviour
             die();
             return;
         }
+
+        if (attacker != null && entity.fighting != null)
+            entity.fighting.DefendAgainst(attacker);
 
         if (entity.animator != null)
             entity.animator.SetTrigger("GetHit");

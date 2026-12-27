@@ -19,6 +19,11 @@ public class FightingData : ScriptableObject
     private float cooldown = 1f;
     public float Cooldown => cooldown;
 
+    [Tooltip("Allies this close join in when this unit starts a fight.")]
+    [SerializeField]
+    private int callDistance = 10;
+    public int CallDistance => callDistance;
+
     [Tooltip(
         "Give up when the enemy is this far away, or when this far from the spot to guard."
     )]
