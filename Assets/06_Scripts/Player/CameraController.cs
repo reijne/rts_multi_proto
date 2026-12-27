@@ -4,12 +4,23 @@ using UnityEngine;
 public class CameraController : NetworkBehaviour
 {
     public float moveSpeed = 10f;
-    public float zoomSpeed = 1000f;
+
+    [Tooltip(
+        "How much closer or further one scroll step goes. 1.22 covers the whole range in 12 steps."
+    )]
+    public float zoomPerStep = 1.22f;
+
+    [Tooltip("How quickly the camera glides to the new height.")]
+    public float zoomGlide = 12f;
+
     public float minY = 1f;
     public float maxY = 100f;
     public float zoomMovementSpeedMultiplier = 0.1f;
 
     private new Camera camera;
+
+    // The height we are zooming towards.
+    private float targetHeight;
 
     public void Start()
     {
@@ -24,6 +35,8 @@ public class CameraController : NetworkBehaviour
         camera = GetComponentInChildren<Camera>();
         camera.enabled = true;
         camera.tag = "MainCamera";
+
+        targetHeight = transform.position.y;
     }
 
     void Update()
@@ -55,18 +68,29 @@ public class CameraController : NetworkBehaviour
     void zoom()
     {
         // Zoom in and out using the mouse wheel, or touchpad.
-        // Note: We cannot perform this in one operation because we need
-        // the actual value of the transform.y to be set and clamped,
-        // not updated each time with a clamped value.
-        float scroll =
-            Input.GetAxis("Mouse ScrollWheel") * zoomSpeed * Time.deltaTime;
+        zoomBy(Input.mouseScrollDelta.y);
+
+        Vector3 pos = transform.position;
+        pos.y = Mathf.Lerp(
+            pos.y,
+            targetHeight,
+            1f - Mathf.Exp(-zoomGlide * Time.deltaTime)
+        );
+        transform.position = pos;
+    }
+
+    /// <summary> Zoom in (positive) or out (negative) by a number of scroll steps. </summary>
+    void zoomBy(float steps)
+    {
+        // The scroll value is already the amount scrolled since the last frame,
+        // so do not multiply it by the frame time.
 
         // TODO: Dynamically determine the min and max y based on the
         // current floor height
-        float newY = Mathf.Clamp(transform.position.y - scroll, minY, maxY);
-
-        Vector3 pos = transform.position;
-        pos.y = newY;
-        transform.position = pos;
+        targetHeight = Mathf.Clamp(
+            targetHeight / Mathf.Pow(zoomPerStep, steps),
+            minY,
+            maxY
+        );
     }
 }
