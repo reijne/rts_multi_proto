@@ -17,6 +17,12 @@ public class CameraController : NetworkBehaviour
     public float maxY = 100f;
     public float zoomMovementSpeedMultiplier = 0.1f;
 
+    [Tooltip("Also move when the cursor is at the edge of the screen.")]
+    public bool moveAtScreenEdge = true;
+
+    [Tooltip("How close to the edge that is, in pixels.")]
+    public float screenEdgeSize = 12f;
+
     [Tooltip(
         "How far the middle of the screen stays from the edge of the map, for every meter the camera is up."
     )]
@@ -95,6 +101,10 @@ public class CameraController : NetworkBehaviour
             0,
             Input.GetAxis("Vertical")
         );
+        input = Vector3.ClampMagnitude(
+            input + getScreenEdgeInput(Input.mousePosition),
+            1f
+        );
 
         float zoomMult = Mathf.Max(
             1,
@@ -102,6 +112,39 @@ public class CameraController : NetworkBehaviour
         );
 
         transform.position += zoomMult * moveSpeed * Time.deltaTime * input;
+    }
+
+    /// <summary> Which way to move, for a cursor at the edge of the screen. </summary>
+    Vector3 getScreenEdgeInput(Vector2 cursor)
+    {
+        bool isOutside =
+            cursor.x < 0
+            || cursor.y < 0
+            || cursor.x > Screen.width
+            || cursor.y > Screen.height;
+
+        // Stay where we are while the player drags a box around units.
+        if (
+            !moveAtScreenEdge
+            || !Application.isFocused
+            || isOutside
+            || Input.GetMouseButton(0)
+        )
+            return Vector3.zero;
+
+        return new Vector3(
+            getEdgeDirection(cursor.x, Screen.width),
+            0,
+            getEdgeDirection(cursor.y, Screen.height)
+        );
+    }
+
+    float getEdgeDirection(float position, float length)
+    {
+        if (position <= screenEdgeSize)
+            return -1f;
+
+        return position >= length - screenEdgeSize ? 1f : 0f;
     }
 
     void zoom()
