@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: 4_HealthDataFootmanBarracks
   m_EditorClassIdentifier: 
   health: 3000
+  goldReward: 0

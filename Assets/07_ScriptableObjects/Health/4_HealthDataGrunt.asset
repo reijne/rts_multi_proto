@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: 4_HealthDataGrunt
   m_EditorClassIdentifier: 
   health: 200
+  goldReward: 15
