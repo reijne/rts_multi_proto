@@ -164,7 +164,7 @@ public class EntitySelectionDisplay : MonoBehaviour
     Material makeMaterial(Color color)
     {
         Material material = new Material(baseMaterial);
-        material.SetColor("_EmissionColor", color);
+        material.color = color;
         materials[(Color32)color] = material;
         return material;
     }
@@ -182,11 +182,6 @@ public class EntitySelectionDisplay : MonoBehaviour
     {
         // Allow GPU instancing of the material
         baseMaterial.enableInstancing = true;
-        // Emission setup (Built-in/URP)
-        baseMaterial.EnableKeyword("_EMISSION");
-        // Don't contribute to GI (so bright rings don't bake/light the scene)
-        baseMaterial.globalIlluminationFlags =
-            MaterialGlobalIlluminationFlags.EmissiveIsBlack;
 
         foreach (Color color in Game.DEFAULT_COLORS)
             makeMaterial(color);
