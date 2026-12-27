@@ -17,6 +17,11 @@ public class CameraController : NetworkBehaviour
     public float maxY = 100f;
     public float zoomMovementSpeedMultiplier = 0.1f;
 
+    [Tooltip(
+        "How far the middle of the screen stays from the edge of the map, for every meter the camera is up."
+    )]
+    public float mapMarginPerHeight = 0.6f;
+
     private new Camera camera;
 
     // The height we are zooming towards.
@@ -46,6 +51,40 @@ public class CameraController : NetworkBehaviour
 
         move();
         zoom();
+        stayInsideMap();
+    }
+
+    /// <summary> Bring a spot on the map to the middle of the screen. </summary>
+    public void LookAt(Vector3 spot)
+    {
+        Vector3 offset = spot - getMiddleOfScreen();
+        offset.y = 0;
+
+        transform.position += offset;
+        stayInsideMap();
+    }
+
+    /// <summary> The spot on the ground that is in the middle of the screen. </summary>
+    Vector3 getMiddleOfScreen()
+    {
+        Transform view = camera.transform;
+        return view.position
+            + view.forward * (view.position.y / -view.forward.y);
+    }
+
+    void stayInsideMap()
+    {
+        Bounds map = GridPlane.singleton.Bounds;
+        float margin = mapMarginPerHeight * transform.position.y;
+
+        Vector3 middle = getMiddleOfScreen();
+        Vector3 inside = new Vector3(
+            Mathf.Clamp(middle.x, map.min.x + margin, map.max.x - margin),
+            middle.y,
+            Mathf.Clamp(middle.z, map.min.z + margin, map.max.z - margin)
+        );
+
+        transform.position += inside - middle;
     }
 
     // Movement on the plane of existence.

@@ -81,6 +81,9 @@ public class GridPlane : MonoBehaviour
 
     new MeshCollider collider;
 
+    /// <summary> The area of the map, in world space. </summary>
+    public Bounds Bounds => collider.bounds;
+
     void Awake()
     {
         if (singleton != null && singleton != this)
