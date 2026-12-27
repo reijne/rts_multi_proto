@@ -11,10 +11,19 @@ public class Health : MonoBehaviour
     /// <summary> Somebody attacked us, and this is who. </summary>
     public event Action<Entity> OnAttacked;
 
-    void Start()
+    float lastAttack = float.NegativeInfinity;
+
+    /// <summary> Whether somebody attacked us in the last two seconds. </summary>
+    public bool IsUnderAttack => Time.time - lastAttack < 2f;
+
+    void Awake()
     {
         currentHealth = healthData.Health;
         entity = GetComponent<Entity>();
+    }
+
+    void Start()
+    {
         HealthBarDisplay.singleton.Add(entity);
     }
 
@@ -43,6 +52,7 @@ public class Health : MonoBehaviour
 
         if (attacker != null)
         {
+            lastAttack = Time.time;
             OnAttacked?.Invoke(attacker);
 
             if (entity.fighting != null)
