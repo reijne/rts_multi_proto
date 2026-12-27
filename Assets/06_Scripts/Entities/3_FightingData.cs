@@ -18,6 +18,13 @@ public class FightingData : ScriptableObject
     [SerializeField]
     private float cooldown = 1f;
     public float Cooldown => cooldown;
+
+    [Tooltip(
+        "Give up when the enemy is this far away, or when this far from the spot to guard."
+    )]
+    [SerializeField]
+    private float chaseDistance = 25f;
+    public float ChaseDistance => chaseDistance;
 }
 
 [Serializable]

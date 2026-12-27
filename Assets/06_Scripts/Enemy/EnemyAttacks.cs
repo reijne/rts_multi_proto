@@ -92,6 +92,9 @@ public class EnemyAttacks : MonoBehaviour
         {
             Entity unit = spawning.SpawnUnit(destination.Value);
             (sendGuards ? guards : attackers).Add(unit);
+
+            // Attackers have no spot to walk back to.
+            unit.fighting.Post = sendGuards ? destination : null;
         }
     }
 

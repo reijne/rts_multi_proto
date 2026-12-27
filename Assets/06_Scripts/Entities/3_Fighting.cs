@@ -12,14 +12,26 @@ public class Fighting : MonoBehaviour
     public bool IsFighting =>
         currentTargetEnemy != null && currentTargetEnemy.IsEnabled;
 
+    /// <summary> The spot this unit walks back to after a fight, if it has one. </summary>
+    public Vector3? Post { get; set; }
+
+    // We gave up a chase, and ignore enemies until we are back.
+    bool isWalkingBack = false;
+
+    const float closeToPost = 1.5f;
+
     bool drawGizmos = false;
 
-    void Start()
+    void Awake()
     {
         entity = GetComponent<Entity>();
 
         // Possible attributes.
         moving = GetComponent<Moving>();
+
+        // Enemies guard the spot where they are placed on the map.
+        if (entity.entityData.Actor == EntityActor.enemy)
+            Post = transform.position;
     }
 
     void OnDrawGizmos()
@@ -48,7 +60,7 @@ public class Fighting : MonoBehaviour
 
         nextCheckTime = Time.time + Random.Range(1f, 1.5f);
 
-        updateClosestEnemy();
+        updateTarget();
         attack();
     }
 
@@ -58,25 +70,53 @@ public class Fighting : MonoBehaviour
             target.GetNearestPoint(transform.position)
         );
 
-    bool isWithinVision(Entity target) =>
-        distanceTo(target) <= fightingData.Ranges.vision;
+    bool isAwayFromPost(float distance) =>
+        Post != null
+        && Vector3.Distance(transform.position, Post.Value) > distance;
 
-    void updateClosestEnemy()
+    /// <summary> Pick the enemy to fight, or give up. </summary>
+    void updateTarget()
     {
-        // TODO: Maybe remove this logic if its annoying, fighters
-        // do not switch targets if they can still see their old one.
-        // This could mean running one target around and having your
-        // units chase em, instead of switching to the new closest one.
+        if (isWalkingBack && !isAwayFromPost(closeToPost))
+            isWalkingBack = false;
+
+        Entity seen = isWalkingBack ? null : getClosetEnemyInSight();
+        if (seen != null)
+            currentTargetEnemy = seen;
+        else if (!canKeepChasing())
+            stopFighting();
+
         if (
-            currentTargetEnemy != null
-            && currentTargetEnemy.IsEnabled
-            && isWithinVision(currentTargetEnemy)
+            IsFighting
+            && isAwayFromPost(fightingData.ChaseDistance)
+            && isGettingAway(currentTargetEnemy)
         )
         {
-            // return;
+            stopFighting();
+            isWalkingBack = true;
         }
 
-        currentTargetEnemy = getClosetEnemyInSight();
+        if (!IsFighting && moving != null && isAwayFromPost(closeToPost))
+            moving.MoveTo(Post.Value);
+    }
+
+    bool isGettingAway(Entity enemy) =>
+        distanceTo(enemy) > getAttackRange()
+        || (enemy.moving != null && enemy.moving.IsWalking);
+
+    /// <summary> Follow an enemy we no longer see, unless we got a new order. </summary>
+    bool canKeepChasing() =>
+        IsFighting
+        && moving != null
+        && moving.IsChasing
+        && distanceTo(currentTargetEnemy) <= fightingData.ChaseDistance;
+
+    void stopFighting()
+    {
+        currentTargetEnemy = null;
+
+        if (moving != null)
+            moving.StopChasing();
     }
 
     Entity getClosetEnemyInSight()
@@ -120,6 +160,19 @@ public class Fighting : MonoBehaviour
         return entity.size + fightingData.Ranges.attack;
     }
 
+    void chase(Entity enemy)
+    {
+        moving.MoveTo(
+            new MovingTarget(
+                enemy,
+                // TODO: Make this into actual value instead of magic number?
+                // Idea is we move slightly close than actual attack range so we have
+                // time to attack in case someone moves.
+                getAttackRange() * 0.9f
+            )
+        );
+    }
+
     void attack()
     {
         if (currentTargetEnemy == null)
@@ -129,15 +182,7 @@ public class Fighting : MonoBehaviour
         if (distanceTo(currentTargetEnemy) > attackRange)
         {
             if (moving != null)
-                moving.MoveTo(
-                    new MovingTarget(
-                        currentTargetEnemy,
-                        // TODO: Make this into actual value instead of magic number?
-                        // Idea is we move slightly close than actual attack range so we have
-                        // time to attack in case someone moves.
-                        attackRange * 0.9f
-                    )
-                );
+                chase(currentTargetEnemy);
             return;
         }
 

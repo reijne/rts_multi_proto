@@ -12,6 +12,12 @@ public class Moving : MonoBehaviour
     MovingTarget? movingTarget;
     Vector3Int gridPosition;
 
+    public bool IsChasing => movingTarget.HasValue;
+
+    public bool IsWalking =>
+        entity.IsEnabled
+        && (navMeshAgent.pathPending || navMeshAgent.velocity.magnitude > 0.5f);
+
     void Awake()
     {
         entity = GetComponent<Entity>();
@@ -64,6 +70,16 @@ public class Moving : MonoBehaviour
         updateMoveIndicator(dest);
     }
 
+    /// <summary> Stand still if we were following an enemy, other orders continue. </summary>
+    public void StopChasing()
+    {
+        if (!entity.IsEnabled || !IsChasing)
+            return;
+
+        removeMovingTarget(false);
+        navMeshAgent.ResetPath();
+    }
+
     void updateMoveIndicator(Vector3 dest)
     {
         moveIndicator = Game.InstantiateOrMove(
@@ -77,15 +93,23 @@ public class Moving : MonoBehaviour
     // that transform.
     public void MoveTo(MovingTarget newTarget)
     {
+        bool isSameEnemy =
+            movingTarget.HasValue
+            && movingTarget.Value.entity == newTarget.entity;
+
         movingTarget = newTarget;
         navMeshAgent.stoppingDistance = newTarget.closeEnoughDistance;
 
         // Remove the target if it is disabled and that is still the target.
-        newTarget.entity.onDisable +=
-            movingTarget.HasValue
-            && movingTarget.Value.entity == newTarget.entity
-                ? () => removeMovingTarget(false)
-                : () => { };
+        if (!isSameEnemy)
+            newTarget.entity.onDisable += () =>
+            {
+                if (
+                    movingTarget.HasValue
+                    && movingTarget.Value.entity == newTarget.entity
+                )
+                    removeMovingTarget(false);
+            };
     }
 
     void FixedUpdate()
