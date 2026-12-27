@@ -16,7 +16,8 @@ public class Health : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.H))
+        // For testing, a built game does not have this key.
+        if (Application.isEditor && Input.GetKeyDown(KeyCode.H))
         {
             GetHit(healthData.Health / 2);
         }

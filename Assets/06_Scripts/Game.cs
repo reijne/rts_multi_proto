@@ -81,9 +81,9 @@ public class Game : MonoBehaviour
     // private Camera mainCamera;
     // public Camera MainCamera => mainCamera??= Camera.main;
 
-    // Variables for stopping the game automatically.
+    // Variables for stopping the game automatically, only in the Unity editor.
     private DateTime start;
-    public int runtimeInMinutes = 1;
+    public int editorRuntimeInMinutes = 30;
     private TimeSpan maximumRuntime;
 
     /// <summary> Set controller to be a singleton, and capture starting time. </summary>
@@ -106,7 +106,7 @@ public class Game : MonoBehaviour
         start = DateTime.Now;
         maximumRuntime = new TimeSpan(
             hours: 0,
-            minutes: runtimeInMinutes,
+            minutes: editorRuntimeInMinutes,
             seconds: 0
         );
     }
@@ -120,7 +120,9 @@ public class Game : MonoBehaviour
 
     void FixedUpdate()
     {
-        ExitWhenRuntimeExceeded();
+        // A built game never stops by itself.
+        if (Application.isEditor)
+            ExitWhenRuntimeExceeded();
     }
 
     /// <summary> Stop the game, when we have exceeded the configured runtime. </summary>

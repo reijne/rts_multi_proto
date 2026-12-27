@@ -94,6 +94,10 @@ public class EnemyController : MonoBehaviour
 
     private void Update()
     {
+        // These keys are for testing, a built game does not have them.
+        if (!Application.isEditor)
+            return;
+
         if (Input.GetKeyDown(KeyCode.Alpha1))
         {
             spawnEnemies(10);
