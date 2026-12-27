@@ -31,4 +31,8 @@ public class SpawningData : ScriptableObject
     private GameObject entityPrefab;
 
     public GameObject EntityPrefab => entityPrefab;
+
+    /// <summary> The name and icon of the unit. </summary>
+    public EntityData UnitData =>
+        entityPrefab.GetComponent<Entity>().entityData;
 }

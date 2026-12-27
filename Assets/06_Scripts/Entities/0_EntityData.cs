@@ -16,4 +16,18 @@ public class EntityData : ScriptableObject
     private EntityActor actor = EntityActor.enemy;
 
     public EntityActor Actor => actor;
+
+    [Tooltip("What the player calls it.")]
+    [SerializeField]
+    private string displayName = "";
+    public string DisplayName => displayName;
+
+    [SerializeField]
+    private Sprite icon;
+    public Sprite Icon => icon;
+
+    [Tooltip("The key that selects all buildings of this type.")]
+    [SerializeField]
+    private KeyCode selectKey = KeyCode.None;
+    public KeyCode SelectKey => selectKey;
 }

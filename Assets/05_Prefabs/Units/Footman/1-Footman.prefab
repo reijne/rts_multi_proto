@@ -939,11 +939,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87b5f92813811418e9894df162c7f2d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  entityData: {fileID: 11400000, guid: af8b2a59b99504650b920bea9550a8b8, type: 2}
-  animator: {fileID: 0}
-  health: {fileID: 0}
-  moving: {fileID: 0}
-  fighting: {fileID: 0}
+  entityData: {fileID: 11400000, guid: 8415b3d5c87528248a488a76b91f509f, type: 2}
 --- !u!114 &-8739770880171932193
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -957,8 +953,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   movingData: {fileID: 11400000, guid: 09ce538dfe9f447bc94a9c1c8d0beae8, type: 2}
-  moveIndicatorPrefab: {fileID: 1095388723212909631, guid: d86e8ee8946864f1e898596205011f85, type: 3}
-  moveIndicator: {fileID: 0}
 --- !u!114 &6710340573877789148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -985,4 +979,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healthData: {fileID: 11400000, guid: 7ddce1701972641a5a71e8f88990820c, type: 2}
-  entity: {fileID: 0}

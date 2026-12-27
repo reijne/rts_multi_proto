@@ -1,9 +1,25 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Spawning : MonoBehaviour
 {
-    public SpawningData spawningData;
+    [Tooltip(
+        "What can be trained here, in the order of the keys Q, E, R and T."
+    )]
+    public SpawningData[] units;
+
+    /// <summary> The keys that train the first unit, the second one, and so on. </summary>
+    public static readonly KeyCode[] TrainKeys =
+    {
+        KeyCode.Q,
+        KeyCode.E,
+        KeyCode.R,
+        KeyCode.T,
+    };
+
+    /// <summary> How many units Shift trains at once. </summary>
+    public const int ManyUnits = 5;
 
     // Never exists if we have no prefab in data.
     GameObject spawnPointIndicator;
@@ -12,11 +28,11 @@ public class Spawning : MonoBehaviour
     Entity entity;
 
     float timeOfLastSpawn;
-    int UnitQueue = 0;
+    readonly List<SpawningData> queue = new List<SpawningData>();
 
     void Awake()
     {
-        if (spawningData.EntityPrefab == null)
+        if (units.Length == 0 || units[0].EntityPrefab == null)
             throw new Exception(
                 "Spawning: requires an entity prefab to spawn (instantiate)"
             );
@@ -53,7 +69,7 @@ public class Spawning : MonoBehaviour
     void updateSpawnPointIndicator(Vector3 dest)
     {
         spawnPointIndicator = Game.InstantiateOrMove(
-            spawningData.SpawnPointIndicatorPrefab,
+            units[0].SpawnPointIndicatorPrefab,
             spawnPointIndicator,
             dest
         );
@@ -61,14 +77,33 @@ public class Spawning : MonoBehaviour
 
     void handleMouse()
     {
-        if (entity.IsSelected && Input.GetMouseButtonDown(1))
+        if (
+            entity.IsSelected
+            && Input.GetMouseButtonDown(1)
+            && !Game.IsCursorOnInterface
+        )
             Game.GetHit().ifJust(updateSpawnPointIndicator);
     }
 
-    public void AddUnitToQueue(int amount)
+    public void AddUnitToQueue(SpawningData unit, int amount)
     {
-        UnitQueue += amount;
+        for (int i = 0; i < amount; i++)
+            queue.Add(unit);
+
         ResourceController.singleton.IncrementGlobalQueue(amount);
+    }
+
+    /// <summary> How many of this unit are waiting to come out. </summary>
+    public int CountInQueue(SpawningData unit) =>
+        queue.FindAll(queued => queued == unit).Count;
+
+    /// <summary> How far the first unit in the queue is, from 0 to 1. </summary>
+    public float GetProgress(SpawningData unit)
+    {
+        if (queue.Count == 0 || queue[0] != unit)
+            return 0f;
+
+        return Mathf.Clamp01((Time.time - timeOfLastSpawn) / unit.Cooldown);
     }
 
     void handleKeyboard()
@@ -76,36 +111,33 @@ public class Spawning : MonoBehaviour
         if (!entity.IsEnabled || !entity.IsSelected)
             return;
 
-        if (!Input.GetKeyDown(KeyCode.Q))
-            return;
+        for (int i = 0; i < units.Length && i < TrainKeys.Length; i++)
+            if (Input.GetKeyDown(TrainKeys[i]))
+                Train(units[i], Input.GetKey(KeyCode.LeftShift));
+    }
 
-        if (Input.GetKey(KeyCode.LeftShift) && tryTrain(5))
-            return;
-
-        tryTrain(1);
+    /// <summary> Train one unit, or as many as we can pay for when asked for more. </summary>
+    public void Train(SpawningData unit, bool many)
+    {
+        int amount = many ? ManyUnits : 1;
+        while (amount > 0 && !tryTrain(unit, amount))
+            amount--;
     }
 
     /// <summary> Pay for units and add them to the queue. </summary>
     /// <returns> Whether there was enough gold. </returns>
-    bool tryTrain(int amount)
+    bool tryTrain(SpawningData unit, int amount)
     {
-        if (
-            !ResourceController.singleton.TrySpendGold(
-                spawningData.UnitCost * amount
-            )
-        )
+        if (!ResourceController.singleton.TrySpendGold(unit.UnitCost * amount))
             return false;
 
-        AddUnitToQueue(amount);
+        AddUnitToQueue(unit, amount);
         return true;
     }
 
     void spawn()
     {
-        if (
-            UnitQueue <= 0
-            || timeOfLastSpawn + spawningData.Cooldown > Time.time
-        )
+        if (queue.Count == 0 || timeOfLastSpawn + queue[0].Cooldown > Time.time)
             return;
 
         unsafeSpawn();
@@ -124,20 +156,25 @@ public class Spawning : MonoBehaviour
     void unsafeSpawn()
     {
         Vector3 destination = getSpawnDestination();
-        int amount = Mathf.Min(spawningData.UnitsPerSpawn, UnitQueue);
+        SpawningData unit = queue[0];
 
-        for (int i = 0; i < amount; i++)
+        // Only the same units come out together.
+        for (
+            int i = 0;
+            i < unit.UnitsPerSpawn && queue.Count > 0 && queue[0] == unit;
+            i++
+        )
         {
             timeOfLastSpawn = Time.time;
-            UnitQueue -= 1;
+            queue.RemoveAt(0);
             ResourceController.singleton.DecrementGlobalQueue();
 
-            SpawnUnit(destination);
+            SpawnUnit(unit, destination);
         }
     }
 
     /// <summary> Place one unit outside the building, and send it on its way. </summary>
-    public Entity SpawnUnit(Vector3 destination)
+    public Entity SpawnUnit(SpawningData unit, Vector3 destination)
     {
         Vector3 direction = (destination - transform.position).normalized;
 
@@ -161,14 +198,18 @@ public class Spawning : MonoBehaviour
         // Match Y with the building's base Y
         instantiatePosition.y = 0;
 
-        return SpawnUnitAt(instantiatePosition, destination);
+        return SpawnUnitAt(unit, instantiatePosition, destination);
     }
 
     /// <summary> Place one unit anywhere on the map, and send it on its way. </summary>
-    public Entity SpawnUnitAt(Vector3 position, Vector3 destination)
+    public Entity SpawnUnitAt(
+        SpawningData unit,
+        Vector3 position,
+        Vector3 destination
+    )
     {
         GameObject ent = Instantiate(
-            spawningData.EntityPrefab,
+            unit.EntityPrefab,
             position,
             Quaternion.identity
         );

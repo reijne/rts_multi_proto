@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -135,6 +136,11 @@ public class Game : MonoBehaviour
             );
         }
     }
+
+    /// <summary> Whether a click would hit a button, instead of the world behind it. </summary>
+    public static bool IsCursorOnInterface =>
+        EventSystem.current != null
+        && EventSystem.current.IsPointerOverGameObject();
 
     public static Maybe<Vector3> GetHit()
     {

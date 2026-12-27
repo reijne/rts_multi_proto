@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87b5f92813811418e9894df162c7f2d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  entityData: {fileID: 11400000, guid: fb820b956b010427d8c436e68efb0615, type: 2}
+  entityData: {fileID: 11400000, guid: f4724f2b7bf8b474e9b52e7a82f4c928, type: 2}
 --- !u!114 &-6030689920046295448
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -140,7 +140,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bc3e14a4d407442eb280bc745cbbfae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spawningData: {fileID: 11400000, guid: a1c47c34d19694d85bcca189cd5b49d0, type: 2}
+  units:
+  - {fileID: 11400000, guid: a1c47c34d19694d85bcca189cd5b49d0, type: 2}
 --- !u!208 &8926592233282884272
 NavMeshObstacle:
   m_ObjectHideFlags: 0

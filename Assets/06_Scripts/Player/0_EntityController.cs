@@ -14,6 +14,7 @@ public class EntityController : MonoBehaviour
 
     // Private attributes that are guaranteed to exist.
     private List<Entity> selection = new List<Entity>();
+    public IReadOnlyList<Entity> Selection => selection;
 
     float lastClick;
     Vector2? mouseDown;
@@ -74,8 +75,14 @@ public class EntityController : MonoBehaviour
 
     void captureMousePositions()
     {
+        bool isOnWorld = !Game.IsCursorOnInterface;
+
         // Double click.
-        if (Input.GetMouseButtonDown(0) && Time.time - lastClick < 0.5f)
+        if (
+            isOnWorld
+            && Input.GetMouseButtonDown(0)
+            && Time.time - lastClick < 0.5f
+        )
         {
             // TODO: Add a filter for the clicked upon unit, selecting only that type.
             mouseDown = new Vector2(0, 0);
@@ -83,7 +90,7 @@ public class EntityController : MonoBehaviour
             return;
         }
 
-        if (Input.GetMouseButtonDown(0))
+        if (isOnWorld && Input.GetMouseButtonDown(0))
         {
             mouseUp = null;
             mouseDown = Input.mousePosition;
@@ -98,11 +105,16 @@ public class EntityController : MonoBehaviour
 
     void handleMouseRightClick()
     {
-        if (Input.GetMouseButtonDown(1) && selection.Count > 0)
-            Game.GetHit().ifJust(moveSelectedEntities);
+        if (
+            Input.GetMouseButtonDown(1)
+            && selection.Count > 0
+            && !Game.IsCursorOnInterface
+        )
+            Game.GetHit().ifJust(MoveSelection);
     }
 
-    void moveSelectedEntities(Vector3 hit)
+    /// <summary> Send the selected units somewhere, Shift adds it to their route. </summary>
+    public void MoveSelection(Vector3 hit)
     {
         Vector3 desiredLocation = GridPlane.singleton.Grid.GetCellCenterWorld(
             GridPlane.singleton.Grid.WorldToCell(hit)
@@ -233,12 +245,7 @@ public class EntityController : MonoBehaviour
             max.y - min.y
         );
 
-        if (!Input.GetKey(KeyCode.LeftShift))
-        {
-            deselect();
-            selection.Clear();
-        }
-
+        List<Entity> inside = new List<Entity>();
         for (int i = 0; i < entities.Count; i++)
         {
             Entity entity = entities[i];
@@ -248,8 +255,25 @@ public class EntityController : MonoBehaviour
 
             // Here we also allow inverse, meaning dragging direction does not matter.
             if (entityScreenRect.Overlaps(selectionRect, true))
-                selection.Add(entity);
+                inside.Add(entity);
         }
+
+        Select(inside, Input.GetKey(KeyCode.LeftShift));
+    }
+
+    /// <param name="keepCurrent"> Add to what is selected, instead of replacing it. </param>
+    public void Select(IEnumerable<Entity> wanted, bool keepCurrent = false)
+    {
+        if (!keepCurrent)
+        {
+            deselect();
+            selection.Clear();
+        }
+
+        foreach (Entity entity in wanted)
+            if (entity.IsEnabled && !selection.Contains(entity))
+                selection.Add(entity);
+
         select();
     }
 

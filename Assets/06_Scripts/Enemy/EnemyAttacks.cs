@@ -144,7 +144,7 @@ public class EnemyAttacks : MonoBehaviour
         for (int i = 0; i < amount; i++)
         {
             Vector3 spot = portal.GetRandomSpot();
-            Entity guard = spawning.SpawnUnit(spot);
+            Entity guard = spawning.SpawnUnit(spawning.units[0], spot);
             guard.fighting.Post = spot;
             guards.Add(guard);
         }
@@ -161,7 +161,10 @@ public class EnemyAttacks : MonoBehaviour
 
         int amount = limit(getGroupSize());
         for (int i = 0; i < amount; i++)
-            addAttacker(spawning.SpawnUnit(destination), via);
+            addAttacker(
+                spawning.SpawnUnit(spawning.units[0], destination),
+                via
+            );
     }
 
     void sendFromPortal()
@@ -170,7 +173,10 @@ public class EnemyAttacks : MonoBehaviour
             return;
 
         Vector3 destination = getPlayerPosition(portal.Exit).Value;
-        addAttacker(spawning.SpawnUnitAt(portal.Exit, destination), null);
+        addAttacker(
+            spawning.SpawnUnitAt(spawning.units[0], portal.Exit, destination),
+            null
+        );
     }
 
     void addAttacker(Entity unit, Vector3? via)

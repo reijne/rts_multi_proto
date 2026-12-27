@@ -269,7 +269,10 @@ public class Fighting : MonoBehaviour
                 continue;
 
             // Units go first, only attack a building when nobody defends it.
-            if (closestEnemy != null && closestEnemy.IsBuilding != enemy.IsBuilding)
+            if (
+                closestEnemy != null
+                && closestEnemy.IsBuilding != enemy.IsBuilding
+            )
             {
                 if (enemy.IsBuilding)
                     continue;
