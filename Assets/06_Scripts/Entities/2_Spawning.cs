@@ -86,11 +86,11 @@ public class Spawning : MonoBehaviour
     }
 
     /// <summary> Pay for units and add them to the queue. </summary>
-    /// <returns> Whether there was enough energy. </returns>
+    /// <returns> Whether there was enough gold. </returns>
     bool tryTrain(int amount)
     {
         if (
-            !ResourceController.singleton.TrySpendEnergy(
+            !ResourceController.singleton.TrySpendGold(
                 spawningData.UnitCost * amount
             )
         )

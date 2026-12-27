@@ -8,11 +8,11 @@ public class ResourceController : MonoBehaviour
     public TextMeshProUGUI resourceText;
     public TextMeshProUGUI globalQueueText;
 
-    // Unit cost: 1
-    // Resource building: 50
-    // Spawner building: 50
+    [Tooltip("How much gold the player has at the start of this map.")]
+    [SerializeField]
+    private int startingGold = 100;
 
-    public int Energy { get; private set; } = 50;
+    public int Gold { get; private set; }
     public int GlobalQueue { get; private set; } = 0;
 
     void Awake()
@@ -25,20 +25,21 @@ public class ResourceController : MonoBehaviour
 
         singleton = this;
         DontDestroyOnLoad(gameObject);
+        Gold = startingGold;
         UpdateResourceText();
     }
 
-    public void AddEnergy(int amount)
+    public void AddGold(int amount)
     {
-        Energy += amount;
+        Gold += amount;
         UpdateResourceText();
     }
 
-    public bool TrySpendEnergy(int amount)
+    public bool TrySpendGold(int amount)
     {
-        if (Energy >= amount)
+        if (Gold >= amount)
         {
-            Energy -= amount;
+            Gold -= amount;
             UpdateResourceText();
             return true;
         }
@@ -47,7 +48,7 @@ public class ResourceController : MonoBehaviour
 
     void UpdateResourceText()
     {
-        resourceText.text = Energy.ToString();
+        resourceText.text = $"{Gold} <size=70%>gold</size>";
     }
 
     public void IncrementGlobalQueue(int amount)
