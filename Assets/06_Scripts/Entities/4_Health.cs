@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class Health : MonoBehaviour
@@ -6,6 +7,9 @@ public class Health : MonoBehaviour
     Entity entity;
 
     public float currentHealth { get; private set; }
+
+    /// <summary> Somebody attacked us, and this is who. </summary>
+    public event Action<Entity> OnAttacked;
 
     void Start()
     {
@@ -37,8 +41,13 @@ public class Health : MonoBehaviour
             return;
         }
 
-        if (attacker != null && entity.fighting != null)
-            entity.fighting.DefendAgainst(attacker);
+        if (attacker != null)
+        {
+            OnAttacked?.Invoke(attacker);
+
+            if (entity.fighting != null)
+                entity.fighting.DefendAgainst(attacker);
+        }
 
         if (entity.animator != null)
             entity.animator.SetTrigger("GetHit");

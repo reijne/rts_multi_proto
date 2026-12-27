@@ -25,6 +25,13 @@ public class FightingData : ScriptableObject
     public int CallDistance => callDistance;
 
     [Tooltip(
+        "Units that are called also call the allies around them, so the alarm spreads."
+    )]
+    [SerializeField]
+    private bool passOnCalls = false;
+    public bool PassOnCalls => passOnCalls;
+
+    [Tooltip(
         "Give up when the enemy is this far away, or when this far from the spot to guard."
     )]
     [SerializeField]

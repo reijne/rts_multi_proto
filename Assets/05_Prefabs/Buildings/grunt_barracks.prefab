@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 8926592233282884272}
   - component: {fileID: 3847358493556426078}
   - component: {fileID: 7370367304572386966}
+  - component: {fileID: 6355886205246701207}
   m_Layer: 7
   m_Name: grunt_barracks
   m_TagString: Untagged
@@ -184,9 +185,27 @@ MonoBehaviour:
   firstAttackAfter: 45
   secondsBetweenAttacks: 20
   unitsPerAttack: 2
+  secondsToGrow: 60
+  maximumPerAttack: 6
   maximumAlive: 12
-  guardPoint: {fileID: 0}
+  routes: []
+  canGoStraight: 1
+  portal: {fileID: 0}
+  unitsPerPortalAttack: 2
   maximumGuards: 4
+--- !u!114 &6355886205246701207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1275909538635612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46bba333780d93c4f9695f58b6e228b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  distance: 45
 --- !u!1001 &5612246826989866220
 PrefabInstance:
   m_ObjectHideFlags: 0

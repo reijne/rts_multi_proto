@@ -7,6 +7,7 @@ public class EnemyController : MonoBehaviour
     public static EnemyController singleton { get; private set; }
 
     List<Entity> enemies = new List<Entity>();
+    public IReadOnlyList<Entity> Enemies => enemies;
 
     void Awake()
     {
