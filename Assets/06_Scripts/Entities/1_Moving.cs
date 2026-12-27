@@ -56,6 +56,9 @@ public class Moving : MonoBehaviour
         if (!entity.IsEnabled)
             return;
 
+        // This order replaces the enemy we were chasing.
+        removeMovingTarget(false);
+
         navMeshAgent.SetDestination(dest);
         navMeshAgent.stoppingDistance = movingData.StoppingDistance;
         updateMoveIndicator(dest);
