@@ -2,16 +2,14 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-///     A play button next to every sound in the inspector. It sounds the same as
-///     in the game, so with the volume and the pitch of the sound set.
+///     A play button next to every sound in the inspector. It plays the clip
+///     itself, so without the volume and the pitch of the sound set.
 /// </summary>
 [CustomPropertyDrawer(typeof(Sound))]
 public class SoundDrawer : PropertyDrawer
 {
     const float buttonWidth = 20f;
     const float space = 4f;
-
-    static AudioClip preview;
 
     public override void OnGUI(
         Rect position,
@@ -49,12 +47,9 @@ public class SoundDrawer : PropertyDrawer
             return;
         }
 
+        AudioClip clip = entry.clips[Random.Range(0, entry.clips.Length)];
         callAudioUtil("StopAllPreviewClips");
-        if (preview != null)
-            Object.DestroyImmediate(preview);
-
-        preview = getPreview(entry, player != null ? player.Volume : 1f);
-        callAudioUtil("PlayPreviewClip", preview, 0, false);
+        callAudioUtil("PlayPreviewClip", clip, 0, false);
     }
 
     static SoundSet findSet()
@@ -68,33 +63,9 @@ public class SoundDrawer : PropertyDrawer
     }
 
     /// <summary>
-    ///     The editor always plays a clip at full volume, so we make a copy that
-    ///     is as loud and as high as in the game.
+    ///     Unity has no public way to play a clip in the editor. This one is
+    ///     silent for clips made by a script, so only use it for files.
     /// </summary>
-    static AudioClip getPreview(SoundSet.Entry entry, float volume)
-    {
-        AudioClip clip = entry.clips[Random.Range(0, entry.clips.Length)];
-
-        var samples = new float[clip.samples * clip.channels];
-        clip.GetData(samples, 0);
-        for (int i = 0; i < samples.Length; i++)
-            samples[i] *= volume * entry.volume;
-
-        float pitch =
-            1f + Random.Range(-entry.pitchVariation, entry.pitchVariation);
-        var copy = AudioClip.Create(
-            clip.name,
-            clip.samples,
-            clip.channels,
-            Mathf.RoundToInt(clip.frequency * pitch),
-            stream: false
-        );
-        copy.hideFlags = HideFlags.HideAndDontSave;
-        copy.SetData(samples, 0);
-        return copy;
-    }
-
-    /// <summary> Unity has no public way to play a clip in the editor. </summary>
     static void callAudioUtil(string method, params object[] arguments) =>
         typeof(Editor).Assembly
             .GetType("UnityEditor.AudioUtil")

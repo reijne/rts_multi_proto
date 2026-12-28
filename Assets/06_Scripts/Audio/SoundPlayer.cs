@@ -44,7 +44,6 @@ public class SoundPlayer : MonoBehaviour
     int currentSet = 0;
 
     public SoundSet CurrentSet => sets[currentSet];
-    public float Volume => volume;
 
     /// <summary> Whether the player turned the sound off, also next time. </summary>
     public static bool IsMuted
