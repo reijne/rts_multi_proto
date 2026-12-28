@@ -91,3 +91,7 @@ crashlytics-build.properties
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
 # End of https://www.toptal.com/developers/gitignore/api/unity
+
+# Packs from the Asset Store that are not allowed to be shared
+/Assets/Libraries/
+/Assets/Libraries.meta
