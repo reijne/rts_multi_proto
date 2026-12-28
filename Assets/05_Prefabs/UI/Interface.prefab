@@ -4237,9 +4237,9 @@ MonoBehaviour:
   match: {fileID: 8081507314256641950}
   content: {fileID: 5294448735724195982}
   maps:
-  - Map1_RiverCrossing
-  - Map2_CrownHill
-  - Map3_CanyonPass
+  - Map1_CanyonPass
+  - Map2_RiverCrossing
+  - Map3_CrownHill
   secondsToWait: 1.5
   title: {fileID: 5181453566509729757}
   subtitle: {fileID: 5615637871587035659}
