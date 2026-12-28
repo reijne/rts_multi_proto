@@ -36,6 +36,14 @@ public class CameraController : NetworkBehaviour
     // The height we are zooming towards.
     private float targetHeight;
 
+    // How much the camera shakes now, in meters, and where it belongs.
+    private float shake = 0f;
+    private Vector3 restPosition;
+
+    private const float secondsToShake = 0.6f;
+    private const float strongestShake = 0.8f;
+    private const float shakeDistance = 45f;
+
     public void Start()
     {
         if (Game.singleton.isMulti && !IsOwner)
@@ -53,6 +61,7 @@ public class CameraController : NetworkBehaviour
         camera.tag = "MainCamera";
 
         targetHeight = transform.position.y;
+        restPosition = camera.transform.localPosition;
     }
 
     void Update()
@@ -60,9 +69,29 @@ public class CameraController : NetworkBehaviour
         if (Game.singleton.isMulti && !IsOwner || camera == null)
             return;
 
+        camera.transform.localPosition = restPosition;
         move();
         zoom();
         stayInsideMap();
+        applyShake();
+    }
+
+    /// <summary> Shake because of something big, less when it is far away. </summary>
+    /// <param name="strength"> In meters, when it is in the middle of the screen. </param>
+    public void Shake(float strength, Vector3 spot)
+    {
+        float distance = Vector3.Distance(spot, Focus);
+        float near = Mathf.InverseLerp(shakeDistance, 0f, distance);
+        shake = Mathf.Min(Mathf.Max(shake, strength * near), strongestShake);
+    }
+
+    void applyShake()
+    {
+        if (shake <= 0.01f)
+            return;
+
+        camera.transform.localPosition += Random.insideUnitSphere * shake;
+        shake *= Mathf.Exp(-4f / secondsToShake * Time.deltaTime);
     }
 
     /// <summary> The spot on the map that the player looks at. </summary>

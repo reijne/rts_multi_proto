@@ -2377,8 +2377,8 @@ GameObject:
   - component: {fileID: 2699649800040783768}
   - component: {fileID: 6444355404690730487}
   - component: {fileID: 5996260932029326381}
-  - component: {fileID: 9003235803606313791}
   - component: {fileID: 8909876865099200216}
+  - component: {fileID: 6992891227398317423}
   m_Layer: 0
   m_Name: Wizard-Earth
   m_TagString: Untagged
@@ -2472,19 +2472,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   movingData: {fileID: 11400000, guid: 64593f293f3460446a025db2046b199d, type: 2}
---- !u!114 &9003235803606313791
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1953271650171834}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d8403c494f57419992ce21870e3d48c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  fightingData: {fileID: 11400000, guid: 46ff5e3868a0b2f4e86850020d09d618, type: 2}
 --- !u!114 &8909876865099200216
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2498,6 +2485,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healthData: {fileID: 11400000, guid: d291ffb0e083785498d9a42c70a17a02, type: 2}
+--- !u!114 &6992891227398317423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953271650171834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31fa67e07f588e746bb1e6269949e006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  healingData: {fileID: 11400000, guid: a8b9e4a79f0c76e4d8ba8e3f17c4927f, type: 2}
 --- !u!1 &1956949540428108
 GameObject:
   m_ObjectHideFlags: 0

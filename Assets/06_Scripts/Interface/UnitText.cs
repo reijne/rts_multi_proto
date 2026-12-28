@@ -42,6 +42,13 @@ public static class UnitText
             yield return $"Damage {number(data.Damage)} every {number(data.Cooldown)} s"
                 + $"   Reach {number(data.Ranges.attack)} m";
         }
+
+        if (unit.TryGetComponent(out Healing healing))
+        {
+            HealingData data = healing.healingData;
+            yield return $"Heals {number(data.Amount)} every {number(data.Cooldown)} s"
+                + $"   Reach {number(data.Range)} m";
+        }
     }
 
     static string number(float value) => $"<b>{value:0.#}</b>";

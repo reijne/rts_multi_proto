@@ -69,6 +69,11 @@ public class FightingData : ScriptableObject
     private float secondsSlowed = 3f;
     public float SecondsSlowed => secondsSlowed;
 
+    [Tooltip("How much the camera shakes when a hit lands, in meters.")]
+    [SerializeField]
+    private float shake = 0f;
+    public float Shake => shake;
+
     [Header("Sounds")]
     [Tooltip("When a projectile leaves.")]
     [SerializeField]

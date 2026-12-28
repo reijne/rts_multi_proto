@@ -494,6 +494,8 @@ public class Fighting : MonoBehaviour
     void hit(Entity target, Vector3 spot)
     {
         SoundPlayer.PlayAt(fightingData.HitSound, spot);
+        if (fightingData.Shake > 0f && FogOfWar.IsVisible(spot))
+            CameraController.singleton.Shake(fightingData.Shake, spot);
 
         if (fightingData.HitEffectPrefab != null)
             Instantiate(

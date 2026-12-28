@@ -302,6 +302,7 @@ GameObject:
   - component: {fileID: 7521778910501446765}
   - component: {fileID: 1553227994741857562}
   - component: {fileID: 4361812112630078257}
+  - component: {fileID: 810868193384069912}
   m_Layer: 0
   m_Name: 1-Golem
   m_TagString: Untagged
@@ -319,7 +320,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.8, y: 1.8, z: 1.8}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4447252078829176}
@@ -421,6 +422,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healthData: {fileID: 11400000, guid: 1fb6fe3984e82a94f97fb97e7b1c849e, type: 2}
+--- !u!114 &810868193384069912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1438169871030806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91448481d0277ef47a813e06bd75d53c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: A golem is coming!
+  messageColor: {r: 1, g: 0.45, b: 0.25, a: 1}
+  secondsBetweenSteps: 0.9
+  roarShake: 0.6
+  stepShake: 0.12
 --- !u!1 &1457912190622302
 GameObject:
   m_ObjectHideFlags: 0

@@ -35,4 +35,9 @@ public enum Sound
     PortalLost,
     Victory,
     Defeat,
+
+    // Later additions.
+    Heal,
+    Roar,
+    Footstep,
 }

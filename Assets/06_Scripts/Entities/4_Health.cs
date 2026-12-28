@@ -36,6 +36,21 @@ public class Health : MonoBehaviour
         }
     }
 
+    public bool IsWounded =>
+        entity.IsEnabled && currentHealth < healthData.Health;
+
+    /// <summary> How healthy we are, from 0 to 1. </summary>
+    public float Fraction => currentHealth / healthData.Health;
+
+    public void Heal(float amount)
+    {
+        if (entity.IsEnabled)
+            currentHealth = Mathf.Min(
+                currentHealth + amount,
+                healthData.Health
+            );
+    }
+
     public void GetHit(float amount, Entity attacker = null)
     {
         if (!entity.IsEnabled)

@@ -15,17 +15,18 @@ MonoBehaviour:
   ranges:
     attack: 1
     vision: 10
-  damage: 50
-  cooldown: 3.5
+  damage: 150
+  cooldown: 4
   callDistance: 12
   passOnCalls: 1
   chaseDistance: 25
   projectilePrefab: {fileID: 0}
-  secondsToRelease: 0.8
-  splashRadius: 2.5
+  secondsToRelease: 1.05
+  splashRadius: 4
   buildingDamageMultiplier: 1
   slowedSpeed: 1
   secondsSlowed: 3
+  shake: 0.45
   releaseSound: 0
   hitSound: 15
   hitEffectPrefab: {fileID: 8966115530176727535, guid: 7e233fc6c0c3faf4c9032f44b027c46e, type: 3}

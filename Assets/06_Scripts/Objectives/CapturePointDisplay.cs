@@ -20,28 +20,10 @@ public class CapturePointDisplay : MonoBehaviour
     [SerializeField]
     Image progressFill;
 
-    [Header("Message, after a capture")]
-    [SerializeField]
-    CanvasGroup message;
-
-    [SerializeField]
-    TextMeshProUGUI messageText;
-
-    [SerializeField]
-    TextMeshProUGUI messageShadow;
-
-    [SerializeField]
-    float secondsToShowMessage = 4f;
-
-    const float secondsToFade = 1f;
-
-    float hideMessageAt;
-
     bool isOurs => capturePoint.Owner == EntityActor.player;
 
     void Start()
     {
-        message.alpha = 0f;
         capturePoint.OnCaptured += showMessage;
     }
 
@@ -70,10 +52,6 @@ public class CapturePointDisplay : MonoBehaviour
                 1f
             );
         }
-
-        message.alpha = Mathf.Clamp01(
-            (hideMessageAt - Time.time) / secondsToFade
-        );
     }
 
     string getStatus()
@@ -88,18 +66,16 @@ public class CapturePointDisplay : MonoBehaviour
 
         return isOurs
             ? "Your portal: earns gold"
-            : "Enemy portal: sends extra grunts";
+            : "Enemy portal: sends extra enemies";
     }
 
-    void showMessage()
-    {
-        messageText.text = isOurs ? "Portal captured!" : "Portal lost!";
-        messageShadow.text = messageText.text;
-        messageText.color = Color.Lerp(
-            capturePoint.GetColor(capturePoint.Owner),
-            Color.white,
-            0.3f
+    void showMessage() =>
+        Announcement.Show(
+            isOurs ? "Portal captured!" : "Portal lost!",
+            Color.Lerp(
+                capturePoint.GetColor(capturePoint.Owner),
+                Color.white,
+                0.3f
+            )
         );
-        hideMessageAt = Time.time + secondsToShowMessage;
-    }
 }
