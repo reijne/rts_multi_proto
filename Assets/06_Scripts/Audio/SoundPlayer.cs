@@ -43,6 +43,9 @@ public class SoundPlayer : MonoBehaviour
         new Dictionary<Sound, float>();
     int currentSet = 0;
 
+    public SoundSet CurrentSet => sets[currentSet];
+    public float Volume => volume;
+
     /// <summary> Whether the player turned the sound off, also next time. </summary>
     public static bool IsMuted
     {
@@ -73,7 +76,7 @@ public class SoundPlayer : MonoBehaviour
             return;
 
         currentSet = (currentSet + 1) % sets.Length;
-        Debug.Log($"Sounds: {sets[currentSet].DisplayName}");
+        Debug.Log($"Sounds: {CurrentSet.DisplayName}");
         Play(Sound.UnitReady);
     }
 
@@ -129,7 +132,7 @@ public class SoundPlayer : MonoBehaviour
 
     void play(Sound sound, float loudness, float pan)
     {
-        SoundSet.Entry entry = sets[currentSet].Get(sound);
+        SoundSet.Entry entry = CurrentSet.Get(sound);
         if (entry == null || getSecondsSince(sound) < pauseBetweenSame)
             return;
 
