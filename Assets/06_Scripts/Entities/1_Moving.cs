@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -10,22 +11,44 @@ public class Moving : MonoBehaviour
     NavMeshAgent navMeshAgent;
 
     GameObject moveIndicator;
+
+    // The enemy we follow now, and where we are walking for that.
     MovingTarget? movingTarget;
+    Vector3 chasePosition;
 
-    // The spot we were sent to. After a fight on the way we continue to it.
-    Vector3? destination;
+    // What we have to do now. After a fight on the way we continue with it.
+    Order? current;
 
-    // Where to go after that.
-    readonly List<Vector3> route = new List<Vector3>();
+    // What to do after that.
+    readonly List<Order> route = new List<Order>();
 
     // We left our route to follow an enemy.
     bool isOffRoute = false;
+
+    // When we last got closer to our spot, and how it was then.
+    float lastProgress;
+    float lastRemainingDistance;
+    Vector3 lastProgressPosition;
 
     // Close enough to a spot halfway the route to go to the next one.
     const float closeToRoute = 1.5f;
     const float closeToDestination = 0.2f;
 
+    // Somebody else stands there already, so this is close enough too.
+    const float closeWhenBlocked = 4f;
+    const float secondsUntilBlocked = 0.7f;
+
+    // Running away does not work, so turn around.
+    const float secondsUntilSurrounded = 1.5f;
+    const float smallestProgress = 0.4f;
+
+    // An enemy has to move this much before we adjust our path.
+    const float smallestAdjustment = 0.25f;
+
     Vector3Int gridPosition;
+
+    /// <summary> We got other orders, or we finished them. </summary>
+    public event Action OnOrderChanged;
 
     public bool IsChasing => movingTarget.HasValue;
 
@@ -33,10 +56,22 @@ public class Moving : MonoBehaviour
         entity.IsEnabled
         && (navMeshAgent.pathPending || navMeshAgent.velocity.magnitude > 0.5f);
 
-    public Vector3? Destination => destination;
+    /// <summary> What this unit has to do now, if anything. </summary>
+    public Order? CurrentOrder => current;
 
-    /// <summary> Where this unit goes after its destination. </summary>
-    public IReadOnlyList<Vector3> Route => route;
+    public Vector3? Destination => current?.Spot;
+
+    /// <summary> What this unit does after its current order. </summary>
+    public IReadOnlyList<Order> Route => route;
+
+    /// <summary> Get out of here, or to another spot, before fighting again. </summary>
+    public bool IsAvoidingFights => current?.kind == OrderKind.Move;
+
+    /// <summary> The enemy we were told to attack, if there is one. </summary>
+    public Entity OrderedTarget =>
+        current?.kind == OrderKind.Attack && current.Value.IsPossible
+            ? current.Value.target
+            : null;
 
     void Awake()
     {
@@ -50,11 +85,13 @@ public class Moving : MonoBehaviour
         navMeshAgent.acceleration = movingData.Acceleration;
         navMeshAgent.angularSpeed = movingData.AngularSpeed;
         navMeshAgent.radius = movingData.Radius;
+        navMeshAgent.stoppingDistance = movingData.StoppingDistance;
     }
 
     void OnDisabled()
     {
-        removeMovingTarget(true);
+        movingTarget = null;
+        Destroy(moveIndicator);
         GridPlane.singleton.Remove(gridPosition, entity);
         Destroy(navMeshAgent);
     }
@@ -65,65 +102,82 @@ public class Moving : MonoBehaviour
             moveIndicator.SetActive(active && entity.IsEnabled);
     }
 
-    void removeMovingTarget(bool performDestroy)
-    {
-        movingTarget = null;
-
-        if (performDestroy)
-            Destroy(moveIndicator);
-    }
-
     void Start()
     {
         gridPosition = GridPlane.singleton.Grid.WorldToCell(transform.position);
         GridPlane.singleton.Spawn(gridPosition, entity);
     }
 
-    public void MoveTo(Vector3 dest)
+    /// <summary> Forget all other orders, and do this. </summary>
+    public void Execute(Order order)
     {
         if (!entity.IsEnabled)
             return;
 
         route.Clear();
-        walkTo(dest);
+        start(order);
     }
 
-    /// <summary> Go to a spot after all the ones we are already going to. </summary>
-    public void AddToRoute(Vector3 dest)
+    /// <summary> Do this after everything else we have to do. </summary>
+    public void AddToRoute(Order order)
     {
         if (!entity.IsEnabled)
             return;
 
-        route.Add(dest);
-        if (destination == null && !isOffRoute)
-            continueRoute();
+        route.Add(order);
+        if (current == null && !isOffRoute)
+            startNext();
     }
 
-    void walkTo(Vector3 dest)
+    /// <summary> Forget all orders and stand still. </summary>
+    public void Stop()
+    {
+        if (!entity.IsEnabled)
+            return;
+
+        route.Clear();
+        startNext();
+    }
+
+    void start(Order order)
     {
         // This order replaces the enemy we were chasing.
-        removeMovingTarget(false);
-        isOffRoute = false;
-        destination = dest;
+        forgetEnemy();
+        current = order;
+        rememberProgress(Mathf.Infinity);
 
-        navMeshAgent.SetDestination(dest);
-        navMeshAgent.stoppingDistance = movingData.StoppingDistance;
-        updateMoveIndicator(dest);
-    }
-
-    /// <summary> Continue where we were going, or stand still when we were not. </summary>
-    void continueRoute()
-    {
-        if (destination == null && route.Count > 0)
+        // For an attack we walk to our own place around the enemy instead.
+        if (order.kind != OrderKind.Attack)
         {
-            destination = route[0];
-            route.RemoveAt(0);
+            navMeshAgent.SetDestination(order.Spot);
+            updateMoveIndicator(order.Spot);
         }
 
-        if (destination != null)
-            walkTo(destination.Value);
-        else
-            navMeshAgent.ResetPath();
+        OnOrderChanged?.Invoke();
+    }
+
+    void forgetEnemy()
+    {
+        movingTarget = null;
+        chasePosition = Vector3.positiveInfinity;
+        isOffRoute = false;
+    }
+
+    /// <summary> Go on with the next order, or stand still when there is none. </summary>
+    void startNext()
+    {
+        if (route.Count > 0)
+        {
+            Order next = route[0];
+            route.RemoveAt(0);
+            start(next);
+            return;
+        }
+
+        forgetEnemy();
+        current = null;
+        navMeshAgent.ResetPath();
+        OnOrderChanged?.Invoke();
     }
 
     /// <summary> Go back to our own orders if we were following an enemy. </summary>
@@ -132,18 +186,53 @@ public class Moving : MonoBehaviour
         if (!entity.IsEnabled || !isOffRoute)
             return;
 
-        removeMovingTarget(false);
-        isOffRoute = false;
-        continueRoute();
+        if (current != null)
+            start(current.Value);
+        else
+            startNext();
     }
 
     bool hasArrived()
     {
-        float closeEnough = route.Count > 0 ? closeToRoute : closeToDestination;
+        if (navMeshAgent.pathPending)
+            return false;
 
-        return !navMeshAgent.pathPending
-            && navMeshAgent.remainingDistance
-                <= navMeshAgent.stoppingDistance + closeEnough;
+        float closeEnough = route.Count > 0 ? closeToRoute : closeToDestination;
+        if (secondsWithoutProgress > secondsUntilBlocked)
+            closeEnough = closeWhenBlocked;
+
+        return navMeshAgent.remainingDistance
+            <= navMeshAgent.stoppingDistance + closeEnough;
+    }
+
+    /// <summary> How long others have been standing in our way. </summary>
+    float secondsWithoutProgress => Time.time - lastProgress;
+
+    void updateProgress()
+    {
+        if (navMeshAgent.pathPending)
+            return;
+
+        // Unity only knows this distance for the last part of a path.
+        float remaining = navMeshAgent.remainingDistance;
+        bool isFar =
+            float.IsInfinity(remaining)
+            && float.IsInfinity(lastRemainingDistance);
+
+        bool isCloser = isFar
+            ? Vector3.Distance(transform.position, lastProgressPosition)
+                > smallestProgress
+            : remaining < lastRemainingDistance - smallestProgress;
+
+        if (isCloser)
+            rememberProgress(remaining);
+    }
+
+    void rememberProgress(float remaining)
+    {
+        lastProgress = Time.time;
+        lastRemainingDistance = remaining;
+        lastProgressPosition = transform.position;
     }
 
     void updateMoveIndicator(Vector3 dest)
@@ -155,28 +244,11 @@ public class Moving : MonoBehaviour
         );
     }
 
-    // Set a target transform to move towards, essentially following
-    // that transform.
-    public void MoveTo(MovingTarget newTarget)
+    /// <summary> Follow an enemy, wherever it goes. </summary>
+    public void Chase(MovingTarget target)
     {
-        bool isSameEnemy =
-            movingTarget.HasValue
-            && movingTarget.Value.entity == newTarget.entity;
-
-        movingTarget = newTarget;
+        movingTarget = target;
         isOffRoute = true;
-        navMeshAgent.stoppingDistance = newTarget.closeEnoughDistance;
-
-        // Remove the target if it is disabled and that is still the target.
-        if (!isSameEnemy)
-            newTarget.entity.onDisable += () =>
-            {
-                if (
-                    movingTarget.HasValue
-                    && movingTarget.Value.entity == newTarget.entity
-                )
-                    removeMovingTarget(false);
-            };
     }
 
     void FixedUpdate()
@@ -187,23 +259,58 @@ public class Moving : MonoBehaviour
         navMeshAgent.speed = movingData.MovementSpeed * entity.SpeedFactor;
 
         if (movingTarget.HasValue)
-        {
-            Vector3 target = movingTarget.Value.entity.GetNearestPoint(
-                transform.position
-            );
-            navMeshAgent.SetDestination(target);
-            updateMoveIndicator(target);
-        }
-        else if (destination != null && !isOffRoute && hasArrived())
-        {
-            destination = null;
-            if (route.Count > 0)
-                continueRoute();
-        }
+            chase(movingTarget.Value);
+        else if (current != null && !isOffRoute)
+            followOrder(current.Value);
 
         SetMoving(navMeshAgent.velocity.magnitude > 0);
 
         updateGrid();
+    }
+
+    void chase(MovingTarget target)
+    {
+        if (target.entity == null || !target.entity.IsEnabled)
+        {
+            movingTarget = null;
+            return;
+        }
+
+        if (entity.GetDistanceTo(target.entity) <= target.closeEnoughDistance)
+        {
+            // Stay here, so there is room for the others.
+            if (navMeshAgent.hasPath)
+                navMeshAgent.ResetPath();
+            chasePosition = Vector3.positiveInfinity;
+            return;
+        }
+
+        Vector3 spot = target.GetSpot();
+        if (Vector3.Distance(spot, chasePosition) < smallestAdjustment)
+            return;
+
+        chasePosition = spot;
+        navMeshAgent.SetDestination(spot);
+        updateMoveIndicator(spot);
+    }
+
+    void followOrder(Order order)
+    {
+        updateProgress();
+
+        // The enemy we had to attack is gone.
+        if (!order.IsPossible)
+            startNext();
+        else if (order.kind == OrderKind.Attack)
+            return;
+        else if (hasArrived())
+            startNext();
+        // We are surrounded, so there is nothing left but to fight.
+        else if (
+            order.kind == OrderKind.Move
+            && secondsWithoutProgress > secondsUntilSurrounded
+        )
+            start(Order.AttackMove(order.Spot));
     }
 
     void updateGrid()
@@ -223,17 +330,5 @@ public class Moving : MonoBehaviour
             entity.animator.SetBool("isMoving", moving);
 
         showMoveTargetActive(moving);
-    }
-}
-
-public struct MovingTarget
-{
-    public readonly Entity entity;
-    public readonly float closeEnoughDistance;
-
-    public MovingTarget(Entity entity, float closeEnoughDistance)
-    {
-        this.entity = entity;
-        this.closeEnoughDistance = closeEnoughDistance;
     }
 }

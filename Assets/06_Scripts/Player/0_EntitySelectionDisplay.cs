@@ -238,8 +238,8 @@ public class EntitySelectionDisplay : MonoBehaviour
             if (moving.Destination != null)
                 from = addToRoute(from, moving.Destination.Value);
 
-            foreach (Vector3 spot in moving.Route)
-                from = addToRoute(from, spot);
+            foreach (Order order in moving.Route)
+                from = addToRoute(from, order.Spot);
         }
 
         // More than this does not fit in one call, and is not readable either.

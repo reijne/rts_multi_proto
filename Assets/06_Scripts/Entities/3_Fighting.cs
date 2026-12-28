@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.InputSystem.Utilities;
 
 public class Fighting : MonoBehaviour
@@ -13,8 +14,20 @@ public class Fighting : MonoBehaviour
     // Whose side we are on, also after we are gone.
     EntityActor fightingActor;
 
+    // Our place around the enemy, seen from there.
+    float angle;
+
     public bool IsFighting =>
         currentTargetEnemy != null && currentTargetEnemy.IsEnabled;
+
+    /// <summary> Whether there are enemies around us, or somebody just hit us. </summary>
+    public bool IsNearEnemies =>
+        (entity.health != null && entity.health.IsUnderAttack)
+        || getClosestEnemy(transform.position) != null
+        || (
+            IsFighting
+            && distanceTo(currentTargetEnemy) < fightingData.ChaseDistance
+        );
 
     /// <summary> The spot this unit walks back to after a fight, if it has one. </summary>
     public Vector3? Post { get; set; }
@@ -55,7 +68,13 @@ public class Fighting : MonoBehaviour
         // Enemies guard the spot where they are placed on the map.
         if (entity.entityData.Actor == EntityActor.enemy)
             Post = transform.position;
+
+        entity.onDisable += leaveEnemy;
+        if (moving != null)
+            moving.OnOrderChanged += handleOrder;
     }
+
+    void OnDestroy() => leaveEnemy();
 
     void OnDrawGizmos()
     {
@@ -78,7 +97,7 @@ public class Fighting : MonoBehaviour
         // if (Input.GetKeyDown(KeyCode.G))
         //     drawGizmos = !drawGizmos;
 
-        if (!entity.IsEnabled)
+        if (!entity.IsEnabled || isAvoidingFights)
             return;
 
         if (Time.time >= passOnCallAt)
@@ -93,11 +112,21 @@ public class Fighting : MonoBehaviour
         attack();
     }
 
-    float distanceTo(Entity target) =>
-        Vector3.Distance(
-            transform.position,
-            target.GetNearestPoint(transform.position)
-        );
+    bool isAvoidingFights => moving != null && moving.IsAvoidingFights;
+
+    /// <summary> Forget the fight, and look around again right away. </summary>
+    void handleOrder()
+    {
+        leaveEnemy();
+        isAlarmed = false;
+        passOnCallAt = Mathf.Infinity;
+        allowedDistance = fightingData.ChaseDistance;
+
+        // Not all at the same moment.
+        nextCheckTime = Time.time + Random.Range(0f, 0.15f);
+    }
+
+    float distanceTo(Entity target) => entity.GetDistanceTo(target);
 
     bool isAwayFromPost(float distance) =>
         Post != null
@@ -106,6 +135,14 @@ public class Fighting : MonoBehaviour
     /// <summary> Pick the enemy to fight, or give up. </summary>
     void updateTarget()
     {
+        // The enemy we were told to attack goes before all others.
+        if (moving != null && moving.OrderedTarget != null)
+        {
+            faceEnemy(moving.OrderedTarget);
+            isAlarmed = true;
+            return;
+        }
+
         if (isWalkingBack && !isAwayFromPost(closeToPost))
             isWalkingBack = false;
 
@@ -128,8 +165,13 @@ public class Fighting : MonoBehaviour
             isWalkingBack = true;
         }
 
-        if (!IsFighting && moving != null && isAwayFromPost(closeToPost))
-            moving.MoveTo(Post.Value);
+        if (
+            !IsFighting
+            && moving != null
+            && isAwayFromPost(closeToPost)
+            && moving.Destination != Post
+        )
+            moving.Execute(Order.AttackMove(Post.Value));
     }
 
     bool isGettingAway(Entity enemy) =>
@@ -155,7 +197,7 @@ public class Fighting : MonoBehaviour
 
     void startFighting(Entity enemy)
     {
-        currentTargetEnemy = enemy;
+        faceEnemy(enemy);
 
         if (!isAlarmed)
             callAllies(enemy);
@@ -163,9 +205,86 @@ public class Fighting : MonoBehaviour
         isAlarmed = true;
     }
 
+    /// <summary> Everybody who fights the same enemy knows about each other. </summary>
+    void faceEnemy(Entity enemy)
+    {
+        if (currentTargetEnemy == enemy)
+            return;
+
+        leaveEnemy();
+        currentTargetEnemy = enemy;
+        enemy.attackers.Add(this);
+        angle = findPlace(enemy);
+    }
+
+    void leaveEnemy()
+    {
+        if (currentTargetEnemy != null)
+            currentTargetEnemy.attackers.Remove(this);
+
+        currentTargetEnemy = null;
+    }
+
+    /// <summary>
+    ///     A free place around an enemy, as close as possible to our own side.
+    ///
+    ///     So a group surrounds an enemy, instead of standing in line for it.
+    /// </summary>
+    /// <returns> The angle of that place, seen from the enemy. </returns>
+    float findPlace(Entity enemy)
+    {
+        float ownSide = getAngle(enemy, transform.position);
+        if (moving == null)
+            return ownSide;
+
+        float radius =
+            getAttackRange() + (enemy.IsBuilding ? enemy.halfSize : 0f);
+        float step =
+            2f
+            * Mathf.Asin(Mathf.Min(1f, entity.size * 0.55f / radius))
+            * Mathf.Rad2Deg;
+
+        for (float offset = 0f; offset <= 180f; offset += step)
+        {
+            if (isFree(enemy, ownSide + offset, step))
+                return ownSide + offset;
+
+            if (isFree(enemy, ownSide - offset, step))
+                return ownSide - offset;
+        }
+
+        // It is full, so wait behind the others.
+        return ownSide;
+    }
+
+    bool isFree(Entity enemy, float place, float step)
+    {
+        foreach (Fighting other in enemy.attackers)
+            if (
+                other != this
+                && other.getAttackRange() > getAttackRange() - entity.size
+                && other.getAttackRange() < getAttackRange() + entity.size
+                && Mathf.Abs(Mathf.DeltaAngle(other.angle, place)) < step * 0.9f
+            )
+                return false;
+
+        Vector3 spot = new MovingTarget(
+            enemy,
+            getChaseDistance(),
+            place
+        ).GetSpot();
+        return NavMesh.SamplePosition(spot, out _, 1.5f, NavMesh.AllAreas);
+    }
+
+    static float getAngle(Entity enemy, Vector3 from)
+    {
+        Vector3 offset = from - enemy.transform.position;
+        return Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg;
+    }
+
     void stopFighting()
     {
-        currentTargetEnemy = null;
+        leaveEnemy();
         isAlarmed = false;
         allowedDistance = fightingData.ChaseDistance;
 
@@ -200,7 +319,10 @@ public class Fighting : MonoBehaviour
             return;
 
         // The orders of the player come first.
-        if (entity.entityData.Actor == EntityActor.player && moving.IsWalking)
+        if (
+            entity.entityData.Actor == EntityActor.player
+            && moving.CurrentOrder != null
+        )
             return;
 
         answerCall(enemy);
@@ -223,7 +345,7 @@ public class Fighting : MonoBehaviour
     void answerCall(Entity enemy)
     {
         isAlarmed = true;
-        currentTargetEnemy = enemy;
+        faceEnemy(enemy);
         fightPosition = enemy.transform.position;
 
         // Always allow us to get there.
@@ -249,7 +371,7 @@ public class Fighting : MonoBehaviour
     /// <summary> Fight back, also when we did not see the attacker coming. </summary>
     public void DefendAgainst(Entity attacker)
     {
-        if (!entity.IsEnabled || IsFighting)
+        if (!entity.IsEnabled || IsFighting || isAvoidingFights)
             return;
 
         isWalkingBack = false;
@@ -301,31 +423,25 @@ public class Fighting : MonoBehaviour
         return entity.size + fightingData.Ranges.attack;
     }
 
-    void chase(Entity enemy)
-    {
-        moving.MoveTo(
-            new MovingTarget(
-                enemy,
-                // TODO: Make this into actual value instead of magic number?
-                // Idea is we move slightly close than actual attack range so we have
-                // time to attack in case someone moves.
-                getAttackRange() * 0.9f
-            )
-        );
-    }
+    // TODO: Make this into actual value instead of magic number?
+    // Idea is we move slightly close than actual attack range so we have
+    // time to attack in case someone moves.
+    float getChaseDistance() => getAttackRange() * 0.9f;
+
+    void chase(Entity enemy) =>
+        moving.Chase(new MovingTarget(enemy, getChaseDistance(), angle));
 
     void attack()
     {
-        if (currentTargetEnemy == null)
+        if (!IsFighting)
             return;
 
-        float attackRange = getAttackRange();
-        if (distanceTo(currentTargetEnemy) > attackRange)
-        {
-            if (moving != null)
-                chase(currentTargetEnemy);
+        // Also when we are close enough, then it makes us stand still.
+        if (moving != null)
+            chase(currentTargetEnemy);
+
+        if (distanceTo(currentTargetEnemy) > getAttackRange())
             return;
-        }
 
         float cooldown = fightingData.Cooldown / entity.SpeedFactor;
         if (Time.time - lastAttackTime < cooldown)

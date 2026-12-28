@@ -16,9 +16,30 @@ public class EntityController : MonoBehaviour
     private List<Entity> selection = new List<Entity>();
     public IReadOnlyList<Entity> Selection => selection;
 
-    float lastClick;
     Vector2? mouseDown;
     Vector2? mouseUp;
+
+    // The same keys as in Age of Empires 2.
+    const KeyCode attackKey = KeyCode.R;
+    const KeyCode stopKey = KeyCode.G;
+
+    /// <summary> The attack key was pressed, so the next click is an attack. </summary>
+    public bool IsChoosingAttack { get; private set; } = false;
+
+    /// <summary> The enemy under the cursor, when we have units to attack it. </summary>
+    public Entity EnemyUnderCursor { get; private set; }
+
+    /// <summary> Whether a click now sends units to fight. </summary>
+    public bool IsAttackClick =>
+        hasUnits && (IsChoosingAttack || isAltDown || EnemyUnderCursor != null);
+
+    static bool isAltDown =>
+        Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+
+    static bool isShiftDown =>
+        Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+
+    bool hasUnits => selection.Exists(entity => entity.moving != null);
 
     /// <summary> Add an `Entity` to the entire list of entities in this controller. </summary>
     public void Add(Entity entity)
@@ -43,12 +64,18 @@ public class EntityController : MonoBehaviour
         }
 
         singleton = this;
-
-        lastClick = Time.time - 1;
     }
 
     void Update()
     {
+        EnemyUnderCursor =
+            hasUnits && !Game.IsCursorOnInterface
+                ? findEntity(
+                    EnemyController.singleton.Enemies,
+                    Input.mousePosition
+                )
+                : null;
+
         handleMouse();
         handleKeyboard();
     }
@@ -56,7 +83,29 @@ public class EntityController : MonoBehaviour
     void LateUpdate()
     {
         EntitySelectionDisplay.singleton.DrawForEntities(selection);
+        EntitySelectionDisplay.singleton.DrawForEntities(
+            getTargets(),
+            Color.red
+        );
         EntitySelectionDisplay.singleton.DrawRoutes(selection);
+    }
+
+    /// <summary> The enemies we are sent to, and the one we can click on. </summary>
+    List<Entity> getTargets()
+    {
+        var targets = new List<Entity>();
+        if (EnemyUnderCursor != null)
+            targets.Add(EnemyUnderCursor);
+
+        foreach (Entity entity in selection)
+        {
+            Entity target =
+                entity.moving == null ? null : entity.moving.OrderedTarget;
+            if (target != null && !targets.Contains(target))
+                targets.Add(target);
+        }
+
+        return targets;
     }
 
     void OnGUI()
@@ -76,24 +125,16 @@ public class EntityController : MonoBehaviour
     {
         bool isOnWorld = !Game.IsCursorOnInterface;
 
-        // Double click.
-        if (
-            isOnWorld
-            && Input.GetMouseButtonDown(0)
-            && Time.time - lastClick < 0.5f
-        )
-        {
-            // TODO: Add a filter for the clicked upon unit, selecting only that type.
-            mouseDown = new Vector2(0, 0);
-            mouseUp = new Vector2(Screen.width, Screen.height);
-            return;
-        }
-
         if (isOnWorld && Input.GetMouseButtonDown(0))
         {
+            if (IsChoosingAttack)
+            {
+                orderAtCursor();
+                return;
+            }
+
             mouseUp = null;
             mouseDown = Input.mousePosition;
-            lastClick = Time.time;
         }
 
         if (Input.GetMouseButtonUp(0))
@@ -109,107 +150,225 @@ public class EntityController : MonoBehaviour
             && selection.Count > 0
             && !Game.IsCursorOnInterface
         )
+            orderAtCursor();
+    }
+
+    /// <summary> Attack the enemy under the cursor, or go to that spot. </summary>
+    void orderAtCursor()
+    {
+        if (EnemyUnderCursor != null)
+            Attack(EnemyUnderCursor);
+        else
             Game.GetHit().ifJust(OrderSelection);
+    }
+
+    /// <summary> The unit or building that is drawn at this spot on the screen. </summary>
+    static Entity findEntity(IReadOnlyList<Entity> choices, Vector2 cursor)
+    {
+        // Rectangles count from the top of the screen, and the cursor does not.
+        var fromTop = new Vector2(cursor.x, Screen.height - cursor.y);
+        Entity closest = null;
+        float closestDistance = float.PositiveInfinity;
+
+        foreach (Entity entity in choices)
+        {
+            if (entity.IsHidden || !entity.IsEnabled || !isInView(entity))
+                continue;
+
+            Rect onScreen = entity.GetScreenBoundsRect();
+            if (!onScreen.Contains(fromTop))
+                continue;
+
+            // Units go first, since they often stand in front of a building.
+            float distance = Vector2.Distance(onScreen.center, fromTop);
+            if (entity.IsBuilding)
+                distance += Screen.width;
+
+            if (distance < closestDistance)
+            {
+                closest = entity;
+                closestDistance = distance;
+            }
+        }
+
+        return closest;
+    }
+
+    /// <summary> Send the selected units to fight one enemy, until it is gone. </summary>
+    public void Attack(Entity enemy)
+    {
+        IsChoosingAttack = false;
+        SoundPlayer.Play(Sound.Order);
+
+        foreach (Entity entity in selection)
+        {
+            if (entity.moving == null)
+                continue;
+
+            // Healers follow the others, but stay behind them.
+            Vector3 toUnit =
+                entity.transform.position - enemy.transform.position;
+            Order order =
+                entity.fighting != null
+                    ? Order.Attack(enemy)
+                    : Order.AttackMove(
+                        enemy.transform.position
+                            + Vector3.ClampMagnitude(toUnit, healerDistance)
+                    );
+
+            give(entity.moving, order);
+        }
+    }
+
+    const float healerDistance = 9f;
+
+    /// <summary> Shift adds an order, instead of replacing the others. </summary>
+    static void give(Moving unit, Order order)
+    {
+        if (isShiftDown)
+            unit.AddToRoute(order);
+        else
+            unit.Execute(order);
     }
 
     /// <summary> Send the selected units somewhere, and the ones buildings train. </summary>
     public void OrderSelection(Vector3 hit)
     {
+        bool isAttack = IsChoosingAttack || isAltDown;
+        IsChoosingAttack = false;
         SoundPlayer.Play(Sound.Order);
 
         foreach (Entity entity in selection)
             if (entity.TryGetComponent(out Spawning building))
                 building.SetGatheringPoint(hit);
 
-        moveSelection(hit);
+        moveSelection(hit, isAttack);
     }
 
-    /// <summary> Shift adds the spot to the route of the units. </summary>
-    void moveSelection(Vector3 hit)
+    /// <summary>
+    ///     Units fight the enemies they meet on their way, as long as there are
+    ///     none around when they leave. Otherwise they are told to run away, or to
+    ///     take another place in the fight, so then they go there first.
+    /// </summary>
+    /// <param name="isAttack"> Always fight on the way. </param>
+    void moveSelection(Vector3 hit, bool isAttack)
     {
         Vector3 desiredLocation = GridPlane.singleton.Grid.GetCellCenterWorld(
             GridPlane.singleton.Grid.WorldToCell(hit)
         );
 
         desiredLocation.y = hit.y;
-        int selectionCount = selection.Count;
-        List<Moving> movingSelection = new List<Moving>();
-
-        for (int e = 0; e < selectionCount; e++)
-        {
-            Entity ent = selection[e];
-
-            if (ent.moving == null)
-                continue;
-
-            movingSelection.Add(ent.moving);
-        }
+        List<Entity> units = selection.FindAll(entity => entity.moving != null);
 
         // We have no actual "moving" entities selected, abort mission!
-        if (movingSelection.Count == 0)
+        if (units.Count == 0)
             return;
 
-        bool isNextInRoute =
-            Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-
-        moveSelectionInFormation(
-            desiredLocation,
-            movingSelection,
-            isNextInRoute
-        );
-    }
-
-    Vector3 getFormationOffset(
-        int formationRadius,
-        int indexInSelection,
-        float unitSize
-    )
-    {
-        int row = indexInSelection / formationRadius;
-        int col = indexInSelection % formationRadius;
-
-        float offsetX = (col - (formationRadius - 1) / 2f) * unitSize;
-        float offsetZ = (row - (formationRadius - 1) / 2f) * unitSize;
-        return new Vector3(offsetX, 0, offsetZ);
-    }
-
-    /// <param name="isNextInRoute"> Finish the current orders first. </param>
-    void moveSelectionInFormation(
-        Vector3 hit,
-        List<Moving> movingSelection,
-        bool isNextInRoute
-    )
-    {
-        Vector3[] destinations = new Vector3[movingSelection.Count];
-        int formationRadius = Mathf.CeilToInt(
-            Mathf.Sqrt(movingSelection.Count)
+        bool isNearEnemies = units.Exists(
+            unit => unit.fighting != null && unit.fighting.IsNearEnemies
         );
 
-        // TODO: use unitSize _per_ unit to allow mixed formations.
-        float unitSize = 1.5f * movingSelection[0].entity.size;
+        // The front looks at the enemy, also when we walk away from it.
+        Vector3 facing = isNearEnemies
+            ? getEnemyDirection(units, desiredLocation)
+            : desiredLocation - getStart(units);
 
-        for (int i = 0; i < movingSelection.Count; i++)
-        {
-            destinations[i] =
-                hit + getFormationOffset(formationRadius, i, unitSize);
-        }
-
-        for (int i = 0; i < movingSelection.Count; i++)
-        {
-            if (isNextInRoute)
-                movingSelection[i].AddToRoute(destinations[i]);
-            else
-                movingSelection[i].MoveTo(destinations[i]);
-        }
+        var spots = Formation.GetSpots(units, desiredLocation, facing);
+        foreach (Entity unit in units)
+            give(
+                unit.moving,
+                isNearEnemies && !isAttack
+                    ? Order.Move(spots[unit])
+                    : Order.AttackMove(spots[unit])
+            );
     }
+
+    /// <summary> Where the group will be when it starts with this order. </summary>
+    static Vector3 getStart(List<Entity> units)
+    {
+        Vector3 start = Vector3.zero;
+        foreach (Entity unit in units)
+            start += getLastSpot(unit) / units.Count;
+
+        return start;
+    }
+
+    static Vector3 getLastSpot(Entity unit)
+    {
+        Moving moving = unit.moving;
+        if (!isShiftDown || moving.CurrentOrder == null)
+            return unit.transform.position;
+
+        return moving.Route.Count > 0
+            ? moving.Route[moving.Route.Count - 1].Spot
+            : moving.CurrentOrder.Value.Spot;
+    }
+
+    /// <summary> From a spot to the middle of the enemies around the group. </summary>
+    static Vector3 getEnemyDirection(List<Entity> units, Vector3 from)
+    {
+        Vector3 middle = Vector3.zero;
+        foreach (Entity unit in units)
+            middle += unit.transform.position / units.Count;
+
+        Vector3 enemies = Vector3.zero;
+        int amount = 0;
+        foreach (Entity enemy in EnemyController.singleton.Enemies)
+        {
+            if (
+                enemy.IsHidden
+                || Vector3.Distance(enemy.transform.position, middle)
+                    > enemyDistance
+            )
+                continue;
+
+            enemies += enemy.transform.position;
+            amount++;
+        }
+
+        return amount > 0 ? enemies / amount - from : from - middle;
+    }
+
+    const float enemyDistance = 25f;
 
     void handleKeyboard()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            deselect();
-            selection.Clear();
+            if (IsChoosingAttack)
+                IsChoosingAttack = false;
+            else
+                Select(new Entity[0]);
         }
+
+        // Buildings train a unit with the same key.
+        bool isOnlyUnits =
+            hasUnits && !selection.Exists(entity => entity.IsBuilding);
+
+        if (!isOnlyUnits)
+            IsChoosingAttack = false;
+        else if (Input.GetKeyDown(attackKey))
+            IsChoosingAttack = !IsChoosingAttack;
+        else if (Input.GetKeyDown(stopKey))
+            stopSelection();
+    }
+
+    void stopSelection()
+    {
+        foreach (Entity entity in selection)
+            entity.moving.Stop();
+    }
+
+    static bool isInView(Entity entity)
+    {
+        Vector3 inView = Camera.main.WorldToViewportPoint(
+            entity.transform.position
+        );
+        return inView.z > 0f
+            && inView.x >= 0f
+            && inView.x <= 1f
+            && inView.y >= 0f
+            && inView.y <= 1f;
     }
 
     void showSelectionBox()
@@ -269,7 +428,7 @@ public class EntityController : MonoBehaviour
                 inside.Add(entity);
         }
 
-        Select(inside, Input.GetKey(KeyCode.LeftShift));
+        Select(inside, isShiftDown);
     }
 
     /// <param name="keepCurrent"> Add to what is selected, instead of replacing it. </param>

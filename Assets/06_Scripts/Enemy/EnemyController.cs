@@ -23,12 +23,6 @@ public class EnemyController : MonoBehaviour
     public void Add(Entity entity)
     {
         enemies.Add(entity);
-        Moving movingEntity = entity.GetComponent<Moving>();
-        if (movingEntity != null)
-        {
-            // TODO: Figure out spawning of enemies and where they should go.
-            // movingEntity.MoveTo(new Vector3(0, 0, 0));
-        }
     }
 
     public void Remove(Entity entity)

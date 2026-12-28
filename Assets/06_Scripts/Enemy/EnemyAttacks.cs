@@ -228,7 +228,7 @@ public class EnemyAttacks : MonoBehaviour
 
             Vector3? target = attacker.via ?? getPlayerPosition(position);
             if (target != null)
-                attacker.unit.moving.MoveTo(target.Value);
+                attacker.unit.moving.Execute(Order.AttackMove(target.Value));
         }
     }
 

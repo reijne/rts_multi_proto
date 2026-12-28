@@ -151,12 +151,12 @@ public class GridPlane : MonoBehaviour
 
         var result = new List<Entity>();
         for (int x = minX; x <= maxX; x++)
-        for (int z = minZ; z <= maxZ; z++)
-        {
-            List<Entity> occupants = entities.Get(x, z);
-            if (occupants.Count > 0)
-                result.AddRange(occupants);
-        }
+            for (int z = minZ; z <= maxZ; z++)
+            {
+                List<Entity> occupants = entities.Get(x, z);
+                if (occupants.Count > 0)
+                    result.AddRange(occupants);
+            }
 
         return result;
     }
@@ -168,7 +168,8 @@ public class GridPlane : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.G))
+        // For testing, a built game does not have this key.
+        if (Application.isEditor && Input.GetKeyDown(KeyCode.F7))
             showOccupancy = !showOccupancy;
     }
 
@@ -181,16 +182,16 @@ public class GridPlane : MonoBehaviour
     void debugHighlightOccupancy()
     {
         for (int x = 0; x < GridSize.x; x++)
-        for (int z = 0; z < GridSize.y; z++)
-        {
-            List<Entity> occupants = entities.Get(x, z);
-            if (occupants.Count > 0)
-                DebugHighlightCellBox(
-                    new Vector3Int(x, 0, z),
-                    Color.green,
-                    Time.fixedDeltaTime
-                );
-        }
+            for (int z = 0; z < GridSize.y; z++)
+            {
+                List<Entity> occupants = entities.Get(x, z);
+                if (occupants.Count > 0)
+                    DebugHighlightCellBox(
+                        new Vector3Int(x, 0, z),
+                        Color.green,
+                        Time.fixedDeltaTime
+                    );
+            }
     }
 
     // Draw the outline of a cell using Debug.DrawLine, only in Editor.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Entity : MonoBehaviour
@@ -10,6 +11,9 @@ public class Entity : MonoBehaviour
     public Health health { get; private set; }
     public Moving moving { get; private set; }
     public Fighting fighting { get; private set; }
+
+    /// <summary> Everybody who fights this entity now. </summary>
+    public readonly List<Fighting> attackers = new List<Fighting>();
 
     // Selection
     public event Action OnSelected;
@@ -114,6 +118,25 @@ public class Entity : MonoBehaviour
     /// </summary>
     public Vector3 GetNearestPoint(Vector3 from) =>
         IsBuilding ? collider.ClosestPoint(from) : transform.position;
+
+    /// <summary>
+    ///     How far another entity is, from us to its edge.
+    ///
+    ///     Most units are about as big, only the really big ones start closer.
+    /// </summary>
+    public float GetDistanceTo(Entity other)
+    {
+        float distance = Vector3.Distance(
+            transform.position,
+            other.GetNearestPoint(transform.position)
+        );
+
+        return other.IsBuilding
+            ? distance
+            : distance - Mathf.Max(0f, other.halfSize - normalHalfSize);
+    }
+
+    const float normalHalfSize = 0.75f;
 
     /// <summary>
     ///     Get this entities renderer bounds in screen space.

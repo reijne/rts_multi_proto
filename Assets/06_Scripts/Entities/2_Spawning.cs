@@ -211,7 +211,7 @@ public class Spawning : MonoBehaviour
             position,
             Quaternion.identity
         );
-        ent.GetComponent<Moving>().MoveTo(destination);
+        ent.GetComponent<Moving>().Execute(Order.AttackMove(destination));
         return ent.GetComponent<Entity>();
     }
 }
