@@ -174,8 +174,10 @@ public class Fighting : MonoBehaviour
             moving.Execute(Order.AttackMove(Post.Value));
     }
 
+    /// <summary> Also for a building: guards go home, they do not start a siege. </summary>
     bool isGettingAway(Entity enemy) =>
         distanceTo(enemy) > getAttackRange()
+        || enemy.IsBuilding
         || (enemy.moving != null && enemy.moving.IsWalking);
 
     /// <summary> Follow an enemy we no longer see, unless we got a new order. </summary>
