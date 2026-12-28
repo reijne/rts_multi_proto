@@ -18880,7 +18880,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceText: {fileID: 2003557053}
-  startingGold: 110
+  startingGold: 170
 --- !u!114 &405473996
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50150,6 +50150,10 @@ PrefabInstance:
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
       propertyPath: outposts.Array.size
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
+      propertyPath: attacksPerStrongUnit
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
       propertyPath: 'routes.Array.data[0]'
