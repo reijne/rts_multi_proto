@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   health: 3000
   goldReward: 200
+  deathSound: 31

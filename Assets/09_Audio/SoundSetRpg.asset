@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef1a80ae61a2d624a84e40023128a38a, type: 3}
+  m_Name: SoundSetRpg
+  m_EditorClassIdentifier: 
+  displayName: RPG Sound Pack
+  fallback: {fileID: 11400000, guid: b991b7905f8bc4148bc471ceedff40f9, type: 2}
+  entries:
+  - sound: 1
+    clips:
+    - {fileID: 8300000, guid: 28c4f74008919f44fb55ec35e99dc6a4, type: 3}
+    volume: 0.45
+    pitchVariation: 0.06
+  - sound: 2
+    clips:
+    - {fileID: 8300000, guid: d0523a84dfb3646478afc5839057f684, type: 3}
+    - {fileID: 8300000, guid: d3330737e93b035409b0a2e3834a6e86, type: 3}
+    volume: 0.4
+    pitchVariation: 0.06
+  - sound: 3
+    clips:
+    - {fileID: 8300000, guid: d8520afebdbd4a3438b2ef2b3c8f22fd, type: 3}
+    volume: 0.55
+    pitchVariation: 0.06
+  - sound: 4
+    clips:
+    - {fileID: 8300000, guid: da598c7bac672904d87262fee71fecde, type: 3}
+    - {fileID: 8300000, guid: 23f0b0bdb9cfc7e469bac9dcf9546d02, type: 3}
+    volume: 0.45
+    pitchVariation: 0.06
+  - sound: 5
+    clips:
+    - {fileID: 8300000, guid: 82788fb9d9e8613438c10201c5fc1a01, type: 3}
+    - {fileID: 8300000, guid: 2c9bf27d24711bf4b9013bf3cad48dcf, type: 3}
+    - {fileID: 8300000, guid: 28e1d66e8515902479b77aa486bbc7dc, type: 3}
+    volume: 0.4
+    pitchVariation: 0.06
+  - sound: 6
+    clips:
+    - {fileID: 8300000, guid: 2bf132e79684afd42b436f26d6950d06, type: 3}
+    volume: 0.3
+    pitchVariation: 0
+  - sound: 7
+    clips:
+    - {fileID: 8300000, guid: df56a859a97eefd418ca7cc1421e7365, type: 3}
+    - {fileID: 8300000, guid: 4940a7a3757f8914bb29524fa5072ad0, type: 3}
+    - {fileID: 8300000, guid: 516cce04fd4829e48b0fad6d3e39b33c, type: 3}
+    - {fileID: 8300000, guid: 8c352d12a0dbc8744ac3a76ad45c75c9, type: 3}
+    - {fileID: 8300000, guid: 11ff7e2dd81071c489b48f09334b4879, type: 3}
+    volume: 0.25
+    pitchVariation: 0.06
+  - sound: 8
+    clips:
+    - {fileID: 8300000, guid: a201e40ed9342624d9164651976fdbe1, type: 3}
+    - {fileID: 8300000, guid: cb722e552c03632468a9fb96cf349635, type: 3}
+    - {fileID: 8300000, guid: d9debc76be4b7db4b8c2ba30396b9989, type: 3}
+    - {fileID: 8300000, guid: 4dfc5336d09147d4bb69da32fd9d2940, type: 3}
+    volume: 0.3
+    pitchVariation: 0.06
+  - sound: 13
+    clips:
+    - {fileID: 8300000, guid: 9395c141b18fc4745be061d29d216e6b, type: 3}
+    - {fileID: 8300000, guid: 64a791dd0f666544bb89508e941ec80d, type: 3}
+    - {fileID: 8300000, guid: 117c7f27c1de34c40abbc84b990b514b, type: 3}
+    volume: 0.4
+    pitchVariation: 0.06
+  - sound: 9
+    clips:
+    - {fileID: 8300000, guid: 4d99ad153e4625f438e4a3d6a0b40aff, type: 3}
+    volume: 0.35
+    pitchVariation: 0.06
+  - sound: 12
+    clips:
+    - {fileID: 8300000, guid: f2d771a966027804f987db96ddf923cc, type: 3}
+    volume: 0.4
+    pitchVariation: 0.06
+  - sound: 29
+    clips:
+    - {fileID: 8300000, guid: 3de8dc926a3646840b7649a2822547d9, type: 3}
+    - {fileID: 8300000, guid: 157c67b1aeb0c784a801b93aa1af6bd7, type: 3}
+    - {fileID: 8300000, guid: 16ce94942994b144da09902d7176e6fd, type: 3}
+    - {fileID: 8300000, guid: b2047cad3ede0f744887aa934e49ab74, type: 3}
+    - {fileID: 8300000, guid: 5e6d079062f7b1349a450e8edd9ff88a, type: 3}
+    volume: 0.55
+    pitchVariation: 0.06
+  - sound: 30
+    clips:
+    - {fileID: 8300000, guid: 6c49626937df23e4aa3b91f965735aa7, type: 3}
+    - {fileID: 8300000, guid: 57c15df58c63c2442be2297279ac701a, type: 3}
+    - {fileID: 8300000, guid: 9d5c11921ba843b45b2b36207c2d5591, type: 3}
+    volume: 0.55
+    pitchVariation: 0.06
+  - sound: 31
+    clips:
+    - {fileID: 8300000, guid: 4d2d0efc167c0f34aab063e0f1aee372, type: 3}
+    volume: 1
+    pitchVariation: 0
+  - sound: 26
+    clips:
+    - {fileID: 8300000, guid: 6ed822e257a046d4ba7b9bd1f0a4a588, type: 3}
+    volume: 1
+    pitchVariation: 0

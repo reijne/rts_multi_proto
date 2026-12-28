@@ -32,16 +32,20 @@ public class SoundSet : ScriptableObject
     string displayName = "";
     public string DisplayName => displayName;
 
+    [Tooltip("Used for the sounds that this set does not have.")]
+    [SerializeField]
+    SoundSet fallback;
+
     [SerializeField]
     Entry[] entries = { };
 
-    /// <returns> Nothing when this set does not have the sound. </returns>
+    /// <returns> Nothing when the fallback does not have the sound either. </returns>
     public Entry Get(Sound sound)
     {
         foreach (Entry entry in entries)
             if (entry.sound == sound && entry.clips.Length > 0)
                 return entry;
 
-        return null;
+        return fallback != null ? fallback.Get(sound) : null;
     }
 }

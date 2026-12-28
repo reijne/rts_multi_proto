@@ -87,7 +87,7 @@ public class Health : MonoBehaviour
     void die()
     {
         SoundPlayer.PlayAt(
-            entity.IsBuilding ? Sound.BuildingDestroyed : Sound.Death,
+            entity.IsBuilding ? Sound.BuildingDestroyed : healthData.DeathSound,
             transform.position
         );
         entity.IsEnabled = false;

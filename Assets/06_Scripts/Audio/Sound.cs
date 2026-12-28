@@ -41,4 +41,7 @@ public enum Sound
     Roar,
     Footstep,
     Upgrade,
+    GruntDeath,
+    LichDeath,
+    GolemDeath,
 }

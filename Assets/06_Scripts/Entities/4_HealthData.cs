@@ -15,4 +15,8 @@ public class HealthData : ScriptableObject
 
     // Gold the player earns for defeating this, when it is an enemy.
     public int GoldReward => goldReward;
+
+    [SerializeField]
+    private Sound deathSound = Sound.Death;
+    public Sound DeathSound => deathSound;
 }

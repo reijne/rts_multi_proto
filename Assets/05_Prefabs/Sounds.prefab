@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sets:
+  - {fileID: 11400000, guid: cb7ca0ae109c8c04da67c9a41b872014, type: 2}
   - {fileID: 11400000, guid: b991b7905f8bc4148bc471ceedff40f9, type: 2}
   volume: 0.7
   closeDistance: 15

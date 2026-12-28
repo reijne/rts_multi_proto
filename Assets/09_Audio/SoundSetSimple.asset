@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SoundSetSimple
   m_EditorClassIdentifier: 
   displayName: Simple (made with a script)
+  fallback: {fileID: 0}
   entries:
   - sound: 1
     clips:
@@ -160,3 +161,24 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 30eea45429cfcd84d971413a9ba5931e, type: 3}
     volume: 0.7
     pitchVariation: 0
+  - sound: 29
+    clips:
+    - {fileID: 8300000, guid: 31edb996de9fe774092f6e4b885a944b, type: 3}
+    - {fileID: 8300000, guid: 8d3cea281b1566749bfd32408c269075, type: 3}
+    - {fileID: 8300000, guid: 539bd33f4c75d3943adb53cfdcc39bc5, type: 3}
+    volume: 0.55
+    pitchVariation: 0.06
+  - sound: 30
+    clips:
+    - {fileID: 8300000, guid: 31edb996de9fe774092f6e4b885a944b, type: 3}
+    - {fileID: 8300000, guid: 8d3cea281b1566749bfd32408c269075, type: 3}
+    - {fileID: 8300000, guid: 539bd33f4c75d3943adb53cfdcc39bc5, type: 3}
+    volume: 0.55
+    pitchVariation: 0.06
+  - sound: 31
+    clips:
+    - {fileID: 8300000, guid: 31edb996de9fe774092f6e4b885a944b, type: 3}
+    - {fileID: 8300000, guid: 8d3cea281b1566749bfd32408c269075, type: 3}
+    - {fileID: 8300000, guid: 539bd33f4c75d3943adb53cfdcc39bc5, type: 3}
+    volume: 0.55
+    pitchVariation: 0.06
