@@ -9,13 +9,16 @@ public static class UnitText
     const string gold = "#FFD24A";
     const string quiet = "#B9BEC8";
 
+    public static string Gold(int amount) =>
+        $"<color={gold}>{amount} gold</color>";
+
     /// <param name="together"> How many come out of the building at once. </param>
     public static string Describe(SpawningData unit, int together)
     {
         Entity prefab = unit.EntityPrefab.GetComponent<Entity>();
         var lines = new List<string>
         {
-            $"<color={gold}>{unit.UnitCost} gold</color>",
+            Gold(unit.UnitCost),
             unit.UnitData.Description,
             "",
         };

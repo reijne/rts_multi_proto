@@ -30,7 +30,7 @@ public class TrainingButton : InterfaceButton
     [SerializeField]
     CanvasGroup group;
 
-    static readonly Color tooExpensive = new Color(1f, 0.45f, 0.35f);
+    public static readonly Color TooExpensive = new Color(1f, 0.45f, 0.35f);
 
     TrainingPanel panel;
     SpawningData unit;
@@ -38,7 +38,7 @@ public class TrainingButton : InterfaceButton
     public override string TooltipTitle =>
         $"{unit.UnitData.DisplayName} [{key.text}]";
     public override string TooltipText =>
-        UnitText.Describe(unit, unit.UnitsPerSpawn);
+        UnitText.Describe(unit, panel.Buildings[0].GetUnitsTogether(unit));
 
     public void Show(TrainingPanel panel, SpawningData unit, KeyCode trainKey)
     {
@@ -54,7 +54,7 @@ public class TrainingButton : InterfaceButton
     {
         bool canPay = ResourceController.singleton.Gold >= unit.UnitCost;
         group.alpha = canPay ? 1f : 0.6f;
-        cost.color = canPay ? Color.white : tooExpensive;
+        cost.color = canPay ? Color.white : TooExpensive;
 
         int amount = 0;
         float furthest = 0f;

@@ -9,6 +9,24 @@ public class Spawning : MonoBehaviour
     )]
     public SpawningData[] units;
 
+    [Tooltip(
+        "What the next levels cost. With every level as many units more come out together as at the start."
+    )]
+    [SerializeField]
+    int[] upgradeCosts = { };
+
+    [Tooltip("Appears on the building after an upgrade.")]
+    [SerializeField]
+    GameObject upgradeEffectPrefab;
+
+    public const KeyCode UpgradeKey = KeyCode.U;
+
+    public int Level { get; private set; } = 1;
+    public bool CanUpgrade => Level <= upgradeCosts.Length;
+
+    /// <summary> What the next level costs, only when there is one. </summary>
+    public int UpgradeCost => upgradeCosts[Level - 1];
+
     /// <summary> The keys that train the first unit, the second one, and so on. </summary>
     public static readonly KeyCode[] TrainKeys =
     {
@@ -105,6 +123,35 @@ public class Spawning : MonoBehaviour
         for (int i = 0; i < units.Length && i < TrainKeys.Length; i++)
             if (Input.GetKeyDown(TrainKeys[i]))
                 Train(units[i], Input.GetKey(KeyCode.LeftShift));
+
+        if (Input.GetKeyDown(UpgradeKey))
+            Upgrade();
+    }
+
+    /// <summary> How many of a unit come out at once. </summary>
+    public int GetUnitsTogether(SpawningData unit) =>
+        unit.UnitsPerSpawn * Level;
+
+    /// <summary> Pay for the next level, when there is one. </summary>
+    public void Upgrade()
+    {
+        if (!CanUpgrade)
+            return;
+
+        if (!ResourceController.singleton.TrySpendGold(UpgradeCost))
+        {
+            SoundPlayer.Play(Sound.NotEnoughGold);
+            return;
+        }
+
+        Level++;
+        SoundPlayer.Play(Sound.Upgrade);
+        if (upgradeEffectPrefab != null)
+            Instantiate(
+                upgradeEffectPrefab,
+                transform.position + Vector3.up * (entity.height / 2f),
+                Quaternion.identity
+            );
     }
 
     /// <summary> Train one unit, or as many as we can pay for when asked for more. </summary>
@@ -157,7 +204,7 @@ public class Spawning : MonoBehaviour
         // Only the same units come out together.
         for (
             int i = 0;
-            i < unit.UnitsPerSpawn && queue.Count > 0 && queue[0] == unit;
+            i < GetUnitsTogether(unit) && queue.Count > 0 && queue[0] == unit;
             i++
         )
         {

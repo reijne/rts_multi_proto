@@ -160,6 +160,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2d7e58641050b7d4c990301c6d2f429e, type: 2}
   - {fileID: 11400000, guid: 12fe1a5b2c61b094bb3a12f19ec1441a, type: 2}
   - {fileID: 11400000, guid: a55c908bcffc7eb48ba0ebb9c311fee1, type: 2}
+  upgradeCosts: 64000000fa000000
+  upgradeEffectPrefab: {fileID: 7471913655938967274, guid: 767d9fdf3ec71a947b4935209ae4d0c8, type: 3}
 --- !u!114 &3693854956413839594
 MonoBehaviour:
   m_ObjectHideFlags: 0

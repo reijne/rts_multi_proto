@@ -140,6 +140,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   units:
   - {fileID: 11400000, guid: c10809f1018ee432585016a5245b270d, type: 2}
+  upgradeCosts: 64000000fa000000
+  upgradeEffectPrefab: {fileID: 7471913655938967274, guid: 767d9fdf3ec71a947b4935209ae4d0c8, type: 3}
 --- !u!208 &-2607009583280912227
 NavMeshObstacle:
   m_ObjectHideFlags: 0

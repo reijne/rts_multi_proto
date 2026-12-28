@@ -40,4 +40,5 @@ public enum Sound
     Heal,
     Roar,
     Footstep,
+    Upgrade,
 }
