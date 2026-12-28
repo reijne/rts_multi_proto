@@ -35,6 +35,24 @@ public static class Formation
             : Line.Front;
     }
 
+    /// <summary> Send a whole group to attack, everybody to their own spot. </summary>
+    /// <param name="isNext"> Finish the current orders first. </param>
+    public static void AttackMove(
+        IReadOnlyCollection<Entity> units,
+        Vector3 middle,
+        Vector3 facing,
+        bool isNext = false
+    )
+    {
+        foreach (var (unit, spot) in GetSpots(units, middle, facing))
+        {
+            if (isNext)
+                unit.moving.AddToRoute(Order.AttackMove(spot));
+            else
+                unit.moving.Execute(Order.AttackMove(spot));
+        }
+    }
+
     /// <param name="facing"> Where the front has to be, seen from the middle. </param>
     public static Dictionary<Entity, Vector3> GetSpots(
         IReadOnlyCollection<Entity> units,

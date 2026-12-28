@@ -13,7 +13,11 @@ GameObject:
   - component: {fileID: 23060441940367624}
   - component: {fileID: 1339157873627030813}
   - component: {fileID: -8882103655314320508}
-  m_Layer: 0
+  - component: {fileID: 1751434244229857836}
+  - component: {fileID: 3325373869393430019}
+  - component: {fileID: 894613170766707123}
+  - component: {fileID: 4654701996425587459}
+  m_Layer: 7
   m_Name: lich_house
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -126,6 +130,61 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0.018000001, y: 3.5850003, z: 0.003}
   m_TimeToStationary: 0.5
+--- !u!114 &1751434244229857836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185082912798350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87b5f92813811418e9894df162c7f2d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entityData: {fileID: 11400000, guid: 1234b127538abf34ba507f681dc3b512, type: 2}
+--- !u!114 &3325373869393430019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185082912798350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bc3e14a4d407442eb280bc745cbbfae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  units:
+  - {fileID: 11400000, guid: a1081db7885504848bbc0d278824840b, type: 2}
+  upgradeCosts: 
+  upgradeEffectPrefab: {fileID: 0}
+--- !u!114 &894613170766707123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185082912798350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0f039bd37957479f820d2fe9538c47d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  healthData: {fileID: 11400000, guid: 36172de409fe4e94bbff6814c08bc762, type: 2}
+--- !u!114 &4654701996425587459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185082912798350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46bba333780d93c4f9695f58b6e228b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  distance: 24
 --- !u!1001 &4246297829297214424
 PrefabInstance:
   m_ObjectHideFlags: 0

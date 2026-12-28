@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
 ///     Makes an enemy building send groups of units to attack the player.
@@ -36,12 +37,14 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     bool canGoStraight = true;
 
-    [Header("Strong units, optional")]
-    [Tooltip("These take turns to come along with an attack.")]
+    [Header("Outposts, optional")]
+    [Tooltip(
+        "Buildings that take turns to send one of their units along, as long as they stand."
+    )]
     [SerializeField]
-    SpawningData[] strongUnits = { };
+    Spawning[] outposts = { };
 
-    [Tooltip("One of them comes along every so many attacks.")]
+    [Tooltip("One of them does that every so many attacks.")]
     [SerializeField]
     int attacksPerStrongUnit = 4;
 
@@ -49,6 +52,14 @@ public class EnemyAttacks : MonoBehaviour
     [Tooltip("Adds one unit to every attack while it belongs to the enemy.")]
     [SerializeField]
     CapturePoint portal;
+
+    [Tooltip("Comes out of the portal too, behind the other one.")]
+    [SerializeField]
+    SpawningData portalSupport;
+
+    [Tooltip("That happens every so many attacks.")]
+    [SerializeField]
+    int attacksPerSupport = 2;
 
     [Tooltip(
         "This many also leave with every attack to take the portal back, while it belongs to the player."
@@ -60,19 +71,15 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     int maximumGuards = 6;
 
-    class Attacker
-    {
-        public Entity unit;
-
-        // Where to go first, before attacking the player.
-        public Vector3? via;
-    }
-
-    readonly List<Attacker> attackers = new List<Attacker>();
+    readonly List<Entity> attackers = new List<Entity>();
     readonly List<Entity> guards = new List<Entity>();
 
     const float secondsBetweenOrders = 2f;
-    const float closeToRoute = 8f;
+
+    // Guards in front of the portal, and the ones that shoot behind it.
+    const float frontDistance = 5f;
+    const float supportDistance = 4f;
+    const float roomPerGuard = 2f;
 
     Entity entity;
     Spawning spawning;
@@ -109,7 +116,7 @@ public class EnemyAttacks : MonoBehaviour
 
     void sendGroup()
     {
-        attackers.RemoveAll(attacker => isDead(attacker.unit));
+        attackers.RemoveAll(isDead);
         guards.RemoveAll(isDead);
 
         // The player has nothing left to attack.
@@ -153,11 +160,57 @@ public class EnemyAttacks : MonoBehaviour
 
         for (int i = 0; i < amount; i++)
         {
-            Vector3 spot = portal.GetRandomSpot();
-            Entity guard = spawning.SpawnUnit(spawning.units[0], spot);
+            // The last one of a bigger group stays behind the others.
+            bool isSupport = portalSupport != null && i > 0 && i == amount - 1;
+            Vector3 spot = getGuardSpot(isSupport);
+            Entity guard = spawning.SpawnUnit(
+                isSupport ? portalSupport : spawning.units[0],
+                spot
+            );
             guard.fighting.Post = spot;
             guards.Add(guard);
         }
+    }
+
+    /// <summary> A free spot between the portal and the player, or behind the portal. </summary>
+    Vector3 getGuardSpot(bool isSupport)
+    {
+        Vector3 middle = portal.transform.position;
+        Vector3 toPlayer = getPlayerPosition(middle).Value - middle;
+        toPlayer.y = 0f;
+
+        Vector3 facing = toPlayer.normalized * (isSupport ? -1f : 1f);
+        float distance = isSupport ? supportDistance : frontDistance;
+        float step =
+            2f * Mathf.Rad2Deg * Mathf.Asin(roomPerGuard / 2f / distance);
+
+        // From the middle to both sides.
+        for (int i = 0; i < Mathf.FloorToInt(360f / step); i++)
+        {
+            float angle = (i + 1) / 2 * step * (i % 2 == 0 ? 1f : -1f);
+            Vector3 wanted =
+                middle + Quaternion.Euler(0f, angle, 0f) * facing * distance;
+
+            if (
+                NavMesh.SamplePosition(
+                    wanted,
+                    out NavMeshHit ground,
+                    1f,
+                    NavMesh.AllAreas
+                )
+                && !guards.Exists(
+                    guard =>
+                        Vector3.Distance(
+                            guard.fighting.Post.Value,
+                            ground.position
+                        )
+                        < roomPerGuard * 0.8f
+                )
+            )
+                return ground.position;
+        }
+
+        return portal.GetRandomSpot();
     }
 
     void sendAttackers()
@@ -166,30 +219,44 @@ public class EnemyAttacks : MonoBehaviour
         int choices = routes.Length + (canGoStraight ? 1 : 0);
         int route = Random.Range(0, choices);
         Vector3? via = route < routes.Length ? routes[route].position : null;
-        Vector3 destination =
-            via ?? getPlayerPosition(transform.position).Value;
 
         attacks++;
-        SpawningData strongUnit = getStrongUnit();
-        if (strongUnit != null && limit(1) > 0)
-            addAttacker(spawning.SpawnUnit(strongUnit, destination), via);
-
-        int amount = limit(getGroupSize());
-        for (int i = 0; i < amount; i++)
-            addAttacker(
-                spawning.SpawnUnit(spawning.units[0], destination),
+        Spawning outpost = getOutpost();
+        if (outpost != null && limit(1) > 0)
+            // It walks slower than the others, or comes from somewhere else.
+            send(
+                new[] { outpost.SpawnUnit(outpost.units[0], getStart(via)) },
                 via
             );
+
+        var group = new List<Entity>();
+        int amount = limit(getGroupSize());
+        for (int i = 0; i < amount; i++)
+            group.Add(spawning.SpawnUnit(spawning.units[0], getStart(via)));
+
+        send(group, via);
     }
 
-    /// <returns> Nothing when none comes along with this attack. </returns>
-    SpawningData getStrongUnit()
+    /// <summary> Where a group goes first. </summary>
+    Vector3 getStart(Vector3? via) =>
+        via ?? getPlayerPosition(transform.position).Value;
+
+    /// <returns> Nothing when none sends a unit along with this attack. </returns>
+    Spawning getOutpost()
     {
-        if (strongUnits.Length == 0 || attacks % attacksPerStrongUnit != 0)
+        if (attacks % attacksPerStrongUnit != 0)
+            return null;
+
+        Spawning[] standing = System.Array.FindAll(
+            outposts,
+            outpost =>
+                outpost != null && outpost.GetComponent<Entity>().IsEnabled
+        );
+        if (standing.Length == 0)
             return null;
 
         int turn = attacks / attacksPerStrongUnit - 1;
-        return strongUnits[turn % strongUnits.Length];
+        return standing[turn % standing.Length];
     }
 
     void sendFromPortal()
@@ -198,37 +265,56 @@ public class EnemyAttacks : MonoBehaviour
             return;
 
         Vector3 destination = getPlayerPosition(portal.Exit).Value;
-        addAttacker(
+        var group = new List<Entity>
+        {
             spawning.SpawnUnitAt(spawning.units[0], portal.Exit, destination),
-            null
-        );
+        };
+
+        bool hasSupport =
+            portalSupport != null && attacks % attacksPerSupport == 0;
+        if (hasSupport && limit(2) == 2)
+            group.Add(
+                spawning.SpawnUnitAt(portalSupport, portal.Exit, destination)
+            );
+
+        send(group, null);
     }
 
-    void addAttacker(Entity unit, Vector3? via)
+    /// <summary> Send a group to the player, in formation. </summary>
+    void send(IReadOnlyList<Entity> group, Vector3? via)
     {
+        if (group.Count == 0)
+            return;
+
         // Attackers have no spot to walk back to.
-        unit.fighting.Post = null;
-        attackers.Add(new Attacker { unit = unit, via = via });
+        foreach (Entity unit in group)
+            unit.fighting.Post = null;
+        attackers.AddRange(group);
+
+        Vector3 start = group[0].transform.position;
+        if (via != null)
+            Formation.AttackMove(group, via.Value, via.Value - start);
+
+        Vector3 last = via ?? start;
+        Vector3 target = getPlayerPosition(last).Value;
+        Formation.AttackMove(group, target, target - last, isNext: via != null);
     }
 
-    /// <summary> After a fight units stand still, so send them on their way again. </summary>
+    /// <summary> Units that are done go on to the next building. </summary>
     void giveOrders()
     {
-        foreach (Attacker attacker in attackers)
+        foreach (Entity attacker in attackers)
         {
-            if (isDead(attacker.unit) || attacker.unit.fighting.IsFighting)
+            if (
+                isDead(attacker)
+                || attacker.fighting.IsFighting
+                || attacker.moving.CurrentOrder != null
+            )
                 continue;
 
-            Vector3 position = attacker.unit.transform.position;
-            if (
-                attacker.via != null
-                && Vector3.Distance(position, attacker.via.Value) < closeToRoute
-            )
-                attacker.via = null;
-
-            Vector3? target = attacker.via ?? getPlayerPosition(position);
+            Vector3? target = getPlayerPosition(attacker.transform.position);
             if (target != null)
-                attacker.unit.moving.Execute(Order.AttackMove(target.Value));
+                attacker.moving.Execute(Order.AttackMove(target.Value));
         }
     }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class Spawning : MonoBehaviour
 {
@@ -38,6 +39,8 @@ public class Spawning : MonoBehaviour
 
     /// <summary> How many units Shift trains at once. </summary>
     public const int ManyUnits = 5;
+
+    const float maximumDistanceToGround = 5f;
 
     // Never exists if we have no prefab in data.
     GameObject spawnPointIndicator;
@@ -226,20 +229,27 @@ public class Spawning : MonoBehaviour
         // Half extents of the building in world space
         Vector3 halfExtents = entity.collider.bounds.size / 1.8f;
 
-        // Build the offset: only use X and Z, match Y with current position
-        Vector3 spawnOffset = new Vector3(
-            direction.x * halfExtents.x,
-            transform.position.y, // Height of the building.
-            direction.z * halfExtents.z
-        );
+        // Build the offset: only use X and Z, so it stays at our height.
+        Vector3 outside =
+            transform.position
+            + new Vector3(
+                direction.x * halfExtents.x,
+                0f,
+                direction.z * halfExtents.z
+            );
 
-        // Final spawn point is the building position + offset
-        Vector3 instantiatePosition = transform.position + spawnOffset;
+        // Buildings can stand on a hill, or close to a cliff.
+        if (
+            NavMesh.SamplePosition(
+                outside,
+                out NavMeshHit ground,
+                maximumDistanceToGround,
+                NavMesh.AllAreas
+            )
+        )
+            outside = ground.position;
 
-        // Match Y with the building's base Y
-        instantiatePosition.y = 0;
-
-        return SpawnUnitAt(unit, instantiatePosition, destination);
+        return SpawnUnitAt(unit, outside, destination);
     }
 
     /// <summary> Place one unit anywhere on the map, and send it on its way. </summary>

@@ -36,20 +36,47 @@ public class Match : MonoBehaviour
         if (Seconds < secondsToGetReady)
             return;
 
-        if (!hasBuildings(EnemyController.singleton.Enemies))
+        if (countBuildings(EnemyController.singleton.Enemies) == 0)
             end(isWon: true);
-        else if (!hasBuildings(EntityController.singleton.entities))
+        else if (countBuildings(EntityController.singleton.entities) == 0)
             end(isWon: false);
     }
 
-    static bool hasBuildings(IReadOnlyList<Entity> entities)
+    static int countBuildings(IReadOnlyList<Entity> entities)
     {
+        int amount = 0;
         foreach (Entity entity in entities)
             if (entity.IsBuilding)
-                return true;
+                amount++;
 
-        return false;
+        return amount;
     }
+
+    /// <summary> Tell how far we are with destroying the enemy, or how far they are. </summary>
+    static void announceBuilding(Entity building)
+    {
+        bool isOurs = building.entityData.Actor == EntityActor.player;
+        int left = countBuildings(
+            isOurs
+                ? EntityController.singleton.entities
+                : EnemyController.singleton.Enemies
+        );
+
+        // The end screen tells the rest.
+        if (left == 0)
+            return;
+
+        string name = building.entityData.DisplayName;
+        Announcement.Show(
+            isOurs
+                ? $"You lost your {name.ToLower()}!"
+                : $"{name} destroyed, {left} to go",
+            isOurs ? bad : good
+        );
+    }
+
+    static readonly Color good = new Color(0.6f, 0.85f, 1f);
+    static readonly Color bad = new Color(1f, 0.45f, 0.35f);
 
     void end(bool isWon)
     {
@@ -60,8 +87,14 @@ public class Match : MonoBehaviour
 
     public void CountDeath(Entity entity)
     {
-        if (IsOver || entity.IsBuilding)
+        if (IsOver)
             return;
+
+        if (entity.IsBuilding)
+        {
+            announceBuilding(entity);
+            return;
+        }
 
         if (entity.entityData.Actor == EntityActor.player)
             UnitsLost++;

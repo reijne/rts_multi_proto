@@ -13,7 +13,11 @@ GameObject:
   - component: {fileID: 23991852965333892}
   - component: {fileID: 1063460712068156142}
   - component: {fileID: 2662929649046301124}
-  m_Layer: 6
+  - component: {fileID: 5990398321303537544}
+  - component: {fileID: 1807763448855433176}
+  - component: {fileID: 2074630994820877683}
+  - component: {fileID: 8383087530864835756}
+  m_Layer: 7
   m_Name: golem_mountain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -30,7 +34,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.884296, z: -0, w: -0.46692675}
   m_LocalPosition: {x: 52.131447, y: 0.41204286, z: -3.6478748}
-  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
+  m_LocalScale: {x: 0.085, y: 0.085, z: 0.085}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6632967819005301850}
@@ -126,6 +130,61 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0.001, y: 39.351, z: 0}
   m_TimeToStationary: 0.5
+--- !u!114 &5990398321303537544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185380165875998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87b5f92813811418e9894df162c7f2d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entityData: {fileID: 11400000, guid: b03b516cb3f2d17458945428badc5ede, type: 2}
+--- !u!114 &1807763448855433176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185380165875998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bc3e14a4d407442eb280bc745cbbfae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  units:
+  - {fileID: 11400000, guid: 782ef42c0b785fb4d8137c820400378d, type: 2}
+  upgradeCosts: 
+  upgradeEffectPrefab: {fileID: 0}
+--- !u!114 &2074630994820877683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185380165875998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0f039bd37957479f820d2fe9538c47d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  healthData: {fileID: 11400000, guid: 2ef566437bbebc446acaf70e364788ed, type: 2}
+--- !u!114 &8383087530864835756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185380165875998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46bba333780d93c4f9695f58b6e228b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  distance: 24
 --- !u!1001 &6630361120362960132
 PrefabInstance:
   m_ObjectHideFlags: 0
