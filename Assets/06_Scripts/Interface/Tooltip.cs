@@ -1,0 +1,81 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+///     A small panel that explains the button under the cursor.
+/// </summary>
+public class Tooltip : MonoBehaviour
+{
+    public static Tooltip singleton { get; private set; }
+
+    [Tooltip("Gets as big as the texts in it.")]
+    [SerializeField]
+    RectTransform panel;
+
+    [SerializeField]
+    TextMeshProUGUI title;
+
+    [SerializeField]
+    TextMeshProUGUI text;
+
+    // Between the button and the panel, and the panel and the edge of the screen.
+    const float margin = 12f;
+
+    InterfaceButton button;
+
+    void Awake()
+    {
+        singleton = this;
+        panel.gameObject.SetActive(false);
+    }
+
+    public void Show(InterfaceButton button) => this.button = button;
+
+    public void Hide(InterfaceButton button)
+    {
+        if (this.button == button)
+            this.button = null;
+    }
+
+    // After the buttons decided what they show.
+    void LateUpdate()
+    {
+        bool isShown = button != null && button.isActiveAndEnabled;
+        panel.gameObject.SetActive(isShown);
+        if (!isShown)
+            return;
+
+        title.text = button.TooltipTitle;
+        text.text = button.TooltipText;
+
+        // So we know how big it is.
+        LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+        place((RectTransform)button.transform);
+    }
+
+    /// <summary> Above the button, or below it when there is no room. </summary>
+    void place(RectTransform target)
+    {
+        var area = (RectTransform)transform;
+        Bounds around =
+            RectTransformUtility.CalculateRelativeRectTransformBounds(
+                area,
+                target
+            );
+        Vector2 size = panel.rect.size;
+        Rect screen = area.rect;
+
+        float y = around.max.y + margin;
+        if (y + size.y > screen.yMax - margin)
+            y = around.min.y - margin - size.y;
+
+        float x = Mathf.Clamp(
+            around.center.x - size.x / 2f,
+            screen.xMin + margin,
+            screen.xMax - margin - size.x
+        );
+
+        panel.localPosition = new Vector3(x, y);
+    }
+}

@@ -82,8 +82,6 @@ public class Spawning : MonoBehaviour
     {
         for (int i = 0; i < amount; i++)
             queue.Add(unit);
-
-        ResourceController.singleton.IncrementGlobalQueue(amount);
     }
 
     /// <summary> How many of this unit are waiting to come out. </summary>
@@ -165,8 +163,6 @@ public class Spawning : MonoBehaviour
         {
             timeOfLastSpawn = Time.time;
             queue.RemoveAt(0);
-            ResourceController.singleton.DecrementGlobalQueue();
-
             SpawnUnit(unit, destination);
         }
     }

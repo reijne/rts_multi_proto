@@ -22,6 +22,12 @@ public class EntityData : ScriptableObject
     private string displayName = "";
     public string DisplayName => displayName;
 
+    [Tooltip("What it is good at, for the player.")]
+    [TextArea]
+    [SerializeField]
+    private string description = "";
+    public string Description => description;
+
     [SerializeField]
     private Sprite icon;
     public Sprite Icon => icon;

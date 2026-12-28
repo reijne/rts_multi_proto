@@ -14,4 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   actor: 1
   displayName: Footman
+  description: A cheap soldier with a sword. Strong together, so bring a lot of them.
   icon: {fileID: 21300000, guid: 2a63434b1ef77f744a5d5e510e071d16, type: 3}
+  selectKey: 0
+  visionRange: 18

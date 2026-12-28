@@ -1,12 +1,11 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
 ///     Trains one kind of unit at the selected buildings.
 /// </summary>
-public class TrainingButton : MonoBehaviour, IPointerClickHandler
+public class TrainingButton : InterfaceButton
 {
     [SerializeField]
     Image icon;
@@ -35,6 +34,11 @@ public class TrainingButton : MonoBehaviour, IPointerClickHandler
 
     TrainingPanel panel;
     SpawningData unit;
+
+    public override string TooltipTitle =>
+        $"{unit.UnitData.DisplayName} [{key.text}]";
+    public override string TooltipText =>
+        UnitText.Describe(unit, unit.UnitsPerSpawn);
 
     public void Show(TrainingPanel panel, SpawningData unit, KeyCode trainKey)
     {
@@ -65,11 +69,8 @@ public class TrainingButton : MonoBehaviour, IPointerClickHandler
         progress.fillAmount = amount > 0 ? 1f - furthest : 0f;
     }
 
-    public void OnPointerClick(PointerEventData click)
+    protected override void press()
     {
-        if (click.button != PointerEventData.InputButton.Left)
-            return;
-
         foreach (Spawning building in panel.Buildings)
             building.Train(unit, Input.GetKey(KeyCode.LeftShift));
     }

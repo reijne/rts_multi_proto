@@ -1,14 +1,13 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
 ///     Selects all buildings of one type, with a click or with their key.
 ///     Doing that twice also moves the camera there.
 /// </summary>
-public class BuildingButton : MonoBehaviour, IPointerClickHandler
+public class BuildingButton : InterfaceButton
 {
     [SerializeField]
     EntityData type;
@@ -26,6 +25,10 @@ public class BuildingButton : MonoBehaviour, IPointerClickHandler
     readonly List<Entity> buildings = new List<Entity>();
     readonly DoublePress doublePress = new DoublePress();
 
+    public override string TooltipTitle =>
+        $"{type.DisplayName} [{type.SelectKey}]";
+    public override string TooltipText => type.Description;
+
     void Start()
     {
         icon.sprite = type.Icon;
@@ -42,16 +45,10 @@ public class BuildingButton : MonoBehaviour, IPointerClickHandler
         content.SetActive(buildings.Count > 0);
 
         if (Input.GetKeyDown(type.SelectKey))
-            select();
+            press();
     }
 
-    public void OnPointerClick(PointerEventData click)
-    {
-        if (click.button == PointerEventData.InputButton.Left)
-            select();
-    }
-
-    void select()
+    protected override void press()
     {
         if (buildings.Count == 0)
             return;
