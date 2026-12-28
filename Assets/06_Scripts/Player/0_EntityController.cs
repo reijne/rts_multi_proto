@@ -16,6 +16,7 @@ public class EntityController : MonoBehaviour
     private List<Entity> selection = new List<Entity>();
     public IReadOnlyList<Entity> Selection => selection;
 
+    readonly DoublePress doubleClick = new DoublePress();
     Vector2? mouseDown;
     Vector2? mouseUp;
 
@@ -132,6 +133,9 @@ public class EntityController : MonoBehaviour
                 orderAtCursor();
                 return;
             }
+
+            if (doubleClick.Press() && selectWithDoubleClick())
+                return;
 
             mouseUp = null;
             mouseDown = Input.mousePosition;
@@ -357,6 +361,35 @@ public class EntityController : MonoBehaviour
     {
         foreach (Entity entity in selection)
             entity.moving.Stop();
+    }
+
+    /// <returns> Whether there was something to select. </returns>
+    bool selectWithDoubleClick()
+    {
+        Entity clicked = findEntity(entities, Input.mousePosition);
+        if (clicked == null && !isAltDown)
+            return false;
+
+        SelectOnScreen(isAltDown ? null : clicked);
+        return true;
+    }
+
+    /// <summary> Select all units that are in view. </summary>
+    /// <param name="example"> Only select the same type as this one. </param>
+    public void SelectOnScreen(Entity example)
+    {
+        Select(
+            entities.FindAll(
+                entity =>
+                    isInView(entity)
+                    && (
+                        example == null
+                            ? !entity.IsBuilding
+                            : entity.entityData == example.entityData
+                    )
+            ),
+            isShiftDown
+        );
     }
 
     static bool isInView(Entity entity)
