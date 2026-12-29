@@ -202,7 +202,7 @@ public class EntityController : MonoBehaviour
     public void Attack(Entity enemy)
     {
         IsChoosingAttack = false;
-        SoundPlayer.Play(Sound.Order);
+        playOrderSound();
 
         foreach (Entity entity in selection)
         {
@@ -240,7 +240,7 @@ public class EntityController : MonoBehaviour
     {
         bool isAttack = IsChoosingAttack || isAltDown;
         IsChoosingAttack = false;
-        SoundPlayer.Play(Sound.Order);
+        playOrderSound();
 
         foreach (Entity entity in selection)
             if (entity.TryGetComponent(out Spawning building))
@@ -486,12 +486,20 @@ public class EntityController : MonoBehaviour
         if (selection.Count == 0)
             return;
 
-        bool isOnlyBuildings = selection.TrueForAll(
-            entity => entity.IsBuilding
-        );
-        SoundPlayer.Play(
-            isOnlyBuildings ? Sound.SelectBuilding : Sound.SelectUnits
-        );
+        // Units go first, since they are the ones that get orders.
+        Entity unit = selection.Find(entity => !entity.IsBuilding);
+        Entity heard = unit != null ? unit : selection[0];
+        SoundPlayer.Play(heard.entityData.SelectSound);
+
+        if (unit != null)
+            SoundPlayer.Say(Sound.SelectVoice);
+    }
+
+    void playOrderSound()
+    {
+        SoundPlayer.Play(Sound.Order);
+        if (selection.Exists(entity => !entity.IsBuilding))
+            SoundPlayer.Say(Sound.OrderVoice);
     }
 
     void performActionOnSelection(Action<Entity, int> performAction)

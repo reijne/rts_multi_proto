@@ -37,6 +37,11 @@ public class EntityData : ScriptableObject
     private KeyCode selectKey = KeyCode.None;
     public KeyCode SelectKey => selectKey;
 
+    [Tooltip("When the player selects it.")]
+    [SerializeField]
+    private Sound selectSound = Sound.None;
+    public Sound SelectSound => selectSound;
+
     [Tooltip("How far it lifts the fog of war, in meters.")]
     [SerializeField]
     private float visionRange = 18f;

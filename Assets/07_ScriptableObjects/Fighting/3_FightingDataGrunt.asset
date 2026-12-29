@@ -20,3 +20,15 @@ MonoBehaviour:
   callDistance: 12
   passOnCalls: 1
   chaseDistance: 25
+  projectilePrefab: {fileID: 0}
+  secondsToRelease: 0
+  splashRadius: 0
+  buildingDamageMultiplier: 1
+  slowedSpeed: 1
+  secondsSlowed: 3
+  shake: 0
+  releaseSound: 0
+  hitSound: 34
+  buildingHitSound: 35
+  alarmSound: 36
+  hitEffectPrefab: {fileID: 0}

@@ -1,12 +1,15 @@
 using UnityEngine;
 
 /// <summary>
-///     Tells the player what happens in the match: the portal and the end.
+///     Tells the player what happens in the match: the start, the portal and the
+///     end.
 /// </summary>
 public class MatchSounds : MonoBehaviour
 {
     void Start()
     {
+        SoundPlayer.Play(Sound.MatchStart);
+
         if (Match.singleton != null)
             Match.singleton.OnEnded += playEnd;
 
@@ -18,8 +21,19 @@ public class MatchSounds : MonoBehaviour
             point.OnCaptured += () => playCapture(point);
     }
 
-    static void playEnd() =>
-        SoundPlayer.Play(Match.singleton.IsWon ? Sound.Victory : Sound.Defeat);
+    static void playEnd()
+    {
+        if (!Match.singleton.IsWon)
+            SoundPlayer.Play(Sound.Defeat);
+        else
+            SoundPlayer.Play(isLastMap() ? Sound.VictoryLast : Sound.Victory);
+    }
+
+    static bool isLastMap()
+    {
+        var screen = FindFirstObjectByType<MatchEndScreen>();
+        return screen != null && screen.IsLastMap;
+    }
 
     static void playCapture(CapturePoint point) =>
         SoundPlayer.Play(

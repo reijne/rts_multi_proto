@@ -33,12 +33,12 @@ public class SoundDrawer : PropertyDrawer
                 Play(sound, property.serializedObject.targetObject as SoundSet);
     }
 
-    /// <param name="set"> Leave empty for the set that the open map uses. </param>
+    /// <param name="set"> Leave empty for the one that the game uses. </param>
     public static void Play(Sound sound, SoundSet set = null)
     {
         var player = Object.FindFirstObjectByType<SoundPlayer>();
         if (set == null)
-            set = player != null ? player.CurrentSet : findSet();
+            set = player != null ? player.Set : findSet();
 
         SoundSet.Entry entry = set != null ? set.Get(sound) : null;
         if (entry == null)

@@ -81,8 +81,21 @@ public class FightingData : ScriptableObject
     public Sound ReleaseSound => releaseSound;
 
     [SerializeField]
-    private Sound hitSound = Sound.Sword;
-    public Sound HitSound => hitSound;
+    private Sound hitSound = Sound.FootmanHit;
+
+    [Tooltip("When it hits a building. Nothing means the same as other hits.")]
+    [SerializeField]
+    private Sound buildingHitSound = Sound.HitBuilding;
+
+    public Sound GetHitSound(Entity target) =>
+        target.IsBuilding && buildingHitSound != Sound.None
+            ? buildingHitSound
+            : hitSound;
+
+    [Tooltip("When it sees an enemy, and calls the others.")]
+    [SerializeField]
+    private Sound alarmSound = Sound.None;
+    public Sound AlarmSound => alarmSound;
 
     [Tooltip("Appears where the hit lands.")]
     [SerializeField]

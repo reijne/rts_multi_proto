@@ -8,13 +8,13 @@ public class SoundPlayer : MonoBehaviour
 {
     static SoundPlayer singleton;
 
-    [Tooltip("The first one is used. F8 switches to the next while playing.")]
     [SerializeField]
-    SoundSet[] sets;
+    SoundSet set;
+    public SoundSet Set => set;
 
     [Range(0f, 1f)]
     [SerializeField]
-    float volume = 0.7f;
+    float volume = 0.9f;
 
     [Tooltip(
         "Sounds this far from the middle of the screen are at full volume."
@@ -26,24 +26,19 @@ public class SoundPlayer : MonoBehaviour
     [SerializeField]
     float farDistance = 50f;
 
-    [Tooltip("The same sound waits this long, in seconds.")]
-    [SerializeField]
-    float pauseBetweenSame = 0.07f;
-
-    [Tooltip("How often we are told about an attack, in seconds.")]
-    [SerializeField]
-    float pauseBetweenAlarms = 20f;
-
-    const KeyCode nextSetKey = KeyCode.F8;
     const int maximumAtOnce = 20;
+
+    // Only for important sounds, so a big fight never hides those.
+    const int extraForImportant = 6;
+    const int importantPriority = 0;
     const string mutedSetting = "Sound.Muted";
 
     readonly List<AudioSource> sources = new List<AudioSource>();
+    readonly Dictionary<Sound, AudioSource> loops =
+        new Dictionary<Sound, AudioSource>();
     readonly Dictionary<Sound, float> lastPlayed =
         new Dictionary<Sound, float>();
-    int currentSet = 0;
-
-    public SoundSet CurrentSet => sets[currentSet];
+    AudioSource voice;
 
     /// <summary> Whether the player turned the sound off, also next time. </summary>
     public static bool IsMuted
@@ -61,22 +56,18 @@ public class SoundPlayer : MonoBehaviour
         singleton = this;
         AudioListener.volume = IsMuted ? 0f : 1f;
 
-        for (int i = 0; i < maximumAtOnce; i++)
-        {
-            var source = gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            sources.Add(source);
-        }
+        for (int i = 0; i < maximumAtOnce + extraForImportant; i++)
+            sources.Add(addSource());
+
+        voice = addSource();
+        voice.priority = importantPriority;
     }
 
-    void Update()
+    AudioSource addSource()
     {
-        if (!Input.GetKeyDown(nextSetKey) || sets.Length < 2)
-            return;
-
-        currentSet = (currentSet + 1) % sets.Length;
-        Debug.Log($"Sounds: {CurrentSet.DisplayName}");
-        Play(Sound.UnitReady);
+        var source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        return source;
     }
 
     /// <summary> Play a sound of the interface, always at the same volume. </summary>
@@ -93,17 +84,19 @@ public class SoundPlayer : MonoBehaviour
             singleton.playAt(sound, spot);
     }
 
-    /// <summary> Warn the player, but not for every single hit. </summary>
-    public static void PlayAlarm()
+    /// <summary> Let a unit say something, unless one is still talking. </summary>
+    public static void Say(Sound sound)
     {
-        if (singleton != null)
-            singleton.playAlarm();
+        if (singleton != null && !singleton.voice.isPlaying)
+            singleton.play(sound, 1f, 0f, singleton.voice);
     }
 
-    void playAlarm()
+    /// <summary> Keep a sound going. Call it again to change how loud it is. </summary>
+    /// <param name="loudness"> From 0 to 1, on top of the volume in the set. </param>
+    public static void Loop(Sound sound, float loudness)
     {
-        if (getSecondsSince(Sound.UnderAttack) >= pauseBetweenAlarms)
-            play(Sound.UnderAttack, 1f, 0f);
+        if (singleton != null)
+            singleton.loop(sound, loudness);
     }
 
     void playAt(Sound sound, Vector3 spot)
@@ -129,13 +122,15 @@ public class SoundPlayer : MonoBehaviour
             ? Time.unscaledTime - time
             : Mathf.Infinity;
 
-    void play(Sound sound, float loudness, float pan)
+    /// <param name="source"> Leave empty for any that is free. </param>
+    void play(Sound sound, float loudness, float pan, AudioSource source = null)
     {
-        SoundSet.Entry entry = CurrentSet.Get(sound);
-        if (entry == null || getSecondsSince(sound) < pauseBetweenSame)
+        SoundSet.Entry entry = set.Get(sound);
+        if (entry == null || getSecondsSince(sound) < entry.pause)
             return;
 
-        AudioSource source = sources.Find(source => !source.isPlaying);
+        if (source == null)
+            source = findFreeSource(entry.isImportant);
         if (source == null)
             return;
 
@@ -147,5 +142,42 @@ public class SoundPlayer : MonoBehaviour
             1f + Random.Range(-entry.pitchVariation, entry.pitchVariation);
         source.panStereo = pan;
         source.Play();
+    }
+
+    /// <returns> Nothing when too many sounds are playing. </returns>
+    AudioSource findFreeSource(bool isImportant)
+    {
+        // The last ones are kept for important sounds.
+        int start = isImportant ? maximumAtOnce : 0;
+        int amount = isImportant ? extraForImportant : maximumAtOnce;
+        int index = sources.FindIndex(
+            start,
+            amount,
+            source => !source.isPlaying
+        );
+        if (index < 0)
+            return null;
+
+        sources[index].priority = isImportant ? importantPriority : 128;
+        return sources[index];
+    }
+
+    void loop(Sound sound, float loudness)
+    {
+        SoundSet.Entry entry = set.Get(sound);
+        if (entry == null)
+            return;
+
+        if (!loops.TryGetValue(sound, out AudioSource source))
+        {
+            source = addSource();
+            source.clip = entry.clips[0];
+            source.loop = true;
+            source.volume = 0f;
+            source.Play();
+            loops.Add(sound, source);
+        }
+
+        source.volume = volume * entry.volume * loudness;
     }
 }

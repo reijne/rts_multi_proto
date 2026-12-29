@@ -1,0 +1,314 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef1a80ae61a2d624a84e40023128a38a, type: 3}
+  m_Name: SoundSet
+  m_EditorClassIdentifier: 
+  entries:
+  - sound: 1
+    clips:
+    - {fileID: 8300000, guid: f3f69802770eb944cbe8889f6d132242, type: 3}
+    volume: 0.3
+    pitchVariation: 0.04
+    pause: 0.07
+    isImportant: 0
+  - sound: 2
+    clips:
+    - {fileID: 8300000, guid: e0731a2b06f4aec4b98fd495ef5dd10d, type: 3}
+    - {fileID: 8300000, guid: ed24e63617c4f9949b85506d98c3ce0b, type: 3}
+    volume: 0.35
+    pitchVariation: 0.06
+    pause: 0.07
+    isImportant: 0
+  - sound: 32
+    clips:
+    - {fileID: 8300000, guid: bebe53c5cb102194ba72745127ad2dd1, type: 3}
+    volume: 0.35
+    pitchVariation: 0.08
+    pause: 0.07
+    isImportant: 0
+  - sound: 3
+    clips:
+    - {fileID: 8300000, guid: 40906de4514ee9b4bbd5d0df5d42e45d, type: 3}
+    volume: 0.35
+    pitchVariation: 0.04
+    pause: 0.07
+    isImportant: 0
+  - sound: 33
+    clips:
+    - {fileID: 8300000, guid: 3c1b9c037b26f0b4b9ab58dca9be85da, type: 3}
+    volume: 0.35
+    pitchVariation: 0.04
+    pause: 0.07
+    isImportant: 0
+  - sound: 41
+    clips:
+    - {fileID: 8300000, guid: f3444f46acede5e46a3c56aedf177417, type: 3}
+    volume: 0.6
+    pitchVariation: 0.03
+    pause: 10
+    isImportant: 1
+  - sound: 4
+    clips:
+    - {fileID: 8300000, guid: fa2f3acefe56b4243b67b42b785582d3, type: 3}
+    volume: 0.35
+    pitchVariation: 0.08
+    pause: 0.07
+    isImportant: 0
+  - sound: 42
+    clips:
+    - {fileID: 8300000, guid: 711e1b95b7e6ef44d9ffd990f64d60ce, type: 3}
+    volume: 0.6
+    pitchVariation: 0.03
+    pause: 4
+    isImportant: 1
+  - sound: 5
+    clips:
+    - {fileID: 8300000, guid: 2a7ca65020c334e418b4896ad45c4883, type: 3}
+    volume: 0.35
+    pitchVariation: 0.05
+    pause: 0.07
+    isImportant: 0
+  - sound: 6
+    clips:
+    - {fileID: 8300000, guid: 1cedb358ec4c50744a198918748dc173, type: 3}
+    volume: 0.45
+    pitchVariation: 0.03
+    pause: 0.1
+    isImportant: 0
+  - sound: 7
+    clips:
+    - {fileID: 8300000, guid: 99f86bcf66afc784bbb65a5a416dd5f5, type: 3}
+    volume: 0.35
+    pitchVariation: 0.06
+    pause: 0.1
+    isImportant: 0
+  - sound: 28
+    clips:
+    - {fileID: 8300000, guid: aaf39366fd15bf84192c01380f414f60, type: 3}
+    volume: 0.5
+    pitchVariation: 0
+    pause: 0.07
+    isImportant: 0
+  - sound: 37
+    clips:
+    - {fileID: 8300000, guid: a3229a448b293bc47bfd762770d66221, type: 3}
+    volume: 0.45
+    pitchVariation: 0.06
+    pause: 0.15
+    isImportant: 0
+  - sound: 8
+    clips:
+    - {fileID: 8300000, guid: a8fdacbbccd47c548ae8ef902908e379, type: 3}
+    volume: 0.35
+    pitchVariation: 0.1
+    pause: 0.08
+    isImportant: 0
+  - sound: 34
+    clips:
+    - {fileID: 8300000, guid: af354eb00e395354b94f037999391258, type: 3}
+    volume: 0.4
+    pitchVariation: 0.1
+    pause: 0.08
+    isImportant: 0
+  - sound: 35
+    clips:
+    - {fileID: 8300000, guid: ab393cd9918df1c4ea3fc6126fc65972, type: 3}
+    volume: 0.35
+    pitchVariation: 0.1
+    pause: 0.08
+    isImportant: 0
+  - sound: 9
+    clips:
+    - {fileID: 8300000, guid: 8b834bd239448e5478a1bdd021a07b5a, type: 3}
+    volume: 0.3
+    pitchVariation: 0.06
+    pause: 0.1
+    isImportant: 0
+  - sound: 10
+    clips:
+    - {fileID: 8300000, guid: 6fa3c63ef4f22f04f95fbd9f524cafc6, type: 3}
+    volume: 0.4
+    pitchVariation: 0.06
+    pause: 0.1
+    isImportant: 0
+  - sound: 11
+    clips:
+    - {fileID: 8300000, guid: 706f9d7ee7da70f40ab982664e4f49ef, type: 3}
+    volume: 0.3
+    pitchVariation: 0.06
+    pause: 0.1
+    isImportant: 0
+  - sound: 12
+    clips:
+    - {fileID: 8300000, guid: 20a58459519a669459b63cec43ad697a, type: 3}
+    volume: 0.4
+    pitchVariation: 0.06
+    pause: 0.1
+    isImportant: 0
+  - sound: 16
+    clips:
+    - {fileID: 8300000, guid: e43a748bf5c67f9408ee09a4c00a4552, type: 3}
+    - {fileID: 8300000, guid: b526e9649be131f48afb866eb76ff222, type: 3}
+    volume: 0.25
+    pitchVariation: 0.06
+    pause: 0.15
+    isImportant: 0
+  - sound: 17
+    clips:
+    - {fileID: 8300000, guid: d3f93a0773f1d824490ddceffb033fa0, type: 3}
+    - {fileID: 8300000, guid: 0dec361896e92384f974c420b68b2ede, type: 3}
+    volume: 0.3
+    pitchVariation: 0.06
+    pause: 0.15
+    isImportant: 0
+  - sound: 25
+    clips:
+    - {fileID: 8300000, guid: a51097e8aa9ec62419e1eebf760cae76, type: 3}
+    volume: 0.25
+    pitchVariation: 0.08
+    pause: 0.2
+    isImportant: 0
+  - sound: 18
+    clips:
+    - {fileID: 8300000, guid: dd518a63c79aecd40ba26c3b4e4fbc26, type: 3}
+    volume: 0.35
+    pitchVariation: 0.08
+    pause: 0.1
+    isImportant: 0
+  - sound: 29
+    clips:
+    - {fileID: 8300000, guid: 7252ae49f47447f44b3a737ea026c01d, type: 3}
+    volume: 0.35
+    pitchVariation: 0.08
+    pause: 0.1
+    isImportant: 0
+  - sound: 30
+    clips:
+    - {fileID: 8300000, guid: 368470235401a2c49b41c091a2b9ba41, type: 3}
+    volume: 0.4
+    pitchVariation: 0.05
+    pause: 0.1
+    isImportant: 0
+  - sound: 36
+    clips:
+    - {fileID: 8300000, guid: 15cb315b7ff2694468eaaaaa709efc9a, type: 3}
+    - {fileID: 8300000, guid: 71f1f589624a97d49a2f907361d35f7d, type: 3}
+    - {fileID: 8300000, guid: ef8d451f300728441802c7fe5e9c01ad, type: 3}
+    volume: 0.35
+    pitchVariation: 0.08
+    pause: 3
+    isImportant: 0
+  - sound: 15
+    clips:
+    - {fileID: 8300000, guid: 1a89f2d2fd9d3fd449519330866ec26c, type: 3}
+    volume: 0.6
+    pitchVariation: 0.06
+    pause: 0.1
+    isImportant: 0
+  - sound: 27
+    clips:
+    - {fileID: 8300000, guid: 6981d26e7f516fe40a4968fa1c9ad8ef, type: 3}
+    volume: 0.4
+    pitchVariation: 0.06
+    pause: 0.15
+    isImportant: 0
+  - sound: 31
+    clips:
+    - {fileID: 8300000, guid: 5bc45c70291eebe49ab1f14f113bb756, type: 3}
+    volume: 0.6
+    pitchVariation: 0.03
+    pause: 0.1
+    isImportant: 0
+  - sound: 19
+    clips:
+    - {fileID: 8300000, guid: d9111cbcb39473944a26d12556565dda, type: 3}
+    volume: 0.6
+    pitchVariation: 0.04
+    pause: 0.1
+    isImportant: 0
+  - sound: 26
+    clips:
+    - {fileID: 8300000, guid: 78765a9a0f867d14dbe252bf4bb4ab52, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 1
+    isImportant: 1
+  - sound: 38
+    clips:
+    - {fileID: 8300000, guid: 07ca5153ec8fbe045b74ed736b890880, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 1
+    isImportant: 1
+  - sound: 20
+    clips:
+    - {fileID: 8300000, guid: bd8916806fc40584cae9f36164bdbfbd, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 20
+    isImportant: 1
+  - sound: 21
+    clips:
+    - {fileID: 8300000, guid: eee6aa63b659cd04a919f7e62251e769, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 1
+    isImportant: 1
+  - sound: 22
+    clips:
+    - {fileID: 8300000, guid: 8e10d414ecc80274c86ffdfb72b24c10, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 1
+    isImportant: 1
+  - sound: 39
+    clips:
+    - {fileID: 8300000, guid: 90cf6911502c137478e441ceef7cf1d9, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 1
+    isImportant: 1
+  - sound: 23
+    clips:
+    - {fileID: 8300000, guid: 81dc4ff099e58a145bd60739b16e7bd4, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 1
+    isImportant: 1
+  - sound: 40
+    clips:
+    - {fileID: 8300000, guid: 0731a5a6f2633a04a8f896447f3b74d9, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 1
+    isImportant: 1
+  - sound: 24
+    clips:
+    - {fileID: 8300000, guid: 10c460187a5c8004a8ca8b7cfc178f54, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    pause: 1
+    isImportant: 1
+  - sound: 43
+    clips:
+    - {fileID: 8300000, guid: 9eab652a94cc9294e815898eb7e2e05c, type: 3}
+    volume: 0.25
+    pitchVariation: 0
+    pause: 0
+    isImportant: 0
+  - sound: 44
+    clips:
+    - {fileID: 8300000, guid: 18657702e81c3df42a2289781cdc5d8a, type: 3}
+    volume: 0.12
+    pitchVariation: 0
+    pause: 0
+    isImportant: 0

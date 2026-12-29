@@ -18,4 +18,5 @@ MonoBehaviour:
     the others.
   icon: {fileID: 21300000, guid: 99506f495a7508d48b39a80af9764378, type: 3}
   selectKey: 0
+  selectSound: 32
   visionRange: 18

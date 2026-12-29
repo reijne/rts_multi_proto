@@ -1,6 +1,6 @@
 /// <summary>
 ///     Everything in the game that makes a sound. Add new ones at the end, since
-///     the sound sets remember their number.
+///     the sound set remembers their number.
 /// </summary>
 public enum Sound
 {
@@ -8,22 +8,20 @@ public enum Sound
 
     // The interface.
     Click,
-    SelectUnits,
-    SelectBuilding,
+    SelectFootman,
+    SelectFootmanBuilding,
     Order,
     Train,
     NotEnoughGold,
 
     // Units and buildings.
     UnitReady,
-    Sword,
+    FootmanHit,
     Fireball,
     FireHit,
     IceBolt,
     IceHit,
-    Throw,
-    Thud,
-    Smash,
+    Smash = 15,
     LichBolt,
     LichHit,
     Death,
@@ -44,4 +42,17 @@ public enum Sound
     GruntDeath,
     LichDeath,
     GolemDeath,
+    SelectWizard,
+    SelectWizardBuilding,
+    GruntHit,
+    HitBuilding,
+    GruntShout,
+    Gold,
+    AttackComing,
+    MatchStart,
+    VictoryLast,
+    SelectVoice,
+    OrderVoice,
+    Birds,
+    River,
 }

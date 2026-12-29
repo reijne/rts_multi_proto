@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2138506965077656320}
   - component: {fileID: 209588618309916068}
   - component: {fileID: 1588057659631588549}
+  - component: {fileID: 1478797337936891675}
   m_Layer: 0
   m_Name: Sounds
   m_TagString: Untagged
@@ -45,14 +46,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7a342b19e78b304283038de3c0afed0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sets:
-  - {fileID: 11400000, guid: cb7ca0ae109c8c04da67c9a41b872014, type: 2}
-  - {fileID: 11400000, guid: b991b7905f8bc4148bc471ceedff40f9, type: 2}
-  volume: 0.7
+  set: {fileID: 11400000, guid: bd0978269c8e79c46b8877535e7e59f7, type: 2}
+  volume: 0.9
   closeDistance: 15
   farDistance: 50
-  pauseBetweenSame: 0.07
-  pauseBetweenAlarms: 20
 --- !u!114 &1588057659631588549
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65,3 +62,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2c0d03001eac51459e48e046dfbe277, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1478797337936891675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6665224277498308805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad0ff56aab4ff4a41b002889fe05017a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  closeToRiver: 8
+  farFromRiver: 35

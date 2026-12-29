@@ -2,7 +2,8 @@ using System;
 using UnityEngine;
 
 /// <summary>
-///     The clips for all sounds. Make another one to try other sounds.
+///     The clips for all sounds, and how loud they are. The files are all equally
+///     loud, so only the volumes here decide what stands out.
 /// </summary>
 [CreateAssetMenu(
     fileName = "SoundSet",
@@ -26,26 +27,25 @@ public class SoundSet : ScriptableObject
         )]
         [Range(0f, 0.3f)]
         public float pitchVariation = 0.05f;
+
+        [Tooltip("The same sound waits this long, in seconds.")]
+        [Min(0f)]
+        public float pause = 0.07f;
+
+        [Tooltip("Also plays when there are already too many other sounds.")]
+        public bool isImportant = false;
     }
-
-    [SerializeField]
-    string displayName = "";
-    public string DisplayName => displayName;
-
-    [Tooltip("Used for the sounds that this set does not have.")]
-    [SerializeField]
-    SoundSet fallback;
 
     [SerializeField]
     Entry[] entries = { };
 
-    /// <returns> Nothing when the fallback does not have the sound either. </returns>
+    /// <returns> Nothing when there is no clip for it. </returns>
     public Entry Get(Sound sound)
     {
         foreach (Entry entry in entries)
             if (entry.sound == sound && entry.clips.Length > 0)
                 return entry;
 
-        return fallback != null ? fallback.Get(sound) : null;
+        return null;
     }
 }

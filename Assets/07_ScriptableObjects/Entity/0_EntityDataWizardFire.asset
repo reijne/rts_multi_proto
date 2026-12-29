@@ -18,4 +18,5 @@ MonoBehaviour:
     groups. Dies from one hit of a grunt.
   icon: {fileID: 21300000, guid: f75747e476d9abc41a5cf393932b3d55, type: 3}
   selectKey: 0
+  selectSound: 32
   visionRange: 18

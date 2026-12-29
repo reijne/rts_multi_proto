@@ -21,6 +21,11 @@ public class MatchEndScreen : MonoBehaviour
     [SerializeField]
     string[] maps;
 
+    /// <summary> Whether we play the last one of the maps. </summary>
+    public bool IsLastMap =>
+        maps.Length > 0
+        && SceneManager.GetActiveScene().name == maps[maps.Length - 1];
+
     [Tooltip("Time to see the last building fall.")]
     [SerializeField]
     float secondsToWait = 1.5f;

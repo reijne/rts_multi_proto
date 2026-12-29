@@ -72,7 +72,7 @@ public class Health : MonoBehaviour
                 entity.IsBuilding
                 && entity.entityData.Actor == EntityActor.player
             )
-                SoundPlayer.PlayAlarm();
+                SoundPlayer.Play(Sound.UnderAttack);
 
             OnAttacked?.Invoke(attacker);
 
@@ -100,7 +100,10 @@ public class Health : MonoBehaviour
         HealthBarDisplay.singleton.Remove(entity);
 
         if (entity.entityData.Actor == EntityActor.enemy)
+        {
             ResourceController.singleton.AddGold(healthData.GoldReward);
+            SoundPlayer.PlayAt(Sound.Gold, transform.position);
+        }
 
         if (Match.singleton != null)
             Match.singleton.CountDeath(entity);
