@@ -1,0 +1,119 @@
+The sounds of the game. Everybody may use, change and share them.
+
+They are cut, brought to the same loudness and sometimes changed. How loud each
+one is in the game is in SoundSet.asset.
+
+
+RECORDED, from packs on opengameart.org
+
+All of them are CC0 1.0 (public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+RPG Sound Pack, by artisticdude
+https://opengameart.org/content/rpg-sound-pack
+  SelectFootman_1: chainmail1
+  SelectFootman_2: chainmail2
+  Order: cloth-heavy
+  Train: coin3, lower and softer
+  Gold: beads
+  GruntHit: swing
+  LichBolt_1: shade14
+  LichBolt_2: shade15
+  LichHit_1: shade1
+  LichHit_2: shade2
+  Heal: bottle
+  GruntShout_1: ogre1
+
+80 CC0 creature SFX #2, by rubberduck
+https://opengameart.org/content/80-cc0-creture-sfx-2
+  SelectWizard: breath-02
+  LichDeath: monster-19
+  GruntShout_3: monster-15
+
+100 CC0 SFX #2, by rubberduck
+https://opengameart.org/content/100-cc0-sfx-2
+  UnitReady: footstep-wood-01
+  AttackComing: thunder-01
+  River: loop-water-02
+
+25 CC0 bang and firework SFX, by rubberduck
+https://opengameart.org/content/25-cc0-bang-firework-sfx
+  FireHit: bang-03, a bit lower
+  PortalCaptured: bang-03
+  PortalLost: bang-03
+
+80 CC0 creature SFX, by rubberduck
+https://opengameart.org/content/80-cc0-creature-sfx
+  Death: ooh
+  PortalCaptured: monster-04
+  PortalLost: monster-04 and grunt-01
+
+80 CC0 RPG SFX, by rubberduck
+https://opengameart.org/content/80-cc0-rpg-sfx
+  Fireball: spell-fire-07, a bit lower
+  FireHit: spell-fire-06, a bit lower
+
+Magic spell SFX, by JaggedStone
+https://opengameart.org/content/magic-spell-sfx
+  PortalCaptured: magical-1
+  PortalLost: magical-1, backwards
+
+75 CC0 breaking, falling and hit SFX, by rubberduck
+https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  NotEnoughGold: wood-hit-01
+
+20 sword sound effects, by StarNinjas
+https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+  FootmanHit: sword-clash-8
+
+100 CC0 metal and wood SFX, by rubberduck
+https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+  HitBuilding: wood-hit-09
+
+Ice spells, by bart
+https://opengameart.org/content/ice-spells
+  IceHit: ice
+
+War horns, by Eldritch Grim
+https://opengameart.org/node/153572
+  UnderAttack: war_horns.mp3, one short part
+
+Just a random fanfare, by Spring Spring
+https://opengameart.org/content/just-a-random-fanfare
+  Victory: fanfare.ogg
+
+Victory fanfare short, by cynicmusic
+https://opengameart.org/content/victory-fanfare-short
+  VictoryLast: Heavy_ConceptB.wav
+
+Game Over II, by Kistol
+https://opengameart.org/content/game-over-ii
+  Defeat: Game Over II.ogg
+
+Birds and wind, by Spring Spring
+https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth
+  Birds: Birds and Wind - Ambient.ogg
+
+
+GENERATED with AI, by models on our own PC
+
+With LTX-2.3:
+  Click
+  SelectFootmanBuilding
+  SelectWizardBuilding
+  Upgrade
+  BuildingDestroyed
+  IceBolt
+  Footstep
+  Smash
+  GolemDeath
+  GruntDeath
+  GruntShout_2
+  MatchStart
+
+With Stable Audio 3:
+  Roar
+
+Spoken by the voice of LFM3-Omni, not by a real person:
+  OrderVoice
+  SelectVoice
