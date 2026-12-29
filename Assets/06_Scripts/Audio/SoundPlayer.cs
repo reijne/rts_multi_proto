@@ -155,11 +155,15 @@ public class SoundPlayer : MonoBehaviour
         Tell(news, secondsBeforeNews);
     }
 
+    /// <summary> Whether there is anything to hear for this. </summary>
+    public static bool Has(Sound sound) =>
+        singleton != null && singleton.set.Get(sound) != null;
+
     /// <summary> Tell the player something, after what is told already. </summary>
     /// <param name="delay"> How long to wait first, in seconds. </param>
     public static void Tell(Sound sound, float delay = 0f)
     {
-        if (singleton != null && singleton.set.Get(sound) != null)
+        if (Has(sound))
             singleton.toTell.Enqueue((sound, Time.unscaledTime + delay));
     }
 

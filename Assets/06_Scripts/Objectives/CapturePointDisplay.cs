@@ -10,6 +10,14 @@ public class CapturePointDisplay : MonoBehaviour
     [SerializeField]
     CapturePoint capturePoint;
 
+    [Tooltip("What the player calls it.")]
+    [SerializeField]
+    string displayName = "portal";
+
+    [Tooltip("Whether to tell in the middle of the screen who captured it.")]
+    [SerializeField]
+    bool hasMessages = true;
+
     [Header("Status, always visible")]
     [SerializeField]
     TextMeshProUGUI statusText;
@@ -24,7 +32,8 @@ public class CapturePointDisplay : MonoBehaviour
 
     void Start()
     {
-        capturePoint.OnCaptured += showMessage;
+        if (hasMessages)
+            capturePoint.OnCaptured += showMessage;
     }
 
     void OnDestroy()
@@ -57,16 +66,19 @@ public class CapturePointDisplay : MonoBehaviour
     string getStatus()
     {
         if (capturePoint.IsContested)
-            return "Both sides are at the portal";
+            return $"Both sides are at the {displayName}";
+
+        if (capturePoint.IsDeserted)
+            return $"Nobody guards your {displayName}!";
 
         if (capturePoint.Progress > 0f)
             return isOurs
-                ? "The enemy is taking your portal!"
-                : "Capturing the portal";
+                ? $"The enemy is taking your {displayName}!"
+                : $"Capturing the {displayName}";
 
         return isOurs
-            ? "Your portal: earns gold"
-            : "Enemy portal: sends extra enemies";
+            ? $"Your {displayName}: earns gold"
+            : $"Enemy {displayName}: sends extra enemies";
     }
 
     void showMessage() =>

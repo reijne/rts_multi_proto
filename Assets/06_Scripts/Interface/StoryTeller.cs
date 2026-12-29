@@ -25,14 +25,19 @@ public class StoryTeller : MonoBehaviour
     const float delay = 2.5f;
     const float secondsToFade = 0.4f;
 
+    // Without a voice, there has to be enough time to read.
+    const float secondsPerLetter = 0.06f;
+
     // Nothing when there is no story to tell.
     Sound story = Sound.None;
+    float readFrom = float.PositiveInfinity;
+    float readUntil = float.NegativeInfinity;
 
     void Start()
     {
         content.alpha = 0f;
         content.blocksRaycasts = false;
-        skip.OnPress(SoundPlayer.StopTelling);
+        skip.OnPress(stop);
 
         MapList.Map map = maps.GetCurrent();
         if (!MapList.IsFirstTry || map == null || map.story == "")
@@ -40,7 +45,20 @@ public class StoryTeller : MonoBehaviour
 
         text.text = map.story;
         story = map.storyVoice;
-        SoundPlayer.Tell(story, delay);
+        if (SoundPlayer.Has(story))
+        {
+            SoundPlayer.Tell(story, delay);
+            return;
+        }
+
+        readFrom = Time.time + delay;
+        readUntil = readFrom + map.story.Length * secondsPerLetter;
+    }
+
+    void stop()
+    {
+        SoundPlayer.StopTelling();
+        readUntil = float.NegativeInfinity;
     }
 
     void Update()
@@ -49,7 +67,9 @@ public class StoryTeller : MonoBehaviour
         if (PauseMenu.IsOpen)
             return;
 
-        bool isTelling = story != Sound.None && SoundPlayer.IsTelling(story);
+        bool isTelling =
+            (Time.time >= readFrom && Time.time < readUntil)
+            || (story != Sound.None && SoundPlayer.IsTelling(story));
         content.blocksRaycasts = isTelling;
         content.alpha = Mathf.MoveTowards(
             content.alpha,

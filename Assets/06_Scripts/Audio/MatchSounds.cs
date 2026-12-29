@@ -16,12 +16,13 @@ public class MatchSounds : MonoBehaviour
         if (Match.singleton != null)
             Match.singleton.OnEnded += playEnd;
 
+        MagicGate gate = FindFirstObjectByType<MagicGate>();
         foreach (
             CapturePoint point in FindObjectsByType<CapturePoint>(
                 FindObjectsSortMode.None
             )
         )
-            point.OnCaptured += () => playCapture(point);
+            point.OnCaptured += () => playCapture(point, gate);
     }
 
     void playEnd()
@@ -33,14 +34,20 @@ public class MatchSounds : MonoBehaviour
             SoundPlayer.Play(maps.GetCurrent()?.victorySound ?? Sound.Victory);
     }
 
-    static void playCapture(CapturePoint point)
+    static void playCapture(CapturePoint point, MagicGate gate)
     {
-        if (point.Owner == EntityActor.player)
-            SoundPlayer.PlayNews(
-                Sound.PortalCaptured,
-                Sound.TellPortalCaptured
-            );
-        else
+        if (point.Owner != EntityActor.player)
             SoundPlayer.PlayNews(Sound.PortalLost, Sound.TellPortalLost);
+        else
+            SoundPlayer.PlayNews(Sound.PortalCaptured, getCaptureVoice(gate));
+    }
+
+    static Sound getCaptureVoice(MagicGate gate)
+    {
+        if (!gate)
+            return Sound.TellPortalCaptured;
+        return gate.Held == gate.Total
+            ? Sound.TellGateOpen
+            : Sound.TellFirstPortal;
     }
 }

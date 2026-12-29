@@ -80,6 +80,20 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     int attacksPerWave = 4;
 
+    [Header("Gate, optional")]
+    [Tooltip(
+        "As long as it is shut, attacks come out of the portals of the gate."
+    )]
+    [SerializeField]
+    MagicGate gate;
+
+    [Tooltip(
+        "How often they walk past a portal of the player, to take it back. 1 is always."
+    )]
+    [SerializeField]
+    [Range(0f, 1f)]
+    float chanceToRetake = 0.5f;
+
     [Header("Portal, optional")]
     [Tooltip("Adds one unit to every attack while it belongs to the enemy.")]
     [SerializeField]
@@ -156,6 +170,12 @@ public class EnemyAttacks : MonoBehaviour
         // The player has nothing left to attack.
         if (getPlayerPosition(transform.position) == null)
             return;
+
+        if (gate != null && !gate.IsOpen)
+        {
+            sendFromGate();
+            return;
+        }
 
         sendAttackers();
 
@@ -364,6 +384,32 @@ public class EnemyAttacks : MonoBehaviour
             );
 
         send(group, null);
+    }
+
+    void sendFromGate()
+    {
+        CapturePoint start = gate.GetRandomPortal(EntityActor.enemy);
+        CapturePoint lost = gate.GetRandomPortal(EntityActor.player);
+        if (start == null)
+            return;
+
+        Vector3? via =
+            lost != null && Random.value < chanceToRetake
+                ? lost.transform.position
+                : null;
+
+        var group = new List<Entity>();
+        int amount = limit(getGroupSize());
+        for (int i = 0; i < amount; i++)
+            group.Add(
+                spawning.SpawnUnitAt(
+                    spawning.units[0],
+                    start.Exit,
+                    getStart(via)
+                )
+            );
+
+        send(group, via);
     }
 
     /// <summary> Send a group to the player, in formation. </summary>

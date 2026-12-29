@@ -19,6 +19,15 @@ public class CapturePoint : MonoBehaviour
     [SerializeField]
     float secondsToCapture = 8f;
 
+    [Tooltip(
+        "Goes back to the enemy when nobody of the player stands in the ring."
+    )]
+    [SerializeField]
+    bool needsGuards = false;
+
+    [SerializeField]
+    float secondsWithoutGuards = 12f;
+
     [Header("Income while the player holds it")]
     [SerializeField]
     int goldPerPayment = 1;
@@ -64,6 +73,19 @@ public class CapturePoint : MonoBehaviour
 
     /// <summary> Both sides are in the ring, so nobody makes progress. </summary>
     public bool IsContested { get; private set; } = false;
+
+    public bool NeedsGuards
+    {
+        get => needsGuards;
+        set => needsGuards = value;
+    }
+
+    /// <summary> The player left it alone, so it is going back to the enemy. </summary>
+    public bool IsDeserted =>
+        needsGuards
+        && Owner == EntityActor.player
+        && !ownerInside
+        && !otherInside;
 
     /// <summary> Where units come out of the portal. </summary>
     public Vector3 Exit => transform.position + transform.forward * 4f;
@@ -146,14 +168,14 @@ public class CapturePoint : MonoBehaviour
 
     void updateProgress()
     {
-        if (IsContested || (!otherInside && Progress == 0f))
+        if (IsContested || (!otherInside && !IsDeserted && Progress == 0f))
             return;
 
         // It falls back when the other side leaves.
-        float direction = otherInside ? 1f : -1f;
-        Progress = Mathf.Clamp01(
-            Progress + direction * Time.deltaTime / secondsToCapture
-        );
+        float speed =
+            1f / (IsDeserted ? secondsWithoutGuards : secondsToCapture);
+        float direction = otherInside || IsDeserted ? 1f : -1f;
+        Progress = Mathf.Clamp01(Progress + direction * speed * Time.deltaTime);
 
         if (Progress >= 1f)
             capture();

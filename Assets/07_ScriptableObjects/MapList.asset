@@ -32,7 +32,17 @@ MonoBehaviour:
       are weak.
     storyVoice: 56
     victorySound: 23
-  - scene: Map3_CrownHill
+  - scene: Map3_TwinPortals
+    displayName: Twin Portals
+    description: Hold two portals at once to open the gate.
+    picture: {fileID: 21300000, guid: 129db8bece1f42243a377350307d272f, type: 3}
+    pictureBefore: {fileID: 21300000, guid: e9e570d40b680dc4ebff9c131beea19e, type: 3}
+    story: A wall of magic guards their camp, and two portals feed it. Take them
+      both, and hold them at the same time. A portal without guards is soon theirs
+      again, so split your army.
+    storyVoice: 60
+    victorySound: 59
+  - scene: Map4_CrownHill
     displayName: Crown Hill
     description: Hold the portal on the hill, and beware of the golems.
     picture: {fileID: 21300000, guid: 6ae1830dde79f9646ad28aa08e504616, type: 3}
