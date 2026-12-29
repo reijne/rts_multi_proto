@@ -74,4 +74,8 @@ public enum Sound
     // Added after the choices of round 4.
     Breeze,
     VictoryVillage,
+    StoryTwinPortals,
+    TellStronger,
+    TellFirstPortal,
+    TellGateOpen,
 }

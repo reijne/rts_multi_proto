@@ -301,7 +301,10 @@ public class EnemyAttacks : MonoBehaviour
         if (normalUnits > 0)
             units += " and " + count(normalUnits, normal);
 
-        SoundPlayer.PlayNews(Sound.AttackComing, strong.UnitData.NewsVoice);
+        SoundPlayer.PlayNews(
+            Sound.AttackComing,
+            outpost.IsGrowing ? Sound.TellStronger : strong.UnitData.NewsVoice
+        );
         Announcement.Show(
             outpost.IsGrowing
                 ? $"The {sender} gets stronger: {units}!"

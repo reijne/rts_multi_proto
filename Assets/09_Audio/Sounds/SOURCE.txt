@@ -95,5 +95,5 @@ belong to real people:
   FootmanSelectVoice and FootmanOrderVoice
   WizardSelectVoice and WizardOrderVoice
   GruntVoice
-  Tell, the news
+  Tell, the news by the calm noble queen
   Story, the storyteller
