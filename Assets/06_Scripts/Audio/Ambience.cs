@@ -27,11 +27,13 @@ public class Ambience : MonoBehaviour
 
     void Update()
     {
+        float volume = GameSettings.ToLoudness(GameSettings.NatureVolume);
+
         // Also goes on while the game is paused.
         float change = Time.unscaledDeltaTime / secondsToFade;
 
         birdsLoudness = Mathf.MoveTowards(birdsLoudness, 1f, change);
-        SoundPlayer.Loop(Sound.Birds, birdsLoudness);
+        SoundPlayer.Loop(Sound.Birds, birdsLoudness * volume);
 
         if (rivers.Length == 0 || CameraController.singleton == null)
             return;
@@ -41,7 +43,7 @@ public class Ambience : MonoBehaviour
             Mathf.InverseLerp(farFromRiver, closeToRiver, getRiverDistance()),
             change
         );
-        SoundPlayer.Loop(Sound.River, riverLoudness);
+        SoundPlayer.Loop(Sound.River, riverLoudness * volume);
     }
 
     float getRiverDistance()

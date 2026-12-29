@@ -87,7 +87,7 @@ public class CameraController : NetworkBehaviour
 
     void applyShake()
     {
-        if (shake <= 0.01f)
+        if (shake <= 0.01f || !GameSettings.IsScreenShakeOn)
             return;
 
         camera.transform.localPosition += Random.insideUnitSphere * shake;
@@ -170,7 +170,12 @@ public class CameraController : NetworkBehaviour
             transform.position.y * zoomMovementSpeedMultiplier
         );
 
-        transform.position += zoomMult * moveSpeed * Time.deltaTime * input;
+        transform.position +=
+            zoomMult
+            * moveSpeed
+            * GameSettings.CameraSpeed
+            * Time.deltaTime
+            * input;
     }
 
     /// <summary> Which way to move, for a cursor at the edge of the screen. </summary>
@@ -185,6 +190,7 @@ public class CameraController : NetworkBehaviour
         // Stay where we are while the player drags a box around units.
         if (
             !moveAtScreenEdge
+            || !GameSettings.IsScreenEdgeOn
             || !Application.isFocused
             || isOutside
             || Input.GetMouseButton(0)

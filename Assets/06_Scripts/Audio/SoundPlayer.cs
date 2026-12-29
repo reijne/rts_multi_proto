@@ -47,14 +47,20 @@ public class SoundPlayer : MonoBehaviour
         set
         {
             PlayerPrefs.SetInt(mutedSetting, value ? 1 : 0);
-            AudioListener.volume = value ? 0f : 1f;
+            UpdateVolume();
         }
     }
+
+    /// <summary> Use the volume that the player chose. </summary>
+    public static void UpdateVolume() =>
+        AudioListener.volume = IsMuted
+            ? 0f
+            : GameSettings.ToLoudness(GameSettings.Volume);
 
     void Awake()
     {
         singleton = this;
-        AudioListener.volume = IsMuted ? 0f : 1f;
+        UpdateVolume();
 
         for (int i = 0; i < maximumAtOnce + extraForImportant; i++)
             sources.Add(addSource());
@@ -88,7 +94,12 @@ public class SoundPlayer : MonoBehaviour
     public static void Say(Sound sound)
     {
         if (singleton != null && !singleton.voice.isPlaying)
-            singleton.play(sound, 1f, 0f, singleton.voice);
+            singleton.play(
+                sound,
+                GameSettings.ToLoudness(GameSettings.VoiceVolume),
+                0f,
+                singleton.voice
+            );
     }
 
     /// <summary> Keep a sound going. Call it again to change how loud it is. </summary>

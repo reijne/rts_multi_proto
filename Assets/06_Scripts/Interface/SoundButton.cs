@@ -18,12 +18,13 @@ public class SoundButton : MonoBehaviour, IPointerClickHandler
 
     const KeyCode key = KeyCode.M;
 
-    void Start() => showIcon();
-
     void Update()
     {
         if (Input.GetKeyDown(key))
             toggle();
+
+        // The settings menu can turn it on as well.
+        showIcon();
     }
 
     public void OnPointerClick(PointerEventData click)
@@ -36,7 +37,6 @@ public class SoundButton : MonoBehaviour, IPointerClickHandler
     {
         SoundPlayer.IsMuted = !SoundPlayer.IsMuted;
         SoundPlayer.Play(Sound.Click);
-        showIcon();
     }
 
     void showIcon() => icon.sprite = SoundPlayer.IsMuted ? offIcon : onIcon;
