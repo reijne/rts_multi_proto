@@ -4,8 +4,8 @@ Shader "RTS/Silhouette"
     Properties
     {
         _SilhouetteColor("Color", Color) = (0.15, 0.5, 1, 0.6)
-        // Otherwise feet that stand in the grass or on a road would show.
-        _Distance("Meters behind something", Float) = 0.7
+        // Otherwise feet in the grass or behind a low fence would show.
+        _Distance("Meters behind something", Float) = 1.2
     }
 
     SubShader
