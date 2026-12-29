@@ -12,7 +12,7 @@ public class UpgradeButton : InterfaceButton
     [SerializeField]
     CanvasGroup group;
 
-    TrainingPanel panel;
+    TrainingRow row;
 
     // The first building that can still get better.
     Spawning building;
@@ -32,9 +32,9 @@ public class UpgradeButton : InterfaceButton
     }
 
     /// <param name="building"> Nothing when there are no levels left. </param>
-    public void Show(TrainingPanel panel, Spawning building)
+    public void Show(TrainingRow row, Spawning building)
     {
-        this.panel = panel;
+        this.row = row;
         this.building = building;
 
         gameObject.SetActive(building != null);
@@ -52,7 +52,7 @@ public class UpgradeButton : InterfaceButton
 
     protected override void press()
     {
-        foreach (Spawning selected in panel.Buildings)
+        foreach (Spawning selected in row.Buildings)
             selected.Upgrade();
     }
 }

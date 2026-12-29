@@ -13,10 +13,6 @@ public class TrainingButton : InterfaceButton
     [SerializeField]
     TextMeshProUGUI cost;
 
-    [Tooltip("The key that does the same.")]
-    [SerializeField]
-    TextMeshProUGUI key;
-
     [SerializeField]
     GameObject waiting;
 
@@ -32,22 +28,23 @@ public class TrainingButton : InterfaceButton
 
     public static readonly Color TooExpensive = new Color(1f, 0.45f, 0.35f);
 
-    TrainingPanel panel;
+    TrainingRow row;
     SpawningData unit;
+    KeyCode key;
 
     public override string TooltipTitle =>
-        $"{unit.UnitData.DisplayName} [{key.text}]";
+        $"{unit.UnitData.DisplayName} [{key}]";
     public override string TooltipText =>
-        UnitText.Describe(unit, panel.Buildings[0].GetUnitsTogether(unit));
+        UnitText.Describe(unit, row.Buildings[0].GetUnitsTogether(unit));
 
-    public void Show(TrainingPanel panel, SpawningData unit, KeyCode trainKey)
+    public void Show(TrainingRow row, SpawningData unit, KeyCode key)
     {
-        this.panel = panel;
+        this.row = row;
         this.unit = unit;
+        this.key = key;
 
         icon.sprite = unit.UnitData.Icon;
         cost.text = unit.UnitCost.ToString();
-        key.text = trainKey.ToString();
     }
 
     void Update()
@@ -58,7 +55,7 @@ public class TrainingButton : InterfaceButton
 
         int amount = 0;
         float furthest = 0f;
-        foreach (Spawning building in panel.Buildings)
+        foreach (Spawning building in row.Buildings)
         {
             amount += building.CountInQueue(unit);
             furthest = Mathf.Max(furthest, building.GetProgress(unit));
@@ -71,7 +68,7 @@ public class TrainingButton : InterfaceButton
 
     protected override void press()
     {
-        foreach (Spawning building in panel.Buildings)
+        foreach (Spawning building in row.Buildings)
             building.Train(unit, Input.GetKey(KeyCode.LeftShift));
     }
 }

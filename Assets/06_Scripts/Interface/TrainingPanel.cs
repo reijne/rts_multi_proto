@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 /// <summary>
-///     Shows what can be trained while a building is selected.
+///     Shows what can be trained while buildings are selected: a row for every
+///     type of building, and a column for every key.
 /// </summary>
 public class TrainingPanel : MonoBehaviour
 {
@@ -11,49 +11,38 @@ public class TrainingPanel : MonoBehaviour
     [SerializeField]
     GameObject content;
 
+    [Tooltip("One for every type of building that can be selected together.")]
     [SerializeField]
-    TextMeshProUGUI title;
+    TrainingRow[] rows;
 
+    [Tooltip("In the order of the keys Q, E, R and T.")]
     [SerializeField]
-    TrainingButton[] buttons;
+    GameObject[] unitColumns;
 
+    [Tooltip("Always the last one, whatever is selected.")]
     [SerializeField]
-    UpgradeButton upgradeButton;
+    GameObject upgradeColumn;
 
-    /// <summary> The selected buildings, all of the same type. </summary>
-    public IReadOnlyList<Spawning> Buildings => buildings;
-
-    readonly List<Spawning> buildings = new List<Spawning>();
-
-    // What the buttons show now.
-    EntityData shown;
+    // The selected buildings, grouped by type.
+    readonly List<List<Spawning>> types = new List<List<Spawning>>();
 
     void Update()
     {
         findBuildings();
-        content.SetActive(buildings.Count > 0);
+        content.SetActive(types.Count > 0);
 
-        if (buildings.Count > 0)
-            showTitle(buildings[0]);
-        upgradeButton.Show(
-            this,
-            buildings.Find(building => building.CanUpgrade)
-        );
+        int units = 0;
+        bool canUpgrade = false;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            rows[i].Show(i < types.Count ? types[i] : null);
+            units = Mathf.Max(units, rows[i].UnitCount);
+            canUpgrade |= rows[i].CanUpgrade;
+        }
 
-        EntityData type = buildings.Count > 0 ? getType(buildings[0]) : null;
-        if (type == shown)
-            return;
-
-        shown = type;
-        if (type != null)
-            showUnits(buildings[0].units);
-    }
-
-    void showTitle(Spawning building)
-    {
-        title.text = getType(building).DisplayName;
-        if (building.Level > 1)
-            title.text += $", level {building.Level}";
+        for (int i = 0; i < unitColumns.Length; i++)
+            unitColumns[i].SetActive(i < units);
+        upgradeColumn.SetActive(canUpgrade);
     }
 
     static EntityData getType(Spawning building) =>
@@ -61,31 +50,28 @@ public class TrainingPanel : MonoBehaviour
 
     void findBuildings()
     {
-        buildings.Clear();
+        types.Clear();
 
         foreach (Entity entity in EntityController.singleton.Selection)
         {
             if (
-                entity.IsEnabled
-                && entity.TryGetComponent(out Spawning building)
-                && (
-                    buildings.Count == 0
-                    || getType(buildings[0]) == entity.entityData
-                )
+                !entity.IsEnabled
+                || !entity.TryGetComponent(out Spawning building)
             )
-                buildings.Add(building);
-        }
-    }
+                continue;
 
-    void showUnits(SpawningData[] units)
-    {
-        for (int i = 0; i < buttons.Length; i++)
-        {
-            bool isUsed = i < units.Length;
-            buttons[i].gameObject.SetActive(isUsed);
-
-            if (isUsed)
-                buttons[i].Show(this, units[i], Spawning.TrainKeys[i]);
+            List<Spawning> same = types.Find(
+                type => getType(type[0]) == entity.entityData
+            );
+            if (same != null)
+                same.Add(building);
+            else
+                types.Add(new List<Spawning> { building });
         }
+
+        // The same place in the panel, whatever is selected first.
+        types.Sort(
+            (a, b) => getType(a[0]).SelectKey.CompareTo(getType(b[0]).SelectKey)
+        );
     }
 }
