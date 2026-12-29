@@ -230,7 +230,8 @@ MonoBehaviour:
     isImportant: 0
   - sound: 19
     clips:
-    - {fileID: 8300000, guid: d9111cbcb39473944a26d12556565dda, type: 3}
+    - {fileID: 8300000, guid: 401d329c6f893fc4f86a3c766245a50c, type: 3}
+    - {fileID: 8300000, guid: 2bb6b496f1bca90478d4a2dacb566cce, type: 3}
     volume: 0.6
     pitchVariation: 0.04
     pause: 0.1
@@ -287,6 +288,9 @@ MonoBehaviour:
   - sound: 40
     clips:
     - {fileID: 8300000, guid: 0731a5a6f2633a04a8f896447f3b74d9, type: 3}
+    - {fileID: 8300000, guid: 139b6e21b6f9f3f43b4567ddb439c918, type: 3}
+    - {fileID: 8300000, guid: e96dc2717aab34a43b2badcc9897bc29, type: 3}
+    - {fileID: 8300000, guid: a14fb0c9363311442b0458e6267ecbfe, type: 3}
     volume: 0.8
     pitchVariation: 0
     pause: 1
@@ -294,6 +298,8 @@ MonoBehaviour:
   - sound: 24
     clips:
     - {fileID: 8300000, guid: 10c460187a5c8004a8ca8b7cfc178f54, type: 3}
+    - {fileID: 8300000, guid: acf8698fba38b374caefe569fa7d4f62, type: 3}
+    - {fileID: 8300000, guid: 9b408172ea63f6a4fbcbc71b8b412b97, type: 3}
     volume: 0.8
     pitchVariation: 0
     pause: 1
