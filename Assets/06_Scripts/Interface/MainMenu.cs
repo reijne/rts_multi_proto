@@ -33,8 +33,10 @@ public class MainMenu : MonoBehaviour
     GameObject loading;
 
     const string designSetting = "MainMenu.Design";
+    const float secondsToFadeMusic = 2f;
 
     int design = 0;
+    float musicLoudness = 0f;
 
     void Awake()
     {
@@ -59,6 +61,16 @@ public class MainMenu : MonoBehaviour
 
     void Update()
     {
+        musicLoudness = Mathf.MoveTowards(
+            musicLoudness,
+            1f,
+            Time.unscaledDeltaTime / secondsToFadeMusic
+        );
+        SoundPlayer.Loop(
+            Sound.MenuMusic,
+            musicLoudness * GameSettings.ToLoudness(GameSettings.MusicVolume)
+        );
+
         if (Input.GetKeyDown(KeyCode.F8))
             showNextDesign();
 

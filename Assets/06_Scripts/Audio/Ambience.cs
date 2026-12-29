@@ -17,12 +17,19 @@ public class Ambience : MonoBehaviour
     const float secondsToFade = 1.5f;
 
     River[] rivers;
+
+    // One bird that sings close by, now and then.
+    const float shortestSilence = 12f;
+    const float longestSilence = 35f;
+
+    float nextBird = 0f;
     float birdsLoudness = 0f;
     float riverLoudness = 0f;
 
     void Start()
     {
         rivers = FindObjectsByType<River>(FindObjectsSortMode.None);
+        waitForBird();
     }
 
     void Update()
@@ -34,6 +41,17 @@ public class Ambience : MonoBehaviour
 
         birdsLoudness = Mathf.MoveTowards(birdsLoudness, 1f, change);
         SoundPlayer.Loop(Sound.Birds, birdsLoudness * volume);
+        if (Time.unscaledTime > nextBird)
+        {
+            // It is in another tree every time.
+            float pan = Random.Range(-0.7f, 0.7f);
+            SoundPlayer.Play(
+                Sound.Birdsong,
+                Random.Range(0.5f, 1f) * volume,
+                pan
+            );
+            waitForBird();
+        }
 
         if (rivers.Length == 0 || CameraController.singleton == null)
             return;
@@ -45,6 +63,10 @@ public class Ambience : MonoBehaviour
         );
         SoundPlayer.Loop(Sound.River, riverLoudness * volume);
     }
+
+    void waitForBird() =>
+        nextBird =
+            Time.unscaledTime + Random.Range(shortestSilence, longestSilence);
 
     float getRiverDistance()
     {

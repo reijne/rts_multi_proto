@@ -17,6 +17,9 @@ public class SettingsPanel : MonoBehaviour
     Slider voices;
 
     [SerializeField]
+    Slider music;
+
+    [SerializeField]
     Slider nature;
 
     [Header("Camera")]
@@ -61,6 +64,7 @@ public class SettingsPanel : MonoBehaviour
                 SoundPlayer.Say(Sound.FootmanOrderVoice);
             }
         );
+        connect(music, value => GameSettings.MusicVolume = value);
         connect(nature, value => GameSettings.NatureVolume = value);
         connect(cameraSpeed, value => GameSettings.CameraSpeed = value);
 
@@ -78,6 +82,7 @@ public class SettingsPanel : MonoBehaviour
 
         show(volume, SoundPlayer.IsMuted ? 0f : GameSettings.Volume);
         show(voices, GameSettings.VoiceVolume);
+        show(music, GameSettings.MusicVolume);
         show(nature, GameSettings.NatureVolume);
         show(cameraSpeed, GameSettings.CameraSpeed);
 

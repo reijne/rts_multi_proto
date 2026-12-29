@@ -432,3 +432,26 @@ MonoBehaviour:
     pitchVariation: 0
     pause: 0
     isImportant: 1
+  - sound: 45
+    clips:
+    - {fileID: 8300000, guid: 40e9d5e382601d24faa4b9272825d2b2, type: 3}
+    - {fileID: 8300000, guid: 09b09eb4f9accc141ba506133993bc99, type: 3}
+    - {fileID: 8300000, guid: 5fd15ec695433b04fbf2fbde7bac0418, type: 3}
+    - {fileID: 8300000, guid: 6b24dad501d306046abfe7c151ae9670, type: 3}
+    - {fileID: 8300000, guid: d1675bdab6443f042a519fb0511f8550, type: 3}
+    - {fileID: 8300000, guid: 8ebd23a62a50ffc43a48d94026d1025b, type: 3}
+    - {fileID: 8300000, guid: cc3dfec51f8e9114395682943bcfdce9, type: 3}
+    - {fileID: 8300000, guid: d28e31dfd83dd8747bcc594688775c0a, type: 3}
+    - {fileID: 8300000, guid: ce4e089790ae1594798c552bfcea6512, type: 3}
+    - {fileID: 8300000, guid: 2b6a15a8e6d374d4aa40aff1141c2c2c, type: 3}
+    volume: 0.12
+    pitchVariation: 0.03
+    pause: 5
+    isImportant: 0
+  - sound: 46
+    clips:
+    - {fileID: 8300000, guid: 3dd4479fc9a15d84394a5473d90c7255, type: 3}
+    volume: 0.45
+    pitchVariation: 0
+    pause: 0
+    isImportant: 0

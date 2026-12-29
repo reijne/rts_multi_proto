@@ -7,6 +7,7 @@ public static class GameSettings
 {
     static readonly Setting volume = new Setting("Sound.Volume", 1f);
     static readonly Setting voices = new Setting("Sound.Voices", 1f);
+    static readonly Setting music = new Setting("Sound.Music", 1f);
     static readonly Setting nature = new Setting("Sound.Nature", 1f);
     static readonly Setting cameraSpeed = new Setting("Camera.Speed", 1f);
     static readonly Setting screenEdge = new Setting("Camera.ScreenEdge", 1f);
@@ -31,6 +32,13 @@ public static class GameSettings
     {
         get => voices.Value;
         set => voices.Value = value;
+    }
+
+    /// <summary> Of the music, on top of the volume of everything. </summary>
+    public static float MusicVolume
+    {
+        get => music.Value;
+        set => music.Value = value;
     }
 
     /// <summary> Of the birds and the river, on top of the volume of everything. </summary>
