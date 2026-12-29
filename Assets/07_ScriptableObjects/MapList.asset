@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdc57816b53e8b340b1d880426f2fed9, type: 3}
+  m_Name: MapList
+  m_EditorClassIdentifier: 
+  maps:
+  - scene: Map1_CanyonPass
+    displayName: Canyon Pass
+    description: One road and one bridge. A good place to start.
+    picture: {fileID: 21300000, guid: d1310056d5b701f43b7ca5e07fd08b42, type: 3}
+  - scene: Map2_RiverCrossing
+    displayName: River Crossing
+    description: Three bridges to cross, and three to defend.
+    picture: {fileID: 21300000, guid: 90762ad7475b9364ea1f01978a389f3f, type: 3}
+  - scene: Map3_CrownHill
+    displayName: Crown Hill
+    description: Hold the portal on the hill, and beware of the golems.
+    picture: {fileID: 21300000, guid: 6ae1830dde79f9646ad28aa08e504616, type: 3}
