@@ -5,7 +5,8 @@ using UnityEngine;
 ///     Covers the parts of the map that none of our units or buildings can see.
 ///
 ///     Places we never saw are black. Places we saw before are dark, and show the
-///     land and the buildings, but no enemy units.
+///     land and the buildings, but no enemy units. The sea around the map is
+///     always clear, otherwise the map seems to float in nothing.
 /// </summary>
 public class FogOfWar : MonoBehaviour
 {
@@ -87,6 +88,10 @@ public class FogOfWar : MonoBehaviour
         shaderValues.SetVector(
             "_FogArea",
             new Vector4(corner.x, corner.y, 1f / size, 0f)
+        );
+        shaderValues.SetVector(
+            "_MapArea",
+            new Vector4(map.min.x, map.min.z, map.max.x, map.max.z)
         );
     }
 
