@@ -67,7 +67,12 @@ public class MatchEndScreen : MonoBehaviour
     void Awake()
     {
         content.gameObject.SetActive(false);
-        match.OnEnded += () => StartCoroutine(show());
+        match.OnEnded += () =>
+        {
+            if (match.IsWon)
+                maps.WinCurrent();
+            StartCoroutine(show());
+        };
 
         playAgain.OnPress(MapList.LoadAgain);
         nextMap.OnPress(() => MapList.Load(maps.GetNext()));
@@ -89,7 +94,11 @@ public class MatchEndScreen : MonoBehaviour
         enemiesDefeated.text = match.EnemiesDefeated.ToString();
         unitsLost.text = match.UnitsLost.ToString();
         goldEarned.text = ResourceController.singleton.GoldEarned.ToString();
-        nextMap.gameObject.SetActive(maps.GetNext() != null);
+
+        MapList.Map next = maps.GetNext();
+        nextMap.gameObject.SetActive(
+            next != null && maps.GetLock(next) == null
+        );
 
         content.gameObject.SetActive(true);
         for (float passed = 0f; passed < secondsToFade; )

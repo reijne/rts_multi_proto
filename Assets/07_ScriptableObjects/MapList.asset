@@ -17,6 +17,7 @@ MonoBehaviour:
     displayName: Canyon Pass
     description: One road and one bridge. A good place to start.
     picture: {fileID: 21300000, guid: d1310056d5b701f43b7ca5e07fd08b42, type: 3}
+    pictureBefore: {fileID: 21300000, guid: 8401e8903bf381d4cbca341f429bf97b, type: 3}
     story: They came through the canyon at dawn. You have eight men, one barracks,
       and very little gold. Hold your ground, and drive them back over the bridge.
     storyVoice: 55
@@ -25,6 +26,7 @@ MonoBehaviour:
     displayName: River Crossing
     description: Three bridges to cross, and three to defend.
     picture: {fileID: 21300000, guid: 90762ad7475b9364ea1f01978a389f3f, type: 3}
+    pictureBefore: {fileID: 21300000, guid: e6b455f4b8350414bbf88444d2c1cb81, type: 3}
     story: The river never kept anyone safe for long. Three bridges lead to your
       camp, and the enemy knows them all. Watch every side, and strike where they
       are weak.
@@ -34,6 +36,7 @@ MonoBehaviour:
     displayName: Crown Hill
     description: Hold the portal on the hill, and beware of the golems.
     picture: {fileID: 21300000, guid: 6ae1830dde79f9646ad28aa08e504616, type: 3}
+    pictureBefore: {fileID: 21300000, guid: f81f86d10ab9cca4ab95ceb25c09c020, type: 3}
     story: On top of the hill stands a portal, older than any king. Whoever holds
       it, never fights alone. But something made of stone is waking up in the mountain.
     storyVoice: 57

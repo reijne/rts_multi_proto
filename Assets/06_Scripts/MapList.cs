@@ -22,6 +22,11 @@ public class MapList : ScriptableObject
 
         public Sprite picture;
 
+        [Tooltip(
+            "Until the player has won here. It should not give the map away."
+        )]
+        public Sprite pictureBefore;
+
         [Tooltip("What happened here before, told when the match starts.")]
         [TextArea]
         public string story;
@@ -49,9 +54,39 @@ public class MapList : ScriptableObject
     /// <returns> Nothing when this scene is not one of the maps. </returns>
     public Map GetCurrent() => current < 0 ? null : maps[current];
 
-    /// <returns> Nothing when this scene is not one of the maps. </returns>
+    /// <returns> Nothing when this is the last map, or not a map at all. </returns>
     public Map GetNext() =>
-        current < 0 ? null : maps[(current + 1) % maps.Length];
+        current < 0 || current + 1 == maps.Length ? null : maps[current + 1];
+
+    const string wonSetting = "Map.Won.";
+
+    /// <summary> Whether the player ever won this map, on this computer. </summary>
+    public static bool IsWon(Map map) =>
+        PlayerPrefs.GetInt(wonSetting + map.scene, 0) == 1;
+
+    static void setWon(Map map, bool isWon)
+    {
+        PlayerPrefs.SetInt(wonSetting + map.scene, isWon ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    /// <summary> The player won the map we play now. </summary>
+    public void WinCurrent()
+    {
+        if (current >= 0)
+            setWon(maps[current], true);
+    }
+
+    /// <summary>
+    ///     The map to win first, before this one opens.
+    /// </summary>
+    /// <returns> Nothing when the player can play this map. </returns>
+    public Map GetLock(Map map)
+    {
+        int index = Array.IndexOf(maps, map);
+        bool isOpen = index == 0 || IsWon(map) || IsWon(maps[index - 1]);
+        return isOpen ? null : maps[index - 1];
+    }
 
     /// <summary> Whether the player chose this map, so not when trying again. </summary>
     public static bool IsFirstTry { get; private set; } = false;
@@ -69,6 +104,27 @@ public class MapList : ScriptableObject
     }
 
     public static void LoadMainMenu() => load(mainMenu);
+
+#if UNITY_EDITOR
+    [UnityEditor.MenuItem("RTS/Open all maps")]
+    static void openAll() => setAll(true);
+
+    [UnityEditor.MenuItem("RTS/Start again with the first map")]
+    static void closeAll() => setAll(false);
+
+    static void setAll(bool isWon)
+    {
+        foreach (string id in UnityEditor.AssetDatabase.FindAssets("t:MapList"))
+            foreach (
+                Map map in UnityEditor.AssetDatabase
+                    .LoadAssetAtPath<MapList>(
+                        UnityEditor.AssetDatabase.GUIDToAssetPath(id)
+                    )
+                    .maps
+            )
+                setWon(map, isWon);
+    }
+#endif
 
     static void load(string scene)
     {
