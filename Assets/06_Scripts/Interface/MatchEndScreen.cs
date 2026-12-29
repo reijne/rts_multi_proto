@@ -19,9 +19,6 @@ public class MatchEndScreen : MonoBehaviour
     [SerializeField]
     MapList maps;
 
-    /// <summary> Whether we play the last one of the maps. </summary>
-    public bool IsLastMap => maps.IsLast;
-
     [Tooltip("Time to see the last building fall.")]
     [SerializeField]
     float secondsToWait = 1.5f;

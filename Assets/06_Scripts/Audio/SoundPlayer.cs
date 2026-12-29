@@ -267,7 +267,7 @@ public class SoundPlayer : MonoBehaviour
         if (!loops.TryGetValue(sound, out AudioSource source))
         {
             source = addSource();
-            source.clip = entry.clips[0];
+            source.clip = entry.clips[Random.Range(0, entry.clips.Length)];
             source.loop = true;
             source.volume = 0f;
             source.Play();

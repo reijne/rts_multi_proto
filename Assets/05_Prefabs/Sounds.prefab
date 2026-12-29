@@ -62,6 +62,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2c0d03001eac51459e48e046dfbe277, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maps: {fileID: 11400000, guid: 64eefc5dc3019c84e8c674208b31e71e, type: 2}
 --- !u!114 &1478797337936891675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -76,3 +77,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   closeToRiver: 8
   farFromRiver: 35
+  secondsToCalm: 6

@@ -6,6 +6,9 @@ using UnityEngine;
 /// </summary>
 public class MatchSounds : MonoBehaviour
 {
+    [SerializeField]
+    MapList maps;
+
     void Start()
     {
         SoundPlayer.Play(Sound.MatchStart);
@@ -21,19 +24,13 @@ public class MatchSounds : MonoBehaviour
             point.OnCaptured += () => playCapture(point);
     }
 
-    static void playEnd()
+    void playEnd()
     {
         SoundPlayer.StopTelling();
         if (!Match.singleton.IsWon)
             SoundPlayer.Play(Sound.Defeat);
         else
-            SoundPlayer.Play(isLastMap() ? Sound.VictoryLast : Sound.Victory);
-    }
-
-    static bool isLastMap()
-    {
-        var screen = FindFirstObjectByType<MatchEndScreen>();
-        return screen != null && screen.IsLastMap;
+            SoundPlayer.Play(maps.GetCurrent()?.victorySound ?? Sound.Victory);
     }
 
     static void playCapture(CapturePoint point)

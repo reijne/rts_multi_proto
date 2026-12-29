@@ -20,6 +20,7 @@ MonoBehaviour:
     story: They came through the canyon at dawn. You have eight men, one barracks,
       and very little gold. Hold your ground, and drive them back over the bridge.
     storyVoice: 55
+    victorySound: 59
   - scene: Map2_RiverCrossing
     displayName: River Crossing
     description: Three bridges to cross, and three to defend.
@@ -28,6 +29,7 @@ MonoBehaviour:
       camp, and the enemy knows them all. Watch every side, and strike where they
       are weak.
     storyVoice: 56
+    victorySound: 23
   - scene: Map3_CrownHill
     displayName: Crown Hill
     description: Hold the portal on the hill, and beware of the golems.
@@ -35,3 +37,4 @@ MonoBehaviour:
     story: On top of the hill stands a portal, older than any king. Whoever holds
       it, never fights alone. But something made of stone is waking up in the mountain.
     storyVoice: 57
+    victorySound: 40

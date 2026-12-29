@@ -70,4 +70,8 @@ public enum Sound
     StoryCanyonPass,
     StoryRiverCrossing,
     StoryCrownHill,
+
+    // Added after the choices of round 4.
+    Breeze,
+    VictoryVillage,
 }

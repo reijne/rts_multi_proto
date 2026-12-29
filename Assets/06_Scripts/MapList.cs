@@ -27,6 +27,9 @@ public class MapList : ScriptableObject
         public string story;
 
         public Sound storyVoice = Sound.None;
+
+        [Tooltip("What we hear when the player wins here.")]
+        public Sound victorySound = Sound.Victory;
     }
 
     [SerializeField]
@@ -42,8 +45,6 @@ public class MapList : ScriptableObject
             maps,
             map => map.scene == SceneManager.GetActiveScene().name
         );
-
-    public bool IsLast => maps.Length > 0 && current == maps.Length - 1;
 
     /// <returns> Nothing when this scene is not one of the maps. </returns>
     public Map GetCurrent() => current < 0 ? null : maps[current];

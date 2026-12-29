@@ -62881,6 +62881,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1980397569}
   - component: {fileID: 1980397570}
+  - component: {fileID: 1980397571}
   m_Layer: 0
   m_Name: Trees
   m_TagString: Untagged
@@ -63200,6 +63201,20 @@ MonoBehaviour:
   m_IgnoreFromBuild: 0
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
+--- !u!114 &1980397571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980397568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc7a2a587ebb2e84aa0ce26708f9a75d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  treesForFullVolume: 12
+  range: 16
 --- !u!1001 &1982690730
 PrefabInstance:
   m_ObjectHideFlags: 0
