@@ -81,6 +81,8 @@ public class EnemyAttacks : MonoBehaviour
     const float supportDistance = 4f;
     const float roomPerGuard = 2f;
 
+    static readonly Color warning = new Color(1f, 0.45f, 0.35f);
+
     Entity entity;
     Spawning spawning;
     float firstAttack;
@@ -223,11 +225,17 @@ public class EnemyAttacks : MonoBehaviour
         attacks++;
         Spawning outpost = getOutpost();
         if (outpost != null && limit(1) > 0)
+        {
             // It walks slower than the others, or comes from somewhere else.
-            send(
-                new[] { outpost.SpawnUnit(outpost.units[0], getStart(via)) },
-                via
+            SpawningData unit = outpost.units[0];
+            send(new[] { outpost.SpawnUnit(unit, getStart(via)) }, via);
+
+            SoundPlayer.Play(Sound.AttackComing);
+            Announcement.Show(
+                $"The enemy sends a {unit.UnitData.DisplayName.ToLower()}!",
+                warning
             );
+        }
 
         var group = new List<Entity>();
         int amount = limit(getGroupSize());
