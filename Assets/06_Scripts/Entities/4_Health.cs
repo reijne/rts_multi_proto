@@ -72,7 +72,7 @@ public class Health : MonoBehaviour
                 entity.IsBuilding
                 && entity.entityData.Actor == EntityActor.player
             )
-                SoundPlayer.Play(Sound.UnderAttack);
+                SoundPlayer.PlayNews(Sound.UnderAttack, Sound.TellUnderAttack);
 
             OnAttacked?.Invoke(attacker);
 

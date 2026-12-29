@@ -509,14 +509,16 @@ public class EntityController : MonoBehaviour
         SoundPlayer.Play(heard.entityData.SelectSound);
 
         if (unit != null)
-            SoundPlayer.Say(Sound.SelectVoice);
+            SoundPlayer.Say(unit.entityData.SelectVoice);
     }
 
     void playOrderSound()
     {
         SoundPlayer.Play(Sound.Order);
-        if (selection.Exists(entity => !entity.IsBuilding))
-            SoundPlayer.Say(Sound.OrderVoice);
+
+        Entity unit = selection.Find(entity => !entity.IsBuilding);
+        if (unit != null)
+            SoundPlayer.Say(unit.entityData.OrderVoice);
     }
 
     void performActionOnSelection(Action<Entity, int> performAction)

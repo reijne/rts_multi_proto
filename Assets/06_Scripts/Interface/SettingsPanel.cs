@@ -58,7 +58,7 @@ public class SettingsPanel : MonoBehaviour
                 GameSettings.VoiceVolume = value;
 
                 // Let the player hear how loud that is.
-                SoundPlayer.Say(Sound.OrderVoice);
+                SoundPlayer.Say(Sound.FootmanOrderVoice);
             }
         );
         connect(nature, value => GameSettings.NatureVolume = value);

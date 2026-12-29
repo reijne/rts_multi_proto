@@ -84,11 +84,11 @@ https://opengameart.org/content/just-a-random-fanfare
 
 Victory fanfare short, by cynicmusic
 https://opengameart.org/content/victory-fanfare-short
-  VictoryLast: Heavy_ConceptB.wav
+  VictoryLast_1: Heavy_ConceptB.wav
 
 Game Over II, by Kistol
 https://opengameart.org/content/game-over-ii
-  Defeat: Game Over II.ogg
+  Defeat_1: Game Over II.ogg
 
 Birds and wind, by Spring Spring
 https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth
@@ -102,7 +102,6 @@ With LTX-2.3:
   SelectFootmanBuilding
   SelectWizardBuilding
   Upgrade
-  BuildingDestroyed
   IceBolt
   Footstep
   Smash
@@ -113,7 +112,18 @@ With LTX-2.3:
 
 With Stable Audio 3:
   Roar
+  BuildingDestroyed_1 and 2
+  VictoryLast_2 to 4
+  Birdsong, all of them
 
-Spoken by the voice of LFM3-Omni, not by a real person:
-  OrderVoice
-  SelectVoice
+With ACE Music:
+  MenuMusic
+  Defeat_2 and 3
+
+Spoken by VoxCPM2, with voices that are made up from a description. They do not
+belong to real people:
+  FootmanSelectVoice and FootmanOrderVoice
+  WizardSelectVoice and WizardOrderVoice
+  GruntVoice
+  Tell, the news
+  Story, the storyteller

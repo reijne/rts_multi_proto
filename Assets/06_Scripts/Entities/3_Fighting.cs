@@ -203,7 +203,12 @@ public class Fighting : MonoBehaviour
 
         if (!isAlarmed)
         {
-            SoundPlayer.PlayAt(fightingData.AlarmSound, transform.position);
+            // Words now and then, and a shout all other times.
+            if (
+                !SoundPlayer.PlayAt(fightingData.AlarmVoice, transform.position)
+            )
+                SoundPlayer.PlayAt(fightingData.AlarmSound, transform.position);
+
             callAllies(enemy);
         }
 

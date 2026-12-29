@@ -21,6 +21,12 @@ public class MapList : ScriptableObject
         public string description;
 
         public Sprite picture;
+
+        [Tooltip("What happened here before, told when the match starts.")]
+        [TextArea]
+        public string story;
+
+        public Sound storyVoice = Sound.None;
     }
 
     [SerializeField]
@@ -40,12 +46,26 @@ public class MapList : ScriptableObject
     public bool IsLast => maps.Length > 0 && current == maps.Length - 1;
 
     /// <returns> Nothing when this scene is not one of the maps. </returns>
+    public Map GetCurrent() => current < 0 ? null : maps[current];
+
+    /// <returns> Nothing when this scene is not one of the maps. </returns>
     public Map GetNext() =>
         current < 0 ? null : maps[(current + 1) % maps.Length];
 
-    public static void Load(Map map) => load(map.scene);
+    /// <summary> Whether the player chose this map, so not when trying again. </summary>
+    public static bool IsFirstTry { get; private set; } = false;
 
-    public static void LoadAgain() => load(SceneManager.GetActiveScene().name);
+    public static void Load(Map map)
+    {
+        IsFirstTry = true;
+        load(map.scene);
+    }
+
+    public static void LoadAgain()
+    {
+        IsFirstTry = false;
+        load(SceneManager.GetActiveScene().name);
+    }
 
     public static void LoadMainMenu() => load(mainMenu);
 

@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   actor: 0
   displayName: Lich
+  description: 
   icon: {fileID: 21300000, guid: b873068b99386cc47a2e337b59ddaa04, type: 3}
   selectKey: 0
+  selectSound: 0
+  selectVoice: 0
+  orderVoice: 0
+  newsVoice: 54
   visionRange: 18

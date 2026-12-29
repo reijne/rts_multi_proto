@@ -19,4 +19,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: f75747e476d9abc41a5cf393932b3d55, type: 3}
   selectKey: 0
   selectSound: 32
+  selectVoice: 47
+  orderVoice: 48
+  newsVoice: 0
   visionRange: 18

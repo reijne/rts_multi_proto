@@ -97,6 +97,11 @@ public class FightingData : ScriptableObject
     private Sound alarmSound = Sound.None;
     public Sound AlarmSound => alarmSound;
 
+    [Tooltip("What it says now and then when it sees an enemy.")]
+    [SerializeField]
+    private Sound alarmVoice = Sound.None;
+    public Sound AlarmVoice => alarmVoice;
+
     [Tooltip("Appears where the hit lands.")]
     [SerializeField]
     private GameObject hitEffectPrefab;

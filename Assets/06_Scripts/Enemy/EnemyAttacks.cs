@@ -230,7 +230,7 @@ public class EnemyAttacks : MonoBehaviour
             SpawningData unit = outpost.units[0];
             send(new[] { outpost.SpawnUnit(unit, getStart(via)) }, via);
 
-            SoundPlayer.Play(Sound.AttackComing);
+            SoundPlayer.PlayNews(Sound.AttackComing, unit.UnitData.NewsVoice);
             Announcement.Show(
                 $"The enemy sends a {unit.UnitData.DisplayName.ToLower()}!",
                 warning

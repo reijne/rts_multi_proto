@@ -40,6 +40,19 @@ public class SoundPlayer : MonoBehaviour
         new Dictionary<Sound, float>();
     AudioSource voice;
 
+    // Somebody who tells the player something, one thing after the other.
+    AudioSource teller;
+    readonly Queue<(Sound sound, float time)> toTell =
+        new Queue<(Sound sound, float time)>();
+
+    Sound told = Sound.None;
+
+    // The start of a horn is enough to notice it.
+    const float secondsBeforeNews = 1.2f;
+
+    // Old news is worse than no news.
+    const float oldestNews = 6f;
+
     /// <summary> Whether the player turned the sound off, also next time. </summary>
     public static bool IsMuted
     {
@@ -67,7 +80,34 @@ public class SoundPlayer : MonoBehaviour
 
         voice = addSource();
         voice.priority = importantPriority;
+        teller = addSource();
+        teller.priority = importantPriority;
     }
+
+    void Update()
+    {
+        if (PauseMenu.IsOpen)
+        {
+            teller.Pause();
+            return;
+        }
+
+        teller.UnPause();
+        if (
+            toTell.Count == 0
+            || teller.isPlaying
+            || Time.unscaledTime < toTell.Peek().time
+        )
+            return;
+
+        (Sound sound, float time) = toTell.Dequeue();
+        told = sound;
+        if (Time.unscaledTime - time < oldestNews)
+            play(sound, voiceLoudness, 0f, teller);
+    }
+
+    static float voiceLoudness =>
+        GameSettings.ToLoudness(GameSettings.VoiceVolume);
 
     AudioSource addSource()
     {
@@ -77,29 +117,73 @@ public class SoundPlayer : MonoBehaviour
     }
 
     /// <summary> Play a sound of the interface, always at the same volume. </summary>
-    public static void Play(Sound sound)
+    public static void Play(Sound sound) => Play(sound, 1f, 0f);
+
+    /// <param name="loudness"> From 0 to 1, on top of the volume in the set. </param>
+    /// <param name="pan"> From -1 for left to 1 for right. </param>
+    public static void Play(Sound sound, float loudness, float pan)
     {
         if (singleton != null)
-            singleton.play(sound, 1f, 0f);
+            singleton.play(sound, loudness, pan);
     }
 
     /// <summary> Play a sound in the world, when we can see that spot. </summary>
-    public static void PlayAt(Sound sound, Vector3 spot)
-    {
-        if (singleton != null && FogOfWar.IsVisible(spot))
-            singleton.playAt(sound, spot);
-    }
+    /// <returns> Whether we hear it. </returns>
+    public static bool PlayAt(Sound sound, Vector3 spot) =>
+        singleton != null
+        && FogOfWar.IsVisible(spot)
+        && singleton.playAt(sound, spot);
 
-    /// <summary> Let a unit say something, unless one is still talking. </summary>
+    /// <summary> Let a unit say something, unless anybody is still talking. </summary>
     public static void Say(Sound sound)
     {
-        if (singleton != null && !singleton.voice.isPlaying)
-            singleton.play(
-                sound,
-                GameSettings.ToLoudness(GameSettings.VoiceVolume),
-                0f,
-                singleton.voice
-            );
+        if (
+            singleton != null
+            && !singleton.voice.isPlaying
+            && !singleton.teller.isPlaying
+        )
+            singleton.play(sound, voiceLoudness, 0f, singleton.voice);
+    }
+
+    /// <summary> Play a sound, and then tell what it is about. </summary>
+    public static void PlayNews(Sound sound, Sound news)
+    {
+        // Not again while the sound itself has to wait as well.
+        if (singleton == null || !singleton.play(sound, 1f, 0f))
+            return;
+
+        Tell(news, secondsBeforeNews);
+    }
+
+    /// <summary> Tell the player something, after what is told already. </summary>
+    /// <param name="delay"> How long to wait first, in seconds. </param>
+    public static void Tell(Sound sound, float delay = 0f)
+    {
+        if (singleton != null && singleton.set.Get(sound) != null)
+            singleton.toTell.Enqueue((sound, Time.unscaledTime + delay));
+    }
+
+    /// <summary> Say nothing anymore, also not what was still to come. </summary>
+    public static void StopTelling()
+    {
+        if (singleton == null)
+            return;
+
+        singleton.toTell.Clear();
+        singleton.teller.Stop();
+    }
+
+    /// <summary> Whether the player hears this now, or will soon. </summary>
+    public static bool IsTelling(Sound sound)
+    {
+        if (singleton == null)
+            return false;
+
+        foreach ((Sound waiting, float _) in singleton.toTell)
+            if (waiting == sound)
+                return true;
+
+        return singleton.told == sound && singleton.teller.isPlaying;
     }
 
     /// <summary> Keep a sound going. Call it again to change how loud it is. </summary>
@@ -110,10 +194,10 @@ public class SoundPlayer : MonoBehaviour
             singleton.loop(sound, loudness);
     }
 
-    void playAt(Sound sound, Vector3 spot)
+    bool playAt(Sound sound, Vector3 spot)
     {
         if (CameraController.singleton == null)
-            return;
+            return false;
 
         Vector3 offset = spot - CameraController.singleton.Focus;
         float loudness = Mathf.InverseLerp(
@@ -124,8 +208,7 @@ public class SoundPlayer : MonoBehaviour
 
         // Left and right, but never in one ear only.
         float pan = Mathf.Clamp(offset.x / farDistance, -0.6f, 0.6f);
-        if (loudness > 0f)
-            play(sound, loudness, pan);
+        return loudness > 0f && play(sound, loudness, pan);
     }
 
     float getSecondsSince(Sound sound) =>
@@ -134,16 +217,17 @@ public class SoundPlayer : MonoBehaviour
             : Mathf.Infinity;
 
     /// <param name="source"> Leave empty for any that is free. </param>
-    void play(Sound sound, float loudness, float pan, AudioSource source = null)
+    /// <returns> Whether we hear it. </returns>
+    bool play(Sound sound, float loudness, float pan, AudioSource source = null)
     {
         SoundSet.Entry entry = set.Get(sound);
         if (entry == null || getSecondsSince(sound) < entry.pause)
-            return;
+            return false;
 
         if (source == null)
             source = findFreeSource(entry.isImportant);
         if (source == null)
-            return;
+            return false;
 
         lastPlayed[sound] = Time.unscaledTime;
 
@@ -153,6 +237,7 @@ public class SoundPlayer : MonoBehaviour
             1f + Random.Range(-entry.pitchVariation, entry.pitchVariation);
         source.panStereo = pan;
         source.Play();
+        return true;
     }
 
     /// <returns> Nothing when too many sounds are playing. </returns>

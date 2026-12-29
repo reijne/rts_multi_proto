@@ -31,4 +31,5 @@ MonoBehaviour:
   hitSound: 34
   buildingHitSound: 35
   alarmSound: 36
+  alarmVoice: 49
   hitEffectPrefab: {fileID: 0}

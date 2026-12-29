@@ -23,6 +23,7 @@ public class MatchSounds : MonoBehaviour
 
     static void playEnd()
     {
+        SoundPlayer.StopTelling();
         if (!Match.singleton.IsWon)
             SoundPlayer.Play(Sound.Defeat);
         else
@@ -35,10 +36,14 @@ public class MatchSounds : MonoBehaviour
         return screen != null && screen.IsLastMap;
     }
 
-    static void playCapture(CapturePoint point) =>
-        SoundPlayer.Play(
-            point.Owner == EntityActor.player
-                ? Sound.PortalCaptured
-                : Sound.PortalLost
-        );
+    static void playCapture(CapturePoint point)
+    {
+        if (point.Owner == EntityActor.player)
+            SoundPlayer.PlayNews(
+                Sound.PortalCaptured,
+                Sound.TellPortalCaptured
+            );
+        else
+            SoundPlayer.PlayNews(Sound.PortalLost, Sound.TellPortalLost);
+    }
 }

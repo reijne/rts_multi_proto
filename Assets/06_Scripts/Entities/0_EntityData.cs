@@ -42,6 +42,21 @@ public class EntityData : ScriptableObject
     private Sound selectSound = Sound.None;
     public Sound SelectSound => selectSound;
 
+    [Tooltip("What it says when the player selects it.")]
+    [SerializeField]
+    private Sound selectVoice = Sound.None;
+    public Sound SelectVoice => selectVoice;
+
+    [Tooltip("What it says when it gets an order.")]
+    [SerializeField]
+    private Sound orderVoice = Sound.None;
+    public Sound OrderVoice => orderVoice;
+
+    [Tooltip("What the player hears when the enemy sends it.")]
+    [SerializeField]
+    private Sound newsVoice = Sound.None;
+    public Sound NewsVoice => newsVoice;
+
     [Tooltip("How far it lifts the fog of war, in meters.")]
     [SerializeField]
     private float visionRange = 18f;
