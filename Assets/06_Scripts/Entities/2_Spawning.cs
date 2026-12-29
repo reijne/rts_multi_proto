@@ -120,7 +120,7 @@ public class Spawning : MonoBehaviour
 
     void handleKeyboard()
     {
-        if (!entity.IsEnabled || !entity.IsSelected)
+        if (!entity.IsEnabled || !entity.IsSelected || PauseMenu.IsOpen)
             return;
 
         for (int i = 0; i < units.Length && i < TrainKeys.Length; i++)

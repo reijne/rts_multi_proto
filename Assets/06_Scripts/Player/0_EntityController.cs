@@ -69,6 +69,14 @@ public class EntityController : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsOpen)
+        {
+            // Forget about a box that was not finished.
+            EnemyUnderCursor = null;
+            mouseDown = null;
+            return;
+        }
+
         EnemyUnderCursor =
             hasUnits && !Game.IsCursorOnInterface
                 ? findEntity(
@@ -337,14 +345,6 @@ public class EntityController : MonoBehaviour
 
     void handleKeyboard()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            if (IsChoosingAttack)
-                IsChoosingAttack = false;
-            else
-                Select(new Entity[0]);
-        }
-
         // Buildings train a unit with the same key.
         bool isOnlyUnits =
             hasUnits && !selection.Exists(entity => entity.IsBuilding);
@@ -355,6 +355,23 @@ public class EntityController : MonoBehaviour
             IsChoosingAttack = !IsChoosingAttack;
         else if (Input.GetKeyDown(stopKey))
             stopSelection();
+    }
+
+    /// <summary> Take back the attack key, or else the selection. </summary>
+    /// <returns> Whether there was anything to cancel. </returns>
+    public bool Cancel()
+    {
+        if (IsChoosingAttack)
+        {
+            IsChoosingAttack = false;
+            return true;
+        }
+
+        if (selection.Count == 0)
+            return false;
+
+        Select(new Entity[0]);
+        return true;
     }
 
     void stopSelection()

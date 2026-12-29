@@ -69,6 +69,9 @@ public class CameraController : NetworkBehaviour
         if (Game.singleton.isMulti && !IsOwner || camera == null)
             return;
 
+        if (PauseMenu.IsOpen)
+            return;
+
         camera.transform.localPosition = restPosition;
         move();
         zoom();

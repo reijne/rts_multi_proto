@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -17,14 +16,11 @@ public class MatchEndScreen : MonoBehaviour
     [SerializeField]
     CanvasGroup content;
 
-    [Tooltip("The scenes to play, in order.")]
     [SerializeField]
-    string[] maps;
+    MapList maps;
 
     /// <summary> Whether we play the last one of the maps. </summary>
-    public bool IsLastMap =>
-        maps.Length > 0
-        && SceneManager.GetActiveScene().name == maps[maps.Length - 1];
+    public bool IsLastMap => maps.IsLast;
 
     [Tooltip("Time to see the last building fall.")]
     [SerializeField]
@@ -66,6 +62,9 @@ public class MatchEndScreen : MonoBehaviour
     [SerializeField]
     Button nextMap;
 
+    [SerializeField]
+    Button mainMenu;
+
     const float secondsToFade = 0.4f;
 
     void Awake()
@@ -73,14 +72,10 @@ public class MatchEndScreen : MonoBehaviour
         content.gameObject.SetActive(false);
         match.OnEnded += () => StartCoroutine(show());
 
-        playAgain.onClick.AddListener(
-            () => load(SceneManager.GetActiveScene().name)
-        );
-        nextMap.onClick.AddListener(() => load(getNextMap()));
+        playAgain.OnPress(MapList.LoadAgain);
+        nextMap.OnPress(() => MapList.Load(maps.GetNext()));
+        mainMenu.OnPress(MapList.LoadMainMenu);
     }
-
-    // The next match starts at the normal speed, however we leave this one.
-    void OnDestroy() => Time.timeScale = 1f;
 
     IEnumerator show()
     {
@@ -97,7 +92,7 @@ public class MatchEndScreen : MonoBehaviour
         enemiesDefeated.text = match.EnemiesDefeated.ToString();
         unitsLost.text = match.UnitsLost.ToString();
         goldEarned.text = ResourceController.singleton.GoldEarned.ToString();
-        nextMap.gameObject.SetActive(getNextMap() != null);
+        nextMap.gameObject.SetActive(maps.GetNext() != null);
 
         content.gameObject.SetActive(true);
         for (float passed = 0f; passed < secondsToFade; )
@@ -106,19 +101,5 @@ public class MatchEndScreen : MonoBehaviour
             content.alpha = passed / secondsToFade;
             yield return null;
         }
-    }
-
-    /// <returns> Nothing when this scene is not one of the maps. </returns>
-    string getNextMap()
-    {
-        int current = Array.IndexOf(maps, SceneManager.GetActiveScene().name);
-        return current < 0 ? null : maps[(current + 1) % maps.Length];
-    }
-
-    static void load(string scene)
-    {
-        SoundPlayer.Play(Sound.Click);
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(scene);
     }
 }

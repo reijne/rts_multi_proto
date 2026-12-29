@@ -44,7 +44,7 @@ public class BuildingButton : InterfaceButton
 
         content.SetActive(buildings.Count > 0);
 
-        if (Input.GetKeyDown(type.SelectKey))
+        if (!PauseMenu.IsOpen && Input.GetKeyDown(type.SelectKey))
             press();
     }
 

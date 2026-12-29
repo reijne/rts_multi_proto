@@ -30,7 +30,10 @@ public class ControlGroups : MonoBehaviour
         {
             groups[i].RemoveAll(entity => entity == null || !entity.IsEnabled);
 
-            if (Input.GetKeyDown(KeyCode.Alpha0 + getNumber(i)))
+            if (
+                !PauseMenu.IsOpen
+                && Input.GetKeyDown(KeyCode.Alpha0 + getNumber(i))
+            )
                 handleKey(i);
 
             buttons[i].Show(groups[i]);
