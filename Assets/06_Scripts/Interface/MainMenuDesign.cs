@@ -18,6 +18,10 @@ public class MainMenuDesign : MonoBehaviour
     Button settings;
     public Button Settings => settings;
 
+    [SerializeField]
+    Button quit;
+    public Button Quit => quit;
+
     /// <param name="hasButtons"> Without them, only the picture stays. </param>
     public void Show(bool isVisible, bool hasButtons)
     {

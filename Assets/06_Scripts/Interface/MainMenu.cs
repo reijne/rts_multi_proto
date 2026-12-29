@@ -21,9 +21,9 @@ public class MainMenu : MonoBehaviour
     [SerializeField]
     MapList maps;
 
-    [Tooltip("One for every map in the list.")]
+    [Tooltip("Copied for every map in the list, into the same row.")]
     [SerializeField]
-    MapButton[] mapButtons;
+    MapButton mapButton;
 
     [SerializeField]
     Button back;
@@ -45,16 +45,19 @@ public class MainMenu : MonoBehaviour
         {
             choice.Play.OnPress(showMaps);
             choice.Settings.OnPress(showSettings);
+            choice.Quit.OnPress(quit);
         }
 
         back.OnPress(showHome);
         settings.OnClosed += showHome;
 
-        for (int i = 0; i < mapButtons.Length; i++)
+        for (int i = 0; i < maps.Maps.Length; i++)
         {
             MapList.Map map = maps.Maps[i];
-            mapButtons[i].Show(map, i, () => StartCoroutine(play(map)));
+            Instantiate(mapButton, mapButton.transform.parent)
+                .Show(maps, i, () => StartCoroutine(play(map)));
         }
+        mapButton.gameObject.SetActive(false);
 
         showHome();
     }
@@ -115,6 +118,15 @@ public class MainMenu : MonoBehaviour
     {
         settings.Open();
         showDesign();
+    }
+
+    static void quit()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     IEnumerator play(MapList.Map map)
