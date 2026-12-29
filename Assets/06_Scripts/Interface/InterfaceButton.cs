@@ -18,10 +18,15 @@ public abstract class InterfaceButton
 
     protected abstract void press();
 
+    /// <summary> Take back what a click did, for the buttons that can. </summary>
+    public virtual void Cancel() { }
+
     public void OnPointerClick(PointerEventData click)
     {
         if (click.button == PointerEventData.InputButton.Left)
             press();
+        else if (click.button == PointerEventData.InputButton.Right)
+            Cancel();
     }
 
     public void OnPointerEnter(PointerEventData cursor)

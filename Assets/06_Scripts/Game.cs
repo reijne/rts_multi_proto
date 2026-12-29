@@ -124,6 +124,12 @@ public class Game : MonoBehaviour
             );
     }
 
+    public static bool IsShiftDown =>
+        Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+
+    public static bool IsControlDown =>
+        Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+
     /// <summary> Whether a click would hit a button, instead of the world behind it. </summary>
     public static bool IsCursorOnInterface =>
         EventSystem.current != null

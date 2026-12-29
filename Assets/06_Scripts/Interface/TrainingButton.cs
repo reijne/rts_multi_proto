@@ -69,6 +69,9 @@ public class TrainingButton : InterfaceButton
     protected override void press()
     {
         foreach (Spawning building in row.Buildings)
-            building.Train(unit, Input.GetKey(KeyCode.LeftShift));
+            building.Train(unit, Game.IsShiftDown);
     }
+
+    public override void Cancel() =>
+        Spawning.Cancel(row.Buildings, unit, Game.IsShiftDown);
 }

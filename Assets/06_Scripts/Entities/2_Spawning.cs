@@ -125,7 +125,7 @@ public class Spawning : MonoBehaviour
 
         for (int i = 0; i < units.Length && i < TrainKeys.Length; i++)
             if (Input.GetKeyDown(TrainKeys[i]))
-                Train(units[i], Input.GetKey(KeyCode.LeftShift));
+                Train(units[i], Game.IsShiftDown);
 
         if (Input.GetKeyDown(UpgradeKey))
             Upgrade();
@@ -177,6 +177,49 @@ public class Spawning : MonoBehaviour
 
         SoundPlayer.Play(Sound.Train);
         AddUnitToQueue(unit, amount);
+        return true;
+    }
+
+    /// <summary>
+    ///     Take one unit out of the queues, or more when asked for, and give the
+    ///     gold back. The longest queue goes first.
+    /// </summary>
+    public static void Cancel(
+        IReadOnlyList<Spawning> buildings,
+        SpawningData unit,
+        bool many
+    )
+    {
+        int amount = many ? ManyUnits : 1;
+        int cancelled = 0;
+        while (cancelled < amount && tryCancel(buildings, unit))
+            cancelled++;
+
+        if (cancelled > 0)
+            SoundPlayer.Play(Sound.Click);
+    }
+
+    /// <returns> Whether there was any unit left to cancel. </returns>
+    static bool tryCancel(IReadOnlyList<Spawning> buildings, SpawningData unit)
+    {
+        Spawning longest = null;
+        int most = 0;
+        foreach (Spawning building in buildings)
+        {
+            int waiting = building.CountInQueue(unit);
+            if (waiting <= most)
+                continue;
+
+            longest = building;
+            most = waiting;
+        }
+
+        if (longest == null)
+            return false;
+
+        // The last one, so the unit that is almost ready still comes.
+        longest.queue.RemoveAt(longest.queue.LastIndexOf(unit));
+        ResourceController.singleton.GiveBack(unit.UnitCost);
         return true;
     }
 

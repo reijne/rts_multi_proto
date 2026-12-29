@@ -66,6 +66,6 @@ public class ControlGroupButton : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData click)
     {
         if (click.button == PointerEventData.InputButton.Left)
-            groups.SelectGroup(index, Input.GetKey(KeyCode.LeftShift));
+            groups.SelectGroup(index, Game.IsShiftDown);
     }
 }

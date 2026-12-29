@@ -37,9 +37,6 @@ public class EntityController : MonoBehaviour
     static bool isAltDown =>
         Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
 
-    static bool isShiftDown =>
-        Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-
     bool hasUnits => selection.Exists(entity => entity.moving != null);
 
     /// <summary> Add an `Entity` to the entire list of entities in this controller. </summary>
@@ -238,7 +235,7 @@ public class EntityController : MonoBehaviour
     /// <summary> Shift adds an order, instead of replacing the others. </summary>
     static void give(Moving unit, Order order)
     {
-        if (isShiftDown)
+        if (Game.IsShiftDown)
             unit.AddToRoute(order);
         else
             unit.Execute(order);
@@ -309,7 +306,7 @@ public class EntityController : MonoBehaviour
     static Vector3 getLastSpot(Entity unit)
     {
         Moving moving = unit.moving;
-        if (!isShiftDown || moving.CurrentOrder == null)
+        if (!Game.IsShiftDown || moving.CurrentOrder == null)
             return unit.transform.position;
 
         return moving.Route.Count > 0
@@ -406,7 +403,7 @@ public class EntityController : MonoBehaviour
                             : entity.entityData == example.entityData
                     )
             ),
-            isShiftDown
+            Game.IsShiftDown
         );
     }
 
@@ -464,7 +461,7 @@ public class EntityController : MonoBehaviour
             Entity clicked = findEntity(entities, to);
             Select(
                 clicked == null ? new Entity[0] : new[] { clicked },
-                isShiftDown
+                Game.IsShiftDown
             );
             return;
         }
@@ -476,7 +473,7 @@ public class EntityController : MonoBehaviour
             size
         );
 
-        Select(findInBox(box), isShiftDown);
+        Select(findInBox(box), Game.IsShiftDown);
     }
 
     // A box smaller than this, in pixels, is a click with an unsteady hand.
@@ -515,6 +512,14 @@ public class EntityController : MonoBehaviour
 
         select();
         playSelectionSound();
+    }
+
+    /// <summary> Leave these out of the selection. </summary>
+    public void Deselect(IEnumerable<Entity> unwanted)
+    {
+        foreach (Entity entity in unwanted)
+            if (selection.Remove(entity))
+                entity.Deselect();
     }
 
     void playSelectionSound()

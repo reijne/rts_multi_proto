@@ -22,23 +22,29 @@ public static class UnitText
             unit.UnitData.Description,
             "",
         };
-        lines.AddRange(getStrength(prefab));
+        float health = prefab.GetComponent<Health>().healthData.Health;
+        lines.Add($"Health {number(health)}   {describeSpeed(prefab)}");
+        lines.AddRange(getSkills(prefab));
 
         string amount = together == 1 ? "One comes" : $"{together} come";
         lines.Add(
             $"<color={quiet}>{amount} out every {unit.Cooldown:0.#} seconds."
-                + $" Shift trains {Spawning.ManyUnits}.</color>"
+                + $" Shift trains {Spawning.ManyUnits},"
+                + " a right-click takes one back.</color>"
         );
 
         return string.Join("\n", lines);
     }
 
-    static IEnumerable<string> getStrength(Entity unit)
-    {
-        float health = unit.GetComponent<Health>().healthData.Health;
-        float speed = unit.GetComponent<Moving>().movingData.MovementSpeed;
-        yield return $"Health {number(health)}   Speed {number(speed)}";
+    /// <summary> What a unit on the map can do. </summary>
+    public static string Describe(Entity unit) =>
+        string.Join("\n", getSkills(unit)) + $"\n{describeSpeed(unit)}";
 
+    static string describeSpeed(Entity unit) =>
+        $"Speed {number(unit.GetComponent<Moving>().movingData.MovementSpeed)}";
+
+    static IEnumerable<string> getSkills(Entity unit)
+    {
         if (unit.TryGetComponent(out Fighting fighting))
         {
             FightingData data = fighting.fightingData;

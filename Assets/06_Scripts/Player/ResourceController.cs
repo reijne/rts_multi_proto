@@ -36,6 +36,13 @@ public class ResourceController : MonoBehaviour
         UpdateResourceText();
     }
 
+    /// <summary> Return what we paid, so this does not count as earned. </summary>
+    public void GiveBack(int amount)
+    {
+        Gold += amount;
+        UpdateResourceText();
+    }
+
     public bool TrySpendGold(int amount)
     {
         if (Gold >= amount)

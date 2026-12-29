@@ -45,16 +45,10 @@ public class ControlGroups : MonoBehaviour
 
     void handleKey(int index)
     {
-        bool isShift =
-            Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-        bool isControl =
-            Input.GetKey(KeyCode.LeftControl)
-            || Input.GetKey(KeyCode.RightControl);
-
-        if (isControl)
-            Assign(index, isShift);
+        if (Game.IsControlDown)
+            Assign(index, Game.IsShiftDown);
         else
-            SelectGroup(index, isShift);
+            SelectGroup(index, Game.IsShiftDown);
     }
 
     /// <summary> Make the selection this group. </summary>
