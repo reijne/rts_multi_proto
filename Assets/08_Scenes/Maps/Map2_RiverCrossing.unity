@@ -12543,6 +12543,7 @@ GameObject:
   - component: {fileID: 405473993}
   - component: {fileID: 405473995}
   - component: {fileID: 405473996}
+  - component: {fileID: 405473997}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -12654,6 +12655,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   baseMaterial: {fileID: 2100000, guid: fd5a8cc5d96e0468d9c55cbaac3e1603, type: 2}
+--- !u!114 &405473997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 405473990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1729a962a3951a242921ca8eaf47e731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mask: {fileID: 2100000, guid: 8c1de96301f5561499d6ea54bd143731, type: 2}
+  playerMaterial: {fileID: 2100000, guid: c6023b2b5c01ca34c84e219e0042714a, type: 2}
+  enemyMaterial: {fileID: 2100000, guid: 389a0851a0beef745886937a90daf884, type: 2}
 --- !u!1001 &406082940
 PrefabInstance:
   m_ObjectHideFlags: 0

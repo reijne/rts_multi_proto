@@ -107,6 +107,11 @@ public class Entity : MonoBehaviour
             GridPlane.singleton.Spawn(cell, this);
             onDisable += () => GridPlane.singleton.Remove(cell, this);
         }
+        else if (SilhouetteDisplay.singleton != null)
+        {
+            SilhouetteDisplay.singleton.Add(this);
+            onDisable += () => SilhouetteDisplay.singleton.Remove(this);
+        }
     }
 
     public bool IsBuilding => moving == null;
