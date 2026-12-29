@@ -184,11 +184,12 @@ public class EntityController : MonoBehaviour
 
         foreach (Entity entity in choices)
         {
-            if (entity.IsHidden || !entity.IsEnabled || !isInView(entity))
-                continue;
-
-            Rect onScreen = entity.GetScreenBoundsRect();
-            if (!onScreen.Contains(fromTop))
+            if (
+                entity.IsHidden
+                || !entity.IsEnabled
+                || !entity.TryGetScreenRect(out Rect onScreen)
+                || !onScreen.Contains(fromTop)
+            )
                 continue;
 
             // Units go first, since they often stand in front of a building.
@@ -450,35 +451,53 @@ public class EntityController : MonoBehaviour
     /// <summary> Select entities inside the box dragged with the cursor. </summary>
     void performMouseSelection()
     {
-        if (mouseDown == null || mouseUp == null || entities.Count == 0)
+        if (mouseDown == null || mouseUp == null)
             return;
 
-        Vector2 min = Vector2.Min(mouseDown.Value, mouseUp.Value);
-        Vector2 max = Vector2.Max(mouseDown.Value, mouseUp.Value);
+        Vector2 from = mouseDown.Value;
+        Vector2 to = mouseUp.Value;
         mouseDown = null;
         mouseUp = null;
 
-        Rect selectionRect = new Rect(
-            min.x,
-            Screen.height - max.y,
-            max.x - min.x,
-            max.y - min.y
-        );
-
-        List<Entity> inside = new List<Entity>();
-        for (int i = 0; i < entities.Count; i++)
+        if (Vector2.Distance(from, to) < clickDistance)
         {
-            Entity entity = entities[i];
-            Rect entityScreenRect = entity.GetScreenBoundsRect();
-            if (entityScreenRect == null)
-                continue;
-
-            // Here we also allow inverse, meaning dragging direction does not matter.
-            if (entityScreenRect.Overlaps(selectionRect, true))
-                inside.Add(entity);
+            Entity clicked = findEntity(entities, to);
+            Select(
+                clicked == null ? new Entity[0] : new[] { clicked },
+                isShiftDown
+            );
+            return;
         }
 
-        Select(inside, isShiftDown);
+        Vector2 min = Vector2.Min(from, to);
+        Vector2 size = Vector2.Max(from, to) - min;
+        var box = new Rect(
+            new Vector2(min.x, Screen.height - min.y - size.y),
+            size
+        );
+
+        Select(findInBox(box), isShiftDown);
+    }
+
+    // A box smaller than this, in pixels, is a click with an unsteady hand.
+    const float clickDistance = 6f;
+
+    /// <summary>
+    ///     The units that touch the box, or the buildings when it has no units.
+    ///
+    ///     Never both: when an army leaves its base, the units that the buildings
+    ///     train should not follow it.
+    /// </summary>
+    List<Entity> findInBox(Rect box)
+    {
+        List<Entity> inside = entities.FindAll(
+            entity =>
+                entity.TryGetScreenRect(out Rect onScreen)
+                && onScreen.Overlaps(box)
+        );
+        List<Entity> units = inside.FindAll(entity => !entity.IsBuilding);
+
+        return units.Count > 0 ? units : inside;
     }
 
     /// <param name="keepCurrent"> Add to what is selected, instead of replacing it. </param>
