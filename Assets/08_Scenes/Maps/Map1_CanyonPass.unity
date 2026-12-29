@@ -37117,12 +37117,12 @@ PrefabInstance:
       value: 180
       objectReference: {fileID: 0}
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
-      propertyPath: maximumPerAttack
-      value: 3
+      propertyPath: attacksPerWave
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
-      propertyPath: attacksPerStrongUnit
-      value: 10
+      propertyPath: maximumPerAttack
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
       propertyPath: secondsBetweenAttacks

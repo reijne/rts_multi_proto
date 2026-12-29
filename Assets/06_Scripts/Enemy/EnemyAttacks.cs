@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using Random = UnityEngine.Random;
 
 /// <summary>
 ///     Makes an enemy building send groups of units to attack the player.
@@ -37,16 +39,46 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     bool canGoStraight = true;
 
-    [Header("Outposts, optional")]
-    [Tooltip(
-        "Buildings that take turns to send one of their units along, as long as they stand."
-    )]
-    [SerializeField]
-    Spawning[] outposts = { };
+    /// <summary>
+    ///     A building that sends waves: a normal group, together with its own
+    ///     units.
+    /// </summary>
+    [Serializable]
+    class Outpost
+    {
+        public Spawning building;
 
-    [Tooltip("One of them does that every so many attacks.")]
+        [Tooltip("How many of its own units are in the first wave.")]
+        public int strongUnits = 1;
+
+        [Tooltip("How many more normal units than in other attacks.")]
+        public int extraUnits = 0;
+
+        [Tooltip(
+            "After every so many waves from here, there is one more of both. With 0 they stay the same."
+        )]
+        public int wavesToGrow = 0;
+
+        [NonSerialized]
+        public int waves = 0;
+
+        public bool IsStanding =>
+            building != null && building.GetComponent<Entity>().IsEnabled;
+
+        /// <summary> How many more of both there are in the next wave. </summary>
+        public int Growth => wavesToGrow > 0 ? waves / wavesToGrow : 0;
+
+        public bool IsGrowing => Growth > 0 && waves % wavesToGrow == 0;
+    }
+
+    [Header("Outposts, optional")]
+    [Tooltip("They take turns to send a wave, as long as they stand.")]
     [SerializeField]
-    int attacksPerStrongUnit = 4;
+    Outpost[] outposts = { };
+
+    [Tooltip("Every so many attacks is a wave.")]
+    [SerializeField]
+    int attacksPerWave = 4;
 
     [Header("Portal, optional")]
     [Tooltip("Adds one unit to every attack while it belongs to the enemy.")]
@@ -223,18 +255,11 @@ public class EnemyAttacks : MonoBehaviour
         Vector3? via = route < routes.Length ? routes[route].position : null;
 
         attacks++;
-        Spawning outpost = getOutpost();
+        Outpost outpost = getOutpost();
         if (outpost != null && limit(1) > 0)
         {
-            // It walks slower than the others, or comes from somewhere else.
-            SpawningData unit = outpost.units[0];
-            send(new[] { outpost.SpawnUnit(unit, getStart(via)) }, via);
-
-            SoundPlayer.PlayNews(Sound.AttackComing, unit.UnitData.NewsVoice);
-            Announcement.Show(
-                $"The enemy sends a {unit.UnitData.DisplayName.ToLower()}!",
-                warning
-            );
+            sendWave(outpost, via);
+            return;
         }
 
         var group = new List<Entity>();
@@ -245,25 +270,75 @@ public class EnemyAttacks : MonoBehaviour
         send(group, via);
     }
 
+    void sendWave(Outpost outpost, Vector3? via)
+    {
+        SpawningData strong = outpost.building.units[0];
+        SpawningData normal = spawning.units[0];
+        int strongUnits = limit(outpost.strongUnits + outpost.Growth);
+        int normalUnits =
+            limit(
+                strongUnits
+                    + getGroupSize()
+                    + outpost.extraUnits
+                    + outpost.Growth
+            ) - strongUnits;
+
+        // They all leave from the same place, so they arrive together too.
+        var group = new List<Entity>();
+        for (int i = 0; i < strongUnits + normalUnits; i++)
+            group.Add(
+                outpost.building.SpawnUnit(
+                    i < strongUnits ? strong : normal,
+                    getStart(via)
+                )
+            );
+        send(group, via);
+
+        string sender = outpost.building
+            .GetComponent<Entity>()
+            .entityData.DisplayName.ToLower();
+        string units = count(strongUnits, strong);
+        if (normalUnits > 0)
+            units += " and " + count(normalUnits, normal);
+
+        SoundPlayer.PlayNews(Sound.AttackComing, strong.UnitData.NewsVoice);
+        Announcement.Show(
+            outpost.IsGrowing
+                ? $"The {sender} gets stronger: {units}!"
+                : $"The {sender} sends {units}!",
+            warning
+        );
+        outpost.waves++;
+    }
+
+    /// <summary> Such as "a lich" or "3 liches". </summary>
+    static string count(int amount, SpawningData unit)
+    {
+        string name = unit.UnitData.DisplayName.ToLower();
+        if (amount == 1)
+            return $"a {name}";
+
+        return $"{amount} {name}{(name.EndsWith("ch") ? "es" : "s")}";
+    }
+
     /// <summary> Where a group goes first. </summary>
     Vector3 getStart(Vector3? via) =>
         via ?? getPlayerPosition(transform.position).Value;
 
-    /// <returns> Nothing when none sends a unit along with this attack. </returns>
-    Spawning getOutpost()
+    /// <returns> Nothing when this attack is not a wave. </returns>
+    Outpost getOutpost()
     {
-        if (attacks % attacksPerStrongUnit != 0)
+        if (attacks % attacksPerWave != 0)
             return null;
 
-        Spawning[] standing = System.Array.FindAll(
+        Outpost[] standing = Array.FindAll(
             outposts,
-            outpost =>
-                outpost != null && outpost.GetComponent<Entity>().IsEnabled
+            outpost => outpost.IsStanding
         );
         if (standing.Length == 0)
             return null;
 
-        int turn = attacks / attacksPerStrongUnit - 1;
+        int turn = attacks / attacksPerWave - 1;
         return standing[turn % standing.Length];
     }
 

@@ -40873,6 +40873,8 @@ MonoBehaviour:
   startingOwner: 0
   radius: 8
   secondsToCapture: 8
+  needsGuards: 0
+  secondsWithoutGuards: 12
   goldPerPayment: 1
   secondsBetweenPayments: 2
   ring: {fileID: 1140547564}
@@ -50171,6 +50173,10 @@ PrefabInstance:
       value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
+      propertyPath: attacksPerWave
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
       propertyPath: maximumPerAttack
       value: 5
       objectReference: {fileID: 0}
@@ -50181,10 +50187,6 @@ PrefabInstance:
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
       propertyPath: outposts.Array.size
       value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
-      propertyPath: attacksPerStrongUnit
-      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
       propertyPath: 'routes.Array.data[0]'
@@ -50199,14 +50201,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1822011943}
     - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
-      propertyPath: 'outposts.Array.data[0]'
-      value: 
-      objectReference: {fileID: 56440060}
-    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
-      propertyPath: 'outposts.Array.data[1]'
-      value: 
-      objectReference: {fileID: 260358084}
-    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
       propertyPath: strongUnits.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -50218,6 +50212,22 @@ PrefabInstance:
       propertyPath: 'strongUnits.Array.data[1]'
       value: 
       objectReference: {fileID: 11400000, guid: a1081db7885504848bbc0d278824840b, type: 2}
+    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
+      propertyPath: outposts.Array.data[0].building
+      value: 
+      objectReference: {fileID: 56440060}
+    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
+      propertyPath: outposts.Array.data[1].building
+      value: 
+      objectReference: {fileID: 260358084}
+    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
+      propertyPath: outposts.Array.data[0].strongUnits
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7370367304572386966, guid: 2767c12992d890f44b14f433fe854668, type: 3}
+      propertyPath: outposts.Array.data[1].strongUnits
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -86762,6 +86772,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   capturePoint: {fileID: 841968508}
+  displayName: portal
+  hasMessages: 1
   statusText: {fileID: 1322649214}
   progressBar: {fileID: 1392734252}
   progressFill: {fileID: 692867973}
