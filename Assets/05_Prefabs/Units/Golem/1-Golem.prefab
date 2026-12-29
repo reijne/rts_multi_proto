@@ -436,7 +436,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   message: A golem is coming!
   messageColor: {r: 1, g: 0.45, b: 0.25, a: 1}
-  secondsBetweenSteps: 0.9
   roarShake: 0.6
   stepShake: 0.12
 --- !u!1 &1457912190622302

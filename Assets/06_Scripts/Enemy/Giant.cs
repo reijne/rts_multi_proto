@@ -13,9 +13,6 @@ public class Giant : MonoBehaviour
     [SerializeField]
     Color messageColor = new Color(1f, 0.45f, 0.25f);
 
-    [SerializeField]
-    float secondsBetweenSteps = 0.9f;
-
     [Tooltip("How much the camera shakes, in meters.")]
     [SerializeField]
     float roarShake = 0.6f;
@@ -25,7 +22,11 @@ public class Giant : MonoBehaviour
 
     Entity entity;
     bool isSeen = false;
-    float nextStep;
+
+    // A foot touches the ground at the start of the animation, and halfway.
+    const string walkingState = "Run";
+    const int stepsPerAnimation = 2;
+    int? lastStep;
 
     void Start()
     {
@@ -35,13 +36,15 @@ public class Giant : MonoBehaviour
     void Update()
     {
         if (!entity.IsEnabled || !FogOfWar.IsVisible(transform.position))
+        {
+            lastStep = null;
             return;
+        }
 
         if (!isSeen)
             roar();
 
-        if (entity.moving.IsWalking && Time.time >= nextStep)
-            step();
+        followSteps();
     }
 
     void roar()
@@ -54,9 +57,29 @@ public class Giant : MonoBehaviour
         CameraController.singleton.Shake(roarShake, transform.position);
     }
 
+    /// <summary> Every step sounds at the moment that the foot lands. </summary>
+    void followSteps()
+    {
+        AnimatorStateInfo state = entity.animator.GetCurrentAnimatorStateInfo(
+            0
+        );
+        if (!state.IsName(walkingState))
+        {
+            lastStep = null;
+            return;
+        }
+
+        int current = Mathf.FloorToInt(
+            state.normalizedTime * stepsPerAnimation
+        );
+        if (lastStep != null && current != lastStep)
+            step();
+
+        lastStep = current;
+    }
+
     void step()
     {
-        nextStep = Time.time + secondsBetweenSteps / entity.SpeedFactor;
         SoundPlayer.PlayAt(Sound.Footstep, transform.position);
         CameraController.singleton.Shake(stepShake, transform.position);
     }
