@@ -31,13 +31,10 @@ public class MatchEndScreen : MonoBehaviour
     TextMeshProUGUI subtitle;
 
     [SerializeField]
-    Image banner;
+    GameObject wonBanner;
 
     [SerializeField]
-    Sprite wonBanner;
-
-    [SerializeField]
-    Sprite lostBanner;
+    GameObject lostBanner;
 
     [Header("How it went")]
     [SerializeField]
@@ -88,7 +85,8 @@ public class MatchEndScreen : MonoBehaviour
         subtitle.text = match.IsWon
             ? "You destroyed all enemy buildings"
             : "All your buildings are gone";
-        banner.sprite = match.IsWon ? wonBanner : lostBanner;
+        wonBanner.SetActive(match.IsWon);
+        lostBanner.SetActive(!match.IsWon);
 
         time.text = TimeSpan.FromSeconds(match.Seconds).ToString(@"m\:ss");
         enemiesDefeated.text = match.EnemiesDefeated.ToString();
