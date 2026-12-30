@@ -7,9 +7,19 @@ using UnityEngine.UI;
 /// </summary>
 public class MainMenu : MonoBehaviour
 {
-    [Tooltip("The designs to choose from. F8 shows the next one.")]
+    [Header("Home")]
+    [Tooltip("The sign with the title and the buttons.")]
     [SerializeField]
-    MainMenuDesign[] designs;
+    GameObject home;
+
+    [SerializeField]
+    Button chooseMap;
+
+    [SerializeField]
+    Button openSettings;
+
+    [SerializeField]
+    Button quit;
 
     [SerializeField]
     SettingsPanel settings;
@@ -32,22 +42,15 @@ public class MainMenu : MonoBehaviour
     [SerializeField]
     GameObject loading;
 
-    const string designSetting = "MainMenu.Design";
     const float secondsToFadeMusic = 2f;
 
-    int design = 0;
     float musicLoudness = 0f;
 
     void Awake()
     {
-        design = PlayerPrefs.GetInt(designSetting, 0) % designs.Length;
-        foreach (MainMenuDesign choice in designs)
-        {
-            choice.Play.OnPress(showMaps);
-            choice.Settings.OnPress(showSettings);
-            choice.Quit.OnPress(quit);
-        }
-
+        chooseMap.OnPress(showMaps);
+        openSettings.OnPress(showSettings);
+        quit.OnPress(leave);
         back.OnPress(showHome);
         settings.OnClosed += showHome;
 
@@ -74,9 +77,6 @@ public class MainMenu : MonoBehaviour
             musicLoudness * GameSettings.ToLoudness(GameSettings.MusicVolume)
         );
 
-        if (Input.GetKeyDown(KeyCode.F8))
-            showNextDesign();
-
         if (!Input.GetKeyDown(KeyCode.Escape))
             return;
 
@@ -86,41 +86,27 @@ public class MainMenu : MonoBehaviour
             showHome();
     }
 
-    void showNextDesign()
-    {
-        design = (design + 1) % designs.Length;
-        PlayerPrefs.SetInt(designSetting, design);
-        showDesign();
-    }
-
-    void showDesign()
-    {
-        bool isHome = !mapChoice.activeSelf && !settings.IsOpen;
-        for (int i = 0; i < designs.Length; i++)
-            designs[i].Show(isVisible: i == design, hasButtons: isHome);
-    }
-
     void showHome()
     {
         mapChoice.SetActive(false);
         settings.gameObject.SetActive(false);
         loading.SetActive(false);
-        showDesign();
+        home.SetActive(true);
     }
 
     void showMaps()
     {
+        home.SetActive(false);
         mapChoice.SetActive(true);
-        showDesign();
     }
 
     void showSettings()
     {
+        home.SetActive(false);
         settings.Open();
-        showDesign();
     }
 
-    static void quit()
+    static void leave()
     {
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;

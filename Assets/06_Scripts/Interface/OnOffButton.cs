@@ -1,5 +1,4 @@
 using System;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,9 +17,6 @@ public class OnOffButton : MonoBehaviour
     [SerializeField]
     Sprite offBackground;
 
-    [SerializeField]
-    TextMeshProUGUI text;
-
     /// <summary> The player clicked on it, and this is what it is now. </summary>
     public event Action<bool> OnChanged;
 
@@ -37,7 +33,6 @@ public class OnOffButton : MonoBehaviour
     public void Show(bool isOn)
     {
         IsOn = isOn;
-        text.text = isOn ? "On" : "Off";
         background.sprite = isOn ? onBackground : offBackground;
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,6 +30,9 @@ public class PauseMenu : MonoBehaviour
     Button openSettings;
 
     [SerializeField]
+    Button openControls;
+
+    [SerializeField]
     Button mainMenu;
 
     // The same key as in Age of Empires 2.
@@ -45,7 +49,8 @@ public class PauseMenu : MonoBehaviour
 
         menuButton.OnPress(open);
         resume.OnPress(close);
-        openSettings.OnPress(showSettings);
+        openSettings.OnPress(() => show(settings.Open));
+        openControls.OnPress(() => show(settings.OpenControls));
         mainMenu.OnPress(MapList.LoadMainMenu);
     }
 
@@ -90,7 +95,7 @@ public class PauseMenu : MonoBehaviour
 
     void close()
     {
-        if (settings.IsOpen)
+        while (settings.IsOpen)
             settings.Close();
 
         IsOpen = false;
@@ -98,9 +103,9 @@ public class PauseMenu : MonoBehaviour
         content.SetActive(false);
     }
 
-    void showSettings()
+    void show(Action page)
     {
         panel.SetActive(false);
-        settings.Open();
+        page();
     }
 }

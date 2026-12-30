@@ -36,8 +36,25 @@ public class SettingsPanel : MonoBehaviour
     [SerializeField]
     OnOffButton fullScreen;
 
+    [Header("The two pages")]
+    [SerializeField]
+    GameObject settingsPage;
+
     [SerializeField]
     Button back;
+
+    [SerializeField]
+    Button openControls;
+
+    [Tooltip("Tells what all keys and mouse buttons do.")]
+    [SerializeField]
+    GameObject controlsPage;
+
+    [SerializeField]
+    Button backFromControls;
+
+    // We came here from the settings, so go back to those as well.
+    bool isAfterSettings = false;
 
     /// <summary> The player is done here. </summary>
     public event Action OnClosed;
@@ -73,6 +90,12 @@ public class SettingsPanel : MonoBehaviour
         fullScreen.OnChanged += isOn => GameSettings.IsFullScreen = isOn;
 
         back.OnPress(Close);
+        backFromControls.OnPress(Close);
+        openControls.OnPress(() =>
+        {
+            showPage(controlsPage);
+            isAfterSettings = true;
+        });
     }
 
     public void Open()
@@ -89,12 +112,29 @@ public class SettingsPanel : MonoBehaviour
         screenEdge.Show(GameSettings.IsScreenEdgeOn);
         screenShake.Show(GameSettings.IsScreenShakeOn);
         fullScreen.Show(GameSettings.IsFullScreen);
+        showPage(settingsPage);
+    }
 
+    /// <summary> Go straight to the page with the controls. </summary>
+    public void OpenControls() => showPage(controlsPage);
+
+    void showPage(GameObject page)
+    {
+        isAfterSettings = false;
+        settingsPage.SetActive(page == settingsPage);
+        controlsPage.SetActive(page == controlsPage);
         gameObject.SetActive(true);
     }
 
+    /// <summary> One page back, or away from here. </summary>
     public void Close()
     {
+        if (isAfterSettings)
+        {
+            showPage(settingsPage);
+            return;
+        }
+
         PlayerPrefs.Save();
         gameObject.SetActive(false);
         OnClosed?.Invoke();
