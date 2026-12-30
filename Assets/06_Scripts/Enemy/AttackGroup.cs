@@ -22,10 +22,8 @@ public class AttackGroup
     // This far from a fight, somebody is not helping.
     const float closeToFight = 6f;
 
-    // Further from the middle of the group than this, we have to wait or hurry.
-    const float roomPerUnit = 1.2f;
-    const float distanceToCatchUp = 6f;
     const float slowestPace = 0.2f;
+    const float roomPerUnit = 1.2f;
 
     // Everybody walks past the same points, so nobody takes another road.
     const float distanceBetweenPoints = 20f;
@@ -67,7 +65,7 @@ public class AttackGroup
         if (Count == 0)
             return;
 
-        keepTogether();
+        Pace.Keep(units, slowestPace, roomPerUnit);
 
         Entity fighter = units.Find(unit => unit.fighting.IsFighting);
         List<Entity> idle = units.FindAll(
@@ -83,41 +81,6 @@ public class AttackGroup
             leavePortal();
         else if (idle.Count == Count || Time.time - idleSince > longestWait)
             goOn();
-    }
-
-    /// <summary> Walk as fast as the slowest one, and wait for who is behind. </summary>
-    void keepTogether()
-    {
-        float slowest = Mathf.Infinity;
-        foreach (Entity unit in units)
-            slowest = Mathf.Min(slowest, unit.moving.movingData.MovementSpeed);
-
-        Vector3 middle = getMiddle();
-        float room = roomPerUnit * Mathf.Sqrt(Count);
-        bool hasFront =
-            units.Exists(Formation.IsBehind)
-            && !units.TrueForAll(Formation.IsBehind);
-
-        foreach (Entity unit in units)
-        {
-            Transform body = unit.transform;
-            float ahead = Vector3.Dot(body.position - middle, body.forward);
-
-            // Whoever shoots stays behind the others.
-            if (hasFront)
-                ahead += Formation.IsBehind(unit) ? room : -room / 2f;
-
-            float tooFar =
-                Mathf.Max(0f, Mathf.Abs(ahead) - room) / distanceToCatchUp;
-
-            unit.moving.SpeedLimit =
-                slowest
-                * (
-                    ahead > 0f
-                        ? Mathf.Lerp(1f, slowestPace, tooFar)
-                        : 1f + tooFar
-                );
-        }
     }
 
     static void help(Entity fighter, List<Entity> idle)

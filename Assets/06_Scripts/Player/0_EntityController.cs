@@ -88,6 +88,7 @@ public class EntityController : MonoBehaviour
 
         handleMouse();
         handleKeyboard();
+        March.UpdateAll();
     }
 
     void LateUpdate()
@@ -272,6 +273,8 @@ public class EntityController : MonoBehaviour
 
             give(entity.moving, order);
         }
+
+        March.Start(selection.FindAll(entity => entity.moving != null));
     }
 
     const float healerDistance = 9f;
@@ -336,14 +339,20 @@ public class EntityController : MonoBehaviour
                     : desiredLocation - getStart(units)
             );
 
+        bool isRunningAway = isNearEnemies && !isAttack;
         var spots = Formation.GetSpots(units, desiredLocation, facing);
         foreach (Entity unit in units)
             give(
                 unit.moving,
-                isNearEnemies && !isAttack
+                isRunningAway
                     ? Order.Move(spots[unit], facing)
                     : Order.AttackMove(spots[unit], facing)
             );
+
+        if (isRunningAway)
+            March.Leave(units);
+        else
+            March.Start(units);
     }
 
     /// <summary> Where the group will be when it starts with this order. </summary>

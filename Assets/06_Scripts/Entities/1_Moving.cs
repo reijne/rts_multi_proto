@@ -52,6 +52,9 @@ public class Moving : MonoBehaviour
 
     const float slowestSteps = 0.5f;
 
+    // Run to an enemy that is closer than this, and leave the others behind.
+    const float distanceToRun = 12f;
+
     // An enemy has to move this much before we adjust our path.
     const float smallestAdjustment = 0.25f;
 
@@ -63,7 +66,7 @@ public class Moving : MonoBehaviour
     public bool IsChasing => movingTarget.HasValue;
 
     /// <summary>
-    ///     Walk no faster than this, to stay with others. Not after an enemy.
+    ///     Walk no faster than this, to stay with others. Not in a fight.
     /// </summary>
     public float SpeedLimit { get; set; } = Mathf.Infinity;
 
@@ -293,9 +296,17 @@ public class Moving : MonoBehaviour
         updateGrid();
     }
 
+    /// <summary> To an enemy, unless the player sent us to one far away. </summary>
+    bool isRunning =>
+        IsChasing
+        && (
+            OrderedTarget == null
+            || entity.GetDistanceTo(OrderedTarget) < distanceToRun
+        );
+
     void updateSpeed()
     {
-        float pace = IsChasing
+        float pace = isRunning
             ? 1f
             : Mathf.Min(1f, SpeedLimit / movingData.MovementSpeed);
 
