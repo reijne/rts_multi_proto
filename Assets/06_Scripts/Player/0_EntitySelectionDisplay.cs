@@ -9,6 +9,7 @@ public class EntitySelectionDisplay : MonoBehaviour
     static Mesh boxMesh;
     static Mesh ringMesh;
     static Mesh lineMesh;
+    static Mesh arrowMesh;
 
     readonly List<Matrix4x4> matrices = new(1023);
     readonly List<Matrix4x4> routeSpots = new();
@@ -22,6 +23,8 @@ public class EntitySelectionDisplay : MonoBehaviour
 
     const float routeSpotSize = 0.45f;
     const float routeLineWidth = 0.08f;
+    const float formationSpotSize = 0.45f;
+    const float arrowDistance = 3f;
 
     // Draw above the ground, since roads lie up to 5 cm on top of it.
     static readonly Vector3 lift = new(0f, 0.1f, 0f);
@@ -161,6 +164,34 @@ public class EntitySelectionDisplay : MonoBehaviour
         return mesh;
     }
 
+    /// <summary> A flat arrow along Z, that starts in the middle. </summary>
+    Mesh makeArrowMesh()
+    {
+        const float neck = 2.2f;
+        const float length = 4f;
+        const float halfWidth = 0.35f;
+        const float halfHead = 1.1f;
+
+        var mesh = new Mesh { name = "FormationArrow" };
+        mesh.SetVertices(
+            new List<Vector3>
+            {
+                new(-halfWidth, 0f, 0f),
+                new(-halfWidth, 0f, neck),
+                new(halfWidth, 0f, neck),
+                new(halfWidth, 0f, 0f),
+                new(-halfHead, 0f, neck),
+                new(0f, 0f, length),
+                new(halfHead, 0f, neck),
+            }
+        );
+        mesh.SetUVs(0, new Vector2[7]);
+        mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6 }, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
     Material makeMaterial(Color color)
     {
         Material material = new Material(baseMaterial);
@@ -207,6 +238,9 @@ public class EntitySelectionDisplay : MonoBehaviour
 
         if (!lineMesh)
             lineMesh = makeLineMesh();
+
+        if (!arrowMesh)
+            arrowMesh = makeArrowMesh();
     }
 
     void drawMatrices(List<Matrix4x4> matrices, Mesh mesh, Material material)
@@ -270,6 +304,46 @@ public class EntitySelectionDisplay : MonoBehaviour
             Matrix4x4.TRS(to + lift, rotation, Vector3.one * routeSpotSize)
         );
         return to;
+    }
+
+    /// <summary> Where everybody of a group will stand, and where they look. </summary>
+    public void DrawFormation(
+        Dictionary<Entity, Vector3> spots,
+        Vector3 middle,
+        Vector3 facing
+    )
+    {
+        matrices.Clear();
+        facing.y = 0f;
+        facing.Normalize();
+        float front = 0f;
+
+        foreach ((Entity unit, Vector3 spot) in spots)
+        {
+            front = Mathf.Max(front, Vector3.Dot(spot - middle, facing));
+            matrices.Add(
+                Matrix4x4.TRS(
+                    spot + lift,
+                    rotation,
+                    Vector3.one * unit.size * formationSpotSize
+                )
+            );
+        }
+
+        limit(matrices);
+        Material material = getMaterial(Color.white);
+        drawMatrices(matrices, ringMesh, material);
+
+        matrices.Clear();
+        matrices.Add(
+            Matrix4x4.TRS(
+                middle + facing * (front + arrowDistance) + lift,
+                Quaternion.LookRotation(facing),
+                Vector3.one
+            )
+        );
+        drawMatrices(matrices, arrowMesh, material);
+        matrices.Clear();
     }
 
     static void limit(List<Matrix4x4> matrices)

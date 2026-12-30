@@ -25,6 +25,9 @@ public class Moving : MonoBehaviour
     // We left our route to follow an enemy.
     bool isOffRoute = false;
 
+    // Where to look now that we stand still, if that matters.
+    Vector3? facing;
+
     // When we last got closer to our spot, and how it was then.
     float lastProgress;
     float lastRemainingDistance;
@@ -166,6 +169,7 @@ public class Moving : MonoBehaviour
         movingTarget = null;
         chasePosition = Vector3.positiveInfinity;
         isOffRoute = false;
+        facing = null;
     }
 
     /// <summary> Go on with the next order, or stand still when there is none. </summary>
@@ -257,6 +261,7 @@ public class Moving : MonoBehaviour
     {
         movingTarget = target;
         isOffRoute = true;
+        facing = null;
     }
 
     void FixedUpdate()
@@ -270,6 +275,8 @@ public class Moving : MonoBehaviour
             chase(movingTarget.Value);
         else if (current != null && !isOffRoute)
             followOrder(current.Value);
+        else if (facing != null)
+            turnTo(facing.Value);
 
         SetMoving(navMeshAgent.velocity.magnitude > 0);
 
@@ -311,7 +318,7 @@ public class Moving : MonoBehaviour
         else if (order.kind == OrderKind.Attack)
             return;
         else if (hasArrived())
-            startNext();
+            arrive(order);
         // We are surrounded, so there is nothing left but to fight.
         else if (
             order.kind == OrderKind.Move
@@ -335,6 +342,26 @@ public class Moving : MonoBehaviour
             Order.AttackMove(
                 order.Spot + Vector3.ClampMagnitude(toUs, closeToFallen)
             )
+        );
+    }
+
+    void arrive(Order order)
+    {
+        startNext();
+        if (current == null)
+            facing = order.facing;
+    }
+
+    void turnTo(Vector3 direction)
+    {
+        direction.y = 0f;
+        if (direction == Vector3.zero)
+            return;
+
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation,
+            Quaternion.LookRotation(direction),
+            movingData.AngularSpeed * Time.fixedDeltaTime
         );
     }
 

@@ -20,6 +20,9 @@ public class EntityController : MonoBehaviour
     Vector2? mouseDown;
     Vector2? mouseUp;
 
+    // Nothing when the player is not sending units anywhere.
+    OrderDrag drag;
+
     // The same keys as in Age of Empires 2.
     const KeyCode attackKey = KeyCode.R;
     const KeyCode stopKey = KeyCode.G;
@@ -71,6 +74,7 @@ public class EntityController : MonoBehaviour
             // Forget about a box that was not finished.
             EnemyUnderCursor = null;
             mouseDown = null;
+            drag = null;
             return;
         }
 
@@ -94,6 +98,20 @@ public class EntityController : MonoBehaviour
             Color.red
         );
         EntitySelectionDisplay.singleton.DrawRoutes(selection);
+        showFormation();
+    }
+
+    /// <summary> Where everybody will stand, while the player turns the group. </summary>
+    void showFormation()
+    {
+        Vector3? facing = drag?.GetFacing();
+        List<Entity> units = selection.FindAll(entity => entity.moving != null);
+        if (facing != null && units.Count > 0)
+            EntitySelectionDisplay.singleton.DrawFormation(
+                Formation.GetSpots(units, toCell(drag.spot), facing.Value),
+                toCell(drag.spot),
+                facing.Value
+            );
     }
 
     /// <summary> The enemies we are sent to, and the one we can click on. </summary>
@@ -121,6 +139,13 @@ public class EntityController : MonoBehaviour
 
     void handleMouse()
     {
+        if (drag != null)
+        {
+            if (drag.IsReleased)
+                finishDrag();
+            return;
+        }
+
         captureMousePositions();
         handleMouseRightClick();
 
@@ -135,7 +160,7 @@ public class EntityController : MonoBehaviour
         {
             if (IsChoosingAttack)
             {
-                orderAtCursor();
+                orderAtCursor(0);
                 return;
             }
 
@@ -159,16 +184,35 @@ public class EntityController : MonoBehaviour
             && selection.Count > 0
             && !Game.IsCursorOnInterface
         )
-            orderAtCursor();
+            orderAtCursor(1);
     }
 
-    /// <summary> Attack the enemy under the cursor, or go to that spot. </summary>
-    void orderAtCursor()
+    /// <summary>
+    ///     Attack the enemy under the cursor, or go to that spot as soon as the
+    ///     player lets go of the button.
+    /// </summary>
+    void orderAtCursor(int button)
     {
         if (EnemyUnderCursor != null)
+        {
             Attack(EnemyUnderCursor);
-        else
-            Game.GetHit().ifJust(OrderSelection);
+            return;
+        }
+
+        Game.GetHit()
+            .ifJust(spot =>
+            {
+                drag = new OrderDrag(spot, button);
+
+                // One thing at a time, so forget about a box.
+                mouseDown = null;
+            });
+    }
+
+    void finishDrag()
+    {
+        OrderSelection(drag.spot, drag.GetFacing());
+        drag = null;
     }
 
     /// <summary> The unit or building that is drawn at this spot on the screen. </summary>
@@ -242,7 +286,8 @@ public class EntityController : MonoBehaviour
     }
 
     /// <summary> Send the selected units somewhere, and the ones buildings train. </summary>
-    public void OrderSelection(Vector3 hit)
+    /// <param name="facing"> Where they look when they get there, if chosen. </param>
+    public void OrderSelection(Vector3 hit, Vector3? facing = null)
     {
         bool isAttack = IsChoosingAttack || isAltDown;
         IsChoosingAttack = false;
@@ -252,7 +297,15 @@ public class EntityController : MonoBehaviour
             if (entity.TryGetComponent(out Spawning building))
                 building.SetGatheringPoint(hit);
 
-        moveSelection(hit, isAttack);
+        moveSelection(hit, isAttack, facing);
+    }
+
+    static Vector3 toCell(Vector3 spot)
+    {
+        Grid grid = GridPlane.singleton.Grid;
+        Vector3 middle = grid.GetCellCenterWorld(grid.WorldToCell(spot));
+        middle.y = spot.y;
+        return middle;
     }
 
     /// <summary>
@@ -261,13 +314,9 @@ public class EntityController : MonoBehaviour
     ///     take another place in the fight, so then they go there first.
     /// </summary>
     /// <param name="isAttack"> Always fight on the way. </param>
-    void moveSelection(Vector3 hit, bool isAttack)
+    void moveSelection(Vector3 hit, bool isAttack, Vector3? chosenFacing)
     {
-        Vector3 desiredLocation = GridPlane.singleton.Grid.GetCellCenterWorld(
-            GridPlane.singleton.Grid.WorldToCell(hit)
-        );
-
-        desiredLocation.y = hit.y;
+        Vector3 desiredLocation = toCell(hit);
         List<Entity> units = selection.FindAll(entity => entity.moving != null);
 
         // We have no actual "moving" entities selected, abort mission!
@@ -279,17 +328,21 @@ public class EntityController : MonoBehaviour
         );
 
         // The front looks at the enemy, also when we walk away from it.
-        Vector3 facing = isNearEnemies
-            ? getEnemyDirection(units, desiredLocation)
-            : desiredLocation - getStart(units);
+        Vector3 facing =
+            chosenFacing
+            ?? (
+                isNearEnemies
+                    ? getEnemyDirection(units, desiredLocation)
+                    : desiredLocation - getStart(units)
+            );
 
         var spots = Formation.GetSpots(units, desiredLocation, facing);
         foreach (Entity unit in units)
             give(
                 unit.moving,
                 isNearEnemies && !isAttack
-                    ? Order.Move(spots[unit])
-                    : Order.AttackMove(spots[unit])
+                    ? Order.Move(spots[unit], facing)
+                    : Order.AttackMove(spots[unit], facing)
             );
     }
 
@@ -355,10 +408,16 @@ public class EntityController : MonoBehaviour
             stopSelection();
     }
 
-    /// <summary> Take back the attack key, or else the selection. </summary>
+    /// <summary> Take back the last thing we started, or else the selection. </summary>
     /// <returns> Whether there was anything to cancel. </returns>
     public bool Cancel()
     {
+        if (drag != null)
+        {
+            drag = null;
+            return true;
+        }
+
         if (IsChoosingAttack)
         {
             IsChoosingAttack = false;

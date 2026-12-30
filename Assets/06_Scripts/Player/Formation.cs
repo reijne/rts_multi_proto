@@ -46,10 +46,11 @@ public static class Formation
     {
         foreach (var (unit, spot) in GetSpots(units, middle, facing))
         {
+            Order order = Order.AttackMove(spot, facing);
             if (isNext)
-                unit.moving.AddToRoute(Order.AttackMove(spot));
+                unit.moving.AddToRoute(order);
             else
-                unit.moving.Execute(Order.AttackMove(spot));
+                unit.moving.Execute(order);
         }
     }
 
