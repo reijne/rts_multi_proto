@@ -11,9 +11,11 @@ public class OrderDrag
 
     readonly int button;
     readonly Vector2 start;
+    readonly float startTime;
 
-    // A shorter drag, in pixels, is a click with an unsteady hand.
-    const float shortest = 25f;
+    // A shorter drag, in pixels or in seconds, is a click with an unsteady hand.
+    const float shortest = 30f;
+    const float secondsToStart = 0.25f;
 
     /// <param name="button"> The number of the mouse button that is down. </param>
     public OrderDrag(Vector3 spot, int button)
@@ -21,6 +23,7 @@ public class OrderDrag
         this.spot = spot;
         this.button = button;
         start = Input.mousePosition;
+        startTime = Time.unscaledTime;
     }
 
     public bool IsReleased => !Input.GetMouseButton(button);
@@ -31,7 +34,10 @@ public class OrderDrag
 
     public Vector3? GetFacing(Vector2 cursor)
     {
-        if (Vector2.Distance(cursor, start) < shortest)
+        if (
+            Time.unscaledTime - startTime < secondsToStart
+            || Vector2.Distance(cursor, start) < shortest
+        )
             return null;
 
         // Hills would make it jump, so look at a flat ground instead.
