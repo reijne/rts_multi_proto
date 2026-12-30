@@ -76,7 +76,7 @@ public class BuildingButtons : MonoBehaviour
         if (isFirstTime)
             sort();
 
-        if (PauseMenu.IsOpen)
+        if (!Game.IsPlaying)
             LetGo();
         if (isInHand)
             drag();

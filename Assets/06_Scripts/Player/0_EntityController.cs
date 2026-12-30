@@ -68,7 +68,7 @@ public class EntityController : MonoBehaviour
 
     void Update()
     {
-        if (PauseMenu.IsOpen)
+        if (!Game.IsPlaying)
         {
             // Forget about a box that was not finished.
             EnemyUnderCursor = null;

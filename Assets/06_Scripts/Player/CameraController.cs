@@ -36,9 +36,15 @@ public class CameraController : NetworkBehaviour
     // The height we are zooming towards.
     private float targetHeight;
 
+    // Where the camera goes by itself, at the end of the match.
+    private Vector3? spotToShow = null;
+
     // How much the camera shakes now, in meters, and where it belongs.
     private float shake = 0f;
     private Vector3 restPosition;
+
+    // How quickly it goes there.
+    private const float showGlide = 3f;
 
     private const float secondsToShake = 0.6f;
     private const float strongestShake = 0.8f;
@@ -73,8 +79,14 @@ public class CameraController : NetworkBehaviour
             return;
 
         camera.transform.localPosition = restPosition;
-        move();
-        zoom();
+        if (spotToShow.HasValue)
+            glideTo(spotToShow.Value);
+        else
+        {
+            move();
+            zoomBy(Input.mouseScrollDelta.y);
+        }
+        glideToHeight();
         stayInsideMap();
         applyShake();
     }
@@ -108,6 +120,25 @@ public class CameraController : NetworkBehaviour
 
         transform.position += offset;
         stayInsideMap();
+    }
+
+    /// <summary>
+    ///     Glide to a spot and stay there, whatever the player does.
+    /// </summary>
+    /// <param name="height"> Come down to this, when the camera is higher. </param>
+    public void Show(Vector3 spot, float height)
+    {
+        spotToShow = spot;
+        targetHeight = Mathf.Min(targetHeight, height);
+    }
+
+    // At the same speed, also when the time goes slower.
+    void glideTo(Vector3 spot)
+    {
+        Vector3 offset = spot - getMiddleOfScreen();
+        offset.y = 0f;
+        transform.position +=
+            offset * (1f - Mathf.Exp(-showGlide * Time.unscaledDeltaTime));
     }
 
     /// <summary> Bring a group to the middle of the screen. </summary>
@@ -216,11 +247,8 @@ public class CameraController : NetworkBehaviour
         return position >= length - screenEdgeSize ? 1f : 0f;
     }
 
-    void zoom()
+    void glideToHeight()
     {
-        // Zoom in and out using the mouse wheel, or touchpad.
-        zoomBy(Input.mouseScrollDelta.y);
-
         Vector3 pos = transform.position;
         pos.y = Mathf.Lerp(
             pos.y,

@@ -31,7 +31,7 @@ public class ControlGroups : MonoBehaviour
             groups[i].RemoveAll(entity => entity == null || !entity.IsEnabled);
 
             if (
-                !PauseMenu.IsOpen
+                Game.IsPlaying
                 && Input.GetKeyDown(KeyCode.Alpha0 + getNumber(i))
             )
                 handleKey(i);

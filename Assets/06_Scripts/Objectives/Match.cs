@@ -27,8 +27,15 @@ public class Match : MonoBehaviour
     public bool IsWon { get; private set; } = false;
 
     public float Seconds { get; private set; } = 0f;
-    public int UnitsLost { get; private set; } = 0;
-    public int EnemiesDefeated { get; private set; } = 0;
+
+    /// <summary> What happened until now, to tell about it at the end. </summary>
+    public MatchStats Stats { get; } = new MatchStats();
+
+    /// <summary> Where the last building or unit of the losing side fell. </summary>
+    public Vector3 LastSpot => IsWon ? lastEnemySpot : lastOwnSpot;
+
+    Vector3 lastEnemySpot;
+    Vector3 lastOwnSpot;
 
     // The buildings report themselves in the first moments.
     const float secondsToGetReady = 0.5f;
@@ -48,6 +55,8 @@ public class Match : MonoBehaviour
         Raid.Count();
         if (Seconds < secondsToGetReady)
             return;
+
+        Stats.Update(Seconds);
 
         if (Goal.IsReached)
             end(isWon: true);
@@ -83,6 +92,7 @@ public class Match : MonoBehaviour
     {
         IsOver = true;
         IsWon = isWon;
+        Stats.Remember(Seconds);
         OnEnded?.Invoke();
     }
 
@@ -91,15 +101,14 @@ public class Match : MonoBehaviour
         if (IsOver)
             return;
 
-        if (entity.IsBuilding)
-        {
-            announceBuilding(entity);
-            return;
-        }
-
         if (entity.entityData.Actor == EntityActor.player)
-            UnitsLost++;
+            lastOwnSpot = entity.transform.position;
         else
-            EnemiesDefeated++;
+            lastEnemySpot = entity.transform.position;
+
+        if (entity.IsBuilding)
+            announceBuilding(entity);
+        else
+            Stats.CountDeath(entity);
     }
 }

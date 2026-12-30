@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -19,9 +18,8 @@ public class MatchEndScreen : MonoBehaviour
     [SerializeField]
     MapList maps;
 
-    [Tooltip("Time to see the last building fall.")]
     [SerializeField]
-    float secondsToWait = 1.5f;
+    LastMoment lastMoment;
 
     [Header("Title")]
     [SerializeField]
@@ -49,6 +47,17 @@ public class MatchEndScreen : MonoBehaviour
     [SerializeField]
     TextMeshProUGUI goldEarned;
 
+    [Header("More numbers")]
+    [Tooltip("The page that opens first.")]
+    [SerializeField]
+    GameObject resultPage;
+
+    [SerializeField]
+    MatchNumbers numbersPage;
+
+    [SerializeField]
+    Button openNumbers;
+
     [Header("Buttons")]
     [SerializeField]
     Button playAgain;
@@ -60,6 +69,7 @@ public class MatchEndScreen : MonoBehaviour
     Button mainMenu;
 
     const float secondsToFade = 0.4f;
+    const float secondsPerNumber = 0.6f;
 
     void Awake()
     {
@@ -71,6 +81,8 @@ public class MatchEndScreen : MonoBehaviour
             StartCoroutine(show());
         };
 
+        openNumbers.OnPress(() => showNumbers(true));
+        numbersPage.OnClosed += () => showNumbers(false);
         playAgain.OnPress(MapList.LoadAgain);
         nextMap.OnPress(() => MapList.Load(maps.GetNext()));
         mainMenu.OnPress(MapList.LoadMainMenu);
@@ -78,9 +90,8 @@ public class MatchEndScreen : MonoBehaviour
 
     IEnumerator show()
     {
-        yield return new WaitForSecondsRealtime(secondsToWait);
+        yield return lastMoment.Play(match);
         Time.timeScale = 0f;
-        Announcement.Hide();
 
         title.text = match.IsWon ? "Victory" : "Defeat";
         subtitle.text = match.IsWon
@@ -89,16 +100,16 @@ public class MatchEndScreen : MonoBehaviour
         wonBanner.SetActive(match.IsWon);
         lostBanner.SetActive(!match.IsWon);
 
-        time.text = TimeSpan.FromSeconds(match.Seconds).ToString(@"m\:ss");
-        enemiesDefeated.text = match.EnemiesDefeated.ToString();
-        unitsLost.text = match.UnitsLost.ToString();
-        goldEarned.text = ResourceController.singleton.GoldEarned.ToString();
+        showResult(0f);
+        showNumbers(false);
 
         MapList.Map next = maps.GetNext();
         nextMap.gameObject.SetActive(
             next != null && maps.GetLock(next) == null
         );
 
+        // A click that was meant for the fight should not press a button.
+        content.interactable = false;
         content.gameObject.SetActive(true);
         for (float passed = 0f; passed < secondsToFade; )
         {
@@ -106,5 +117,42 @@ public class MatchEndScreen : MonoBehaviour
             content.alpha = passed / secondsToFade;
             yield return null;
         }
+        content.interactable = true;
+        yield return countUp();
+    }
+
+    /// <summary> One number after the other, or all at once after a click. </summary>
+    IEnumerator countUp()
+    {
+        for (float shown = 0f; shown < 4f && !Input.anyKeyDown; )
+        {
+            yield return null;
+            shown += Time.unscaledDeltaTime / secondsPerNumber;
+            showResult(shown);
+        }
+        showResult(4f);
+    }
+
+    /// <param name="shown"> How many of the numbers, 1.5 is one and a half. </param>
+    void showResult(float shown)
+    {
+        time.text = MatchGraph.FormatTime(match.Seconds * Mathf.Clamp01(shown));
+        enemiesDefeated.text = getPart(match.Stats.EnemiesDefeated, shown - 1f);
+        unitsLost.text = getPart(match.Stats.UnitsLost, shown - 2f);
+        goldEarned.text = getPart(
+            ResourceController.singleton.GoldEarned,
+            shown - 3f
+        );
+    }
+
+    static string getPart(int number, float part) =>
+        Mathf.RoundToInt(number * Mathf.Clamp01(part)).ToString();
+
+    void showNumbers(bool isShown)
+    {
+        resultPage.SetActive(!isShown);
+        numbersPage.gameObject.SetActive(isShown);
+        if (isShown)
+            numbersPage.Show(match);
     }
 }

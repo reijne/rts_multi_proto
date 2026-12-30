@@ -175,7 +175,7 @@ public class Spawning : MonoBehaviour
 
     void handleKeyboard()
     {
-        if (!entity.IsEnabled || !entity.IsSelected || PauseMenu.IsOpen)
+        if (!entity.IsEnabled || !entity.IsSelected || !Game.IsPlaying)
             return;
 
         for (int i = 0; i < units.Length && i < TrainKeys.Length; i++)
@@ -337,7 +337,11 @@ public class Spawning : MonoBehaviour
         SoundPlayer.Play(Sound.UnitReady);
 
         foreach (SpawningData unit in ready)
+        {
             SpawnUnit(unit, destination);
+            if (entity.entityData.Actor == EntityActor.player)
+                Match.singleton.Stats.CountTrained();
+        }
     }
 
     /// <summary> Place one unit outside the building, and send it on its way. </summary>

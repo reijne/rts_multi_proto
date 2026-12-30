@@ -54,7 +54,7 @@ public class BuildingButton
 
         content.SetActive(buildings.Count > 0);
 
-        if (!PauseMenu.IsOpen && Input.GetKeyDown(type.SelectKey))
+        if (Game.IsPlaying && Input.GetKeyDown(type.SelectKey))
             press();
     }
 

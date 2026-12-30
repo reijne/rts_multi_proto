@@ -124,6 +124,11 @@ public class Game : MonoBehaviour
             );
     }
 
+    /// <summary> Whether keys and clicks are for the world, and not for a menu. </summary>
+    public static bool IsPlaying =>
+        !PauseMenu.IsOpen
+        && (Match.singleton == null || !Match.singleton.IsOver);
+
     public static bool IsShiftDown =>
         Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 

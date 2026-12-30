@@ -17,6 +17,9 @@ public class ResourceController : MonoBehaviour
     /// <summary> All the gold we got during this match. </summary>
     public int GoldEarned { get; private set; } = 0;
 
+    /// <summary> All the gold we paid during this match. </summary>
+    public int GoldSpent { get; private set; } = 0;
+
     /// <summary> The player wants something that is too expensive. </summary>
     public event Action OnRefused;
 
@@ -44,6 +47,7 @@ public class ResourceController : MonoBehaviour
     public void GiveBack(int amount)
     {
         Gold += amount;
+        GoldSpent -= amount;
         UpdateResourceText();
     }
 
@@ -52,6 +56,7 @@ public class ResourceController : MonoBehaviour
         if (Gold >= amount)
         {
             Gold -= amount;
+            GoldSpent += amount;
             UpdateResourceText();
             return true;
         }

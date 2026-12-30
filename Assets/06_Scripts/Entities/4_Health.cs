@@ -40,11 +40,16 @@ public class Health : MonoBehaviour
 
     public void Heal(float amount)
     {
-        if (entity.IsEnabled)
-            currentHealth = Mathf.Min(
-                currentHealth + amount,
-                healthData.Health
-            );
+        if (!entity.IsEnabled)
+            return;
+
+        float before = currentHealth;
+        currentHealth = Mathf.Min(before + amount, healthData.Health);
+        if (
+            Match.singleton != null
+            && entity.entityData.Actor == EntityActor.player
+        )
+            Match.singleton.Stats.CountHealing(currentHealth - before);
     }
 
     public void GetHit(float amount, Entity attacker = null)
@@ -54,12 +59,14 @@ public class Health : MonoBehaviour
             return;
         }
 
+        float damage = Mathf.Min(amount, currentHealth);
         currentHealth -= amount;
         if (currentHealth <= 0)
-        {
             die();
+        if (Match.singleton != null)
+            Match.singleton.Stats.CountHit(entity, damage, attacker);
+        if (!entity.IsEnabled)
             return;
-        }
 
         if (attacker != null)
         {
