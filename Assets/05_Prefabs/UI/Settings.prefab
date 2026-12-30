@@ -223,7 +223,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Fences, wagons and sheds
+  m_text: Units, trees and rocks
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -2893,7 +2893,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Dungeon Mason
+  m_text: Reijne
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -8394,7 +8394,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Ground
+  m_text: Fences, wagons and sheds
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -8645,7 +8645,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Units, trees and rocks
+  m_text: Voice of the grunts
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -10943,7 +10943,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Buttons in a match
+  m_text: Icons
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -13361,7 +13361,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: voices (VoxCPM2), music (ACE), icon (Qwen),
+  m_text: other voices (VoxCPM2), music (ACE),
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -16878,7 +16878,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: sounds (Stable Audio 3 and LTX-2.3)
+  m_text: icon (Qwen), sounds (Stable Audio 3, LTX)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -17614,7 +17614,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Nobiax / Yughues
+  m_text: Gigel
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -19717,7 +19717,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Gigel
+  m_text: Dungeon Mason
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -20811,7 +20811,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RavenmoreArt
+  m_text: Nobiax / Yughues
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -21646,7 +21646,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Cryptogene
+  m_text: RavenmoreArt
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -22208,7 +22208,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Icons
+  m_text: Ground
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
