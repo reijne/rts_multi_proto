@@ -37,9 +37,9 @@ public static class UnitText
         return string.Join("\n", lines);
     }
 
-    /// <summary> What a unit on the map can do. </summary>
+    /// <summary> What a unit on the map can do, on one line. </summary>
     public static string Describe(Entity unit) =>
-        string.Join("\n", getSkills(unit)) + $"\n{describeSpeed(unit)}";
+        string.Join("   ", getSkills(unit)) + $"   {describeSpeed(unit)}";
 
     static string describeSpeed(Entity unit) =>
         $"Speed {number(unit.GetComponent<Moving>().movingData.MovementSpeed)}";

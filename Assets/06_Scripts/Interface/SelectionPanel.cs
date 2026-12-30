@@ -46,9 +46,10 @@ public class SelectionPanel : MonoBehaviour
     SelectionButton[] buttons;
 
     [SerializeField]
-    int unitsPerRow = 8;
+    int unitsPerRow = 12;
 
-    const float margin = 12f;
+    // The keys of the training panel stick out a little.
+    const float margin = 14f;
 
     // Shown now, so the texts are only made once.
     Entity described;
