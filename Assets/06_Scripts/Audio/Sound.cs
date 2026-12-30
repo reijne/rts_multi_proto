@@ -87,4 +87,5 @@ public enum Sound
     MusicOneLeft,
     MusicGolem,
     MusicSiege,
+    Thunder,
 }

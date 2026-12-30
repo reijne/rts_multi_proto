@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -8,6 +9,7 @@ using Random = UnityEngine.Random;
 ///     On this map the player defends. Small groups come out of the portals until
 ///     the player holds both of them. That opens the gates of the enemy camp, and
 ///     a while later its whole army attacks both portals and the base at once.
+///     Whenever a portal falls then, lightning strikes the base.
 /// </summary>
 public class Siege : MonoBehaviour, IGoal
 {
@@ -70,6 +72,24 @@ public class Siege : MonoBehaviour, IGoal
     [SerializeField]
     Entity[] army = { };
 
+    [Tooltip("The part that goes to each portal, the rest goes to the base.")]
+    [SerializeField]
+    [Range(0f, 0.5f)]
+    float partPerPortal = 0.25f;
+
+    [Header("When the player loses a portal")]
+    [SerializeField]
+    Lightning lightning;
+
+    [Tooltip("The part of their health that all buildings lose.")]
+    [SerializeField]
+    [Range(0f, 1f)]
+    float lightningDamage = 0.5f;
+
+    [Tooltip("How much the camera shakes, in meters.")]
+    [SerializeField]
+    float lightningShake = 0.6f;
+
     [Tooltip("What comes out of a portal that the player lost.")]
     [SerializeField]
     int unitsPerPortal = 2;
@@ -78,6 +98,9 @@ public class Siege : MonoBehaviour, IGoal
     float secondsBetweenPortalAttacks = 20f;
 
     const float secondsBetweenOrders = 0.25f;
+    const float secondsUntilLightning = 0.8f;
+    const float secondsBetweenBolts = 0.3f;
+    const float secondsUntilWarning = 7f;
 
     static readonly Color good = new Color(0.55f, 0.85f, 1f);
     static readonly Color warning = new Color(1f, 0.45f, 0.35f);
@@ -228,13 +251,40 @@ public class Siege : MonoBehaviour, IGoal
         if (!isSiege)
             return;
 
-        bool isOurs = side.portal.Owner == EntityActor.player;
+        if (side.portal.Owner == EntityActor.player)
+        {
+            Announcement.Show($"The {side.displayName} is yours again!", good);
+            return;
+        }
+
         Announcement.Show(
-            isOurs
-                ? $"The {side.displayName} is yours again!"
-                : $"You lost the {side.displayName}!",
-            isOurs ? good : warning
+            $"You lost the {side.displayName}!\n"
+                + "<size=70%>Lightning strikes your base!</size>",
+            warning
         );
+        StartCoroutine(strikeBase());
+    }
+
+    /// <summary> Every building loses a part of its health, but none falls. </summary>
+    IEnumerator strikeBase()
+    {
+        yield return new WaitForSeconds(secondsUntilLightning);
+        SoundPlayer.Play(Sound.Thunder);
+
+        Entity[] buildings = EntityController.singleton.entities
+            .Where(entity => entity.IsBuilding)
+            .ToArray();
+        foreach (Entity building in buildings)
+        {
+            if (AttackGroup.IsDead(building))
+                continue;
+
+            Vector3 spot = building.transform.position;
+            Instantiate(lightning, spot, Quaternion.identity);
+            CameraController.singleton.Shake(lightningShake, spot);
+            building.health.Weaken(lightningDamage);
+            yield return new WaitForSeconds(secondsBetweenBolts);
+        }
     }
 
     /// <summary> The gates are open, so everybody gets some time. </summary>
@@ -243,6 +293,16 @@ public class Siege : MonoBehaviour, IGoal
         siegeAt = Time.time + secondsToPrepare;
         ResourceController.singleton.AddGold(goldForGates);
         Announcement.Show("The gates are open! Their army gets ready...", good);
+        StartCoroutine(warn());
+    }
+
+    IEnumerator warn()
+    {
+        yield return new WaitForSeconds(secondsUntilWarning);
+        Announcement.Show(
+            "If a portal falls, lightning will strike your base!",
+            warning
+        );
     }
 
     /// <summary> A part of the army goes to each portal, the rest to the base. </summary>
@@ -265,8 +325,15 @@ public class Siege : MonoBehaviour, IGoal
         {
             var fromWest = kind.OrderBy(unit => unit.transform.position.x)
                 .ToList();
+            int perPortal = Mathf.RoundToInt(fromWest.Count * partPerPortal);
             for (int i = 0; i < fromWest.Count; i++)
-                parts[i * parts.Length / fromWest.Count].Add(fromWest[i]);
+                parts[
+                    i < perPortal
+                        ? 0
+                        : i < fromWest.Count - perPortal
+                            ? 1
+                            : 2
+                ].Add(fromWest[i]);
         }
 
         attack(parts[0], sides[0]);

@@ -56432,6 +56432,10 @@ MonoBehaviour:
   - {fileID: 602751626}
   - {fileID: 1845054843}
   - {fileID: 649924185}
+  partPerPortal: 0.25
+  lightning: {fileID: 4661201962872441835, guid: 2ac08cc9f81e0f04a8cc9aabc1b527ac, type: 3}
+  lightningDamage: 0.5
+  lightningShake: 0.6
   unitsPerPortal: 2
   secondsBetweenPortalAttacks: 20
 --- !u!1001 &1462100586
