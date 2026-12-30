@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class Health : MonoBehaviour
@@ -12,6 +13,10 @@ public class Health : MonoBehaviour
     public event Action<Entity> OnAttacked;
 
     float lastAttack = float.NegativeInfinity;
+
+    // How long a fallen unit lies there, and how long it takes to disappear.
+    const float secondsToLie = 7f;
+    const float secondsToSink = 3f;
 
     /// <summary> Whether somebody attacked us in the last two seconds. </summary>
     public bool IsUnderAttack => Time.time - lastAttack < 2f;
