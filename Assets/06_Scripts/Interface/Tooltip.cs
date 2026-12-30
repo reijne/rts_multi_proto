@@ -19,6 +19,10 @@ public class Tooltip : MonoBehaviour
     [SerializeField]
     TextMeshProUGUI text;
 
+    [Tooltip("What is in one of these is explained above all of it.")]
+    [SerializeField]
+    RectTransform[] keepVisible;
+
     // Between the button and the panel, and the panel and the edge of the screen.
     const float margin = 12f;
 
@@ -58,15 +62,15 @@ public class Tooltip : MonoBehaviour
     void place(RectTransform target)
     {
         var area = (RectTransform)transform;
-        Bounds around =
-            RectTransformUtility.CalculateRelativeRectTransformBounds(
-                area,
-                target
-            );
+        Bounds around = getBounds(target);
         Vector2 size = panel.rect.size;
         Rect screen = area.rect;
 
         float y = around.max.y + margin;
+        foreach (RectTransform whole in keepVisible)
+            if (target.IsChildOf(whole))
+                y = getBounds(whole).max.y + margin;
+
         if (y + size.y > screen.yMax - margin)
             y = around.min.y - margin - size.y;
 
@@ -78,4 +82,10 @@ public class Tooltip : MonoBehaviour
 
         panel.localPosition = new Vector3(x, y);
     }
+
+    Bounds getBounds(RectTransform target) =>
+        RectTransformUtility.CalculateRelativeRectTransformBounds(
+            transform,
+            target
+        );
 }
