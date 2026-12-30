@@ -86,6 +86,6 @@ Spoken by VoxCPM2, with voices that are made up from a description. They do not
 belong to real people:
   FootmanSelectVoice and FootmanOrderVoice
   WizardSelectVoice and WizardOrderVoice
-  GruntVoice, an old ogre with a growl in the throat, nothing is edited
+  GruntVoice, a beast with a low, raspy growl, nothing is edited
   Tell, the news by the calm noble queen
   Story, the storyteller
