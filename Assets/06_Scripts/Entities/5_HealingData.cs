@@ -19,10 +19,17 @@ public class HealingData : ScriptableObject
     private float range = 7f;
     public float Range => range;
 
-    [Tooltip("Walks to wounded allies this close.")]
+    [Tooltip("Walks to allies that fight this close.")]
     [SerializeField]
     private int vision = 14;
     public int Vision => vision;
+
+    [Tooltip(
+        "How far it leaves its place for somebody who is wounded, and not fighting."
+    )]
+    [SerializeField]
+    private float stepsToWounded = 4f;
+    public float StepsToWounded => stepsToWounded;
 
     [SerializeField]
     private Sound sound = Sound.None;

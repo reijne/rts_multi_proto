@@ -34,16 +34,17 @@ public class Healing : MonoBehaviour
             healSomebody();
     }
 
-    /// <summary> Stay near a group that fights, instead of walking past it. </summary>
+    /// <summary>
+    ///     Stay near a group that fights, instead of walking past it. For all
+    ///     others the orders of the player come first.
+    /// </summary>
     void stayClose()
     {
-        // The orders of the player come first.
-        if (moving.IsAvoidingFights)
-            return;
-
-        Entity ally =
-            findAlly(healingData.Vision, isWounded: true)
-            ?? findAlly(healingData.Vision, isWounded: false);
+        Entity ally = moving.IsAvoidingFights
+            ? null
+            : moving.IsOrdered
+                ? findFighterOnTheWay()
+                : findAllyAround(moving.Place ?? transform.position);
 
         if (ally == null)
         {
@@ -57,9 +58,33 @@ public class Healing : MonoBehaviour
         moving.Chase(new MovingTarget(ally, healingData.Range * 0.8f, angle));
     }
 
+    /// <summary> Somebody who is on the way too, and has to fight first. </summary>
+    Entity findFighterOnTheWay() =>
+        findAlly(
+            transform.position,
+            healingData.Vision,
+            isWounded: false,
+            isOnTheWay: true
+        );
+
+    /// <summary>
+    ///     Somebody who needs us, close to where the player left us. Whoever is
+    ///     wounded after a fight comes back by itself, so we do not go far.
+    /// </summary>
+    Entity findAllyAround(Vector3 place) =>
+        findAlly(
+            place,
+            healingData.Range + healingData.StepsToWounded,
+            isWounded: true
+        ) ?? findAlly(place, healingData.Vision, isWounded: false);
+
     void healSomebody()
     {
-        Entity ally = findAlly(healingData.Range, isWounded: true);
+        Entity ally = findAlly(
+            transform.position,
+            healingData.Range,
+            isWounded: true
+        );
         if (ally == null)
             return;
 
@@ -79,10 +104,17 @@ public class Healing : MonoBehaviour
     }
 
     /// <summary> The most wounded ally, or the closest one that fights. </summary>
-    Entity findAlly(float distance, bool isWounded)
+    /// <param name="spot"> Look around this spot. </param>
+    /// <param name="isOnTheWay"> Only the ones that have to go somewhere. </param>
+    Entity findAlly(
+        Vector3 spot,
+        float distance,
+        bool isWounded,
+        bool isOnTheWay = false
+    )
     {
         var inRange = GridPlane.singleton.GetEntitiesInRange(
-            transform.position,
+            spot,
             Mathf.CeilToInt(distance)
         );
 
@@ -97,7 +129,8 @@ public class Healing : MonoBehaviour
                 || ally.IsBuilding
                 || ally.health == null
                 || ally.entityData.Actor != entity.entityData.Actor
-                || entity.GetDistanceTo(ally) > distance
+                || Vector3.Distance(spot, ally.GetNearestPoint(spot)) > distance
+                || (isOnTheWay && !ally.moving.IsOrdered)
             )
                 continue;
 
