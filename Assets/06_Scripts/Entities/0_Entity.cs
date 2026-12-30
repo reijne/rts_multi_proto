@@ -11,6 +11,7 @@ public class Entity : MonoBehaviour
     public Health health { get; private set; }
     public Moving moving { get; private set; }
     public Fighting fighting { get; private set; }
+    public Spawning spawning { get; private set; }
 
     /// <summary> Everybody who fights this entity now. </summary>
     public readonly List<Fighting> attackers = new List<Fighting>();
@@ -85,6 +86,7 @@ public class Entity : MonoBehaviour
         moving = GetComponent<Moving>();
         // Warning: Does *not* need to exist for an Entity.
         fighting = GetComponent<Fighting>();
+        spawning = GetComponent<Spawning>();
     }
 
     void Start()

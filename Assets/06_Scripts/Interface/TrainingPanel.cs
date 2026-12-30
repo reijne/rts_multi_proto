@@ -32,17 +32,17 @@ public class TrainingPanel : MonoBehaviour
         content.SetActive(types.Count > 0);
 
         int units = 0;
-        bool canUpgrade = false;
+        bool hasNextLevel = false;
         for (int i = 0; i < rows.Length; i++)
         {
             rows[i].Show(i < types.Count ? types[i] : null);
             units = Mathf.Max(units, rows[i].UnitCount);
-            canUpgrade |= rows[i].CanUpgrade;
+            hasNextLevel |= rows[i].HasNextLevel;
         }
 
         for (int i = 0; i < unitColumns.Length; i++)
             unitColumns[i].SetActive(i < units);
-        upgradeColumn.SetActive(canUpgrade);
+        upgradeColumn.SetActive(hasNextLevel);
     }
 
     static EntityData getType(Spawning building) =>

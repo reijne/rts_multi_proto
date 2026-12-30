@@ -41,8 +41,9 @@ public class TrainingRow : MonoBehaviour
             ? 0
             : Mathf.Min(buildings[0].units.Length, buttons.Length);
 
-    public bool CanUpgrade =>
-        buildings != null && buildings.Exists(building => building.CanUpgrade);
+    public bool HasNextLevel =>
+        buildings != null
+        && buildings.Exists(building => building.HasNextLevel);
 
     List<Spawning> buildings;
 
@@ -59,6 +60,7 @@ public class TrainingRow : MonoBehaviour
         upgradeButton.Show(
             this,
             buildings?.Find(building => building.CanUpgrade)
+                ?? buildings?.Find(building => building.IsUpgrading)
         );
 
         if (buildings == null)
@@ -96,6 +98,10 @@ public class TrainingRow : MonoBehaviour
 
     string describeLevels()
     {
+        Spawning busy = buildings.Find(building => building.IsUpgrading);
+        if (busy != null)
+            return $"Level {busy.Level + 1} in {busy.SecondsLeftToUpgrade} s";
+
         int lowest = int.MaxValue;
         int highest = 0;
         foreach (Spawning building in buildings)

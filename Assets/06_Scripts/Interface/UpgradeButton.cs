@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 ///     Brings the selected buildings to the next level.
@@ -12,9 +13,13 @@ public class UpgradeButton : InterfaceButton
     [SerializeField]
     CanvasGroup group;
 
+    [Tooltip("Gets smaller until the next level is ready.")]
+    [SerializeField]
+    Image progress;
+
     TrainingRow row;
 
-    // The first building that can still get better.
+    // The first building that can get better, or else one that is busy with it.
     Spawning building;
 
     public override string TooltipTitle =>
@@ -24,10 +29,16 @@ public class UpgradeButton : InterfaceButton
     {
         get
         {
+            if (building.IsUpgrading)
+                return $"Ready in {building.SecondsLeftToUpgrade} seconds."
+                    + "\nTraining waits until then."
+                    + "\nRight-click stops it and gives the gold back.";
+
             int now = building.GetUnitsTogether(building.units[0]);
             int next = now / building.Level * (building.Level + 1);
             return UnitText.Gold(building.UpgradeCost)
-                + $"\n{next} units come out together, instead of {now}.";
+                + $"\n{next} units come out together, instead of {now}."
+                + "\nTraining waits while the building gets better.";
         }
     }
 
@@ -38,13 +49,20 @@ public class UpgradeButton : InterfaceButton
         this.building = building;
 
         gameObject.SetActive(building != null);
-        if (building != null)
-            showCost();
+        if (building == null)
+            return;
+
+        progress.fillAmount = building.IsUpgrading
+            ? 1f - building.UpgradeProgress
+            : 0f;
+        showCost();
     }
 
     void showCost()
     {
-        bool canPay = ResourceController.singleton.Gold >= building.UpgradeCost;
+        bool canPay =
+            building.IsUpgrading
+            || ResourceController.singleton.Gold >= building.UpgradeCost;
         cost.text = building.UpgradeCost.ToString();
         cost.color = canPay ? Color.white : TrainingButton.TooExpensive;
         group.alpha = canPay ? 1f : 0.6f;
@@ -54,5 +72,11 @@ public class UpgradeButton : InterfaceButton
     {
         foreach (Spawning selected in row.Buildings)
             selected.Upgrade();
+    }
+
+    public override void Cancel()
+    {
+        foreach (Spawning selected in row.Buildings)
+            selected.CancelUpgrade();
     }
 }

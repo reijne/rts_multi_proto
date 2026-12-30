@@ -16,17 +16,38 @@ public class Spawning : MonoBehaviour
     [SerializeField]
     int[] upgradeCosts = { };
 
+    [Tooltip("Nothing is trained here in the meantime.")]
+    [SerializeField]
+    float secondsToUpgrade = 10f;
+
     [Tooltip("Appears on the building after an upgrade.")]
     [SerializeField]
     GameObject upgradeEffectPrefab;
 
+    [Tooltip(
+        "What the building gets with every level, the first one at level 2."
+    )]
+    [SerializeField]
+    GameObject[] levelParts = { };
+
     public const KeyCode UpgradeKey = KeyCode.U;
 
     public int Level { get; private set; } = 1;
-    public bool CanUpgrade => Level <= upgradeCosts.Length;
+    public bool HasNextLevel => Level <= upgradeCosts.Length;
+    public bool CanUpgrade => HasNextLevel && !IsUpgrading;
 
     /// <summary> What the next level costs, only when there is one. </summary>
     public int UpgradeCost => upgradeCosts[Level - 1];
+
+    /// <summary> Busy with the next level, so training has to wait. </summary>
+    public bool IsUpgrading { get; private set; } = false;
+
+    /// <summary> How far the next level is, from 0 to 1. </summary>
+    public float UpgradeProgress =>
+        IsUpgrading ? secondsUpgraded / secondsToUpgrade : 0f;
+
+    public int SecondsLeftToUpgrade =>
+        Mathf.CeilToInt(secondsToUpgrade - secondsUpgraded);
 
     /// <summary> The keys that train the first unit, the second one, and so on. </summary>
     public static readonly KeyCode[] TrainKeys =
@@ -52,6 +73,7 @@ public class Spawning : MonoBehaviour
 
     // How long the first unit of the queue is in training.
     float secondsTrained = 0f;
+    float secondsUpgraded = 0f;
 
     void Awake()
     {
@@ -67,6 +89,13 @@ public class Spawning : MonoBehaviour
 
         entity.OnSelected += () => showSpawnPointVisibility(true);
         entity.OnDeselected += () => showSpawnPointVisibility(false);
+        showLevel();
+    }
+
+    void showLevel()
+    {
+        for (int i = 0; i < levelParts.Length; i++)
+            levelParts[i].SetActive(Level >= i + 2);
     }
 
     void showSpawnPointVisibility(bool show)
@@ -84,7 +113,10 @@ public class Spawning : MonoBehaviour
 
     void FixedUpdate()
     {
-        train();
+        if (IsUpgrading)
+            workOnUpgrade();
+        else
+            train();
     }
 
     void updateSpawnPointIndicator(Vector3 dest)
@@ -148,7 +180,31 @@ public class Spawning : MonoBehaviour
             return;
         }
 
+        IsUpgrading = true;
+        secondsUpgraded = 0f;
+        SoundPlayer.Play(Sound.Train);
+    }
+
+    /// <summary> Stop working on the next level, and give the gold back. </summary>
+    public void CancelUpgrade()
+    {
+        if (!IsUpgrading)
+            return;
+
+        IsUpgrading = false;
+        ResourceController.singleton.GiveBack(UpgradeCost);
+        SoundPlayer.Play(Sound.Click);
+    }
+
+    void workOnUpgrade()
+    {
+        secondsUpgraded += Time.fixedDeltaTime;
+        if (secondsUpgraded < secondsToUpgrade)
+            return;
+
+        IsUpgrading = false;
         Level++;
+        showLevel();
         SoundPlayer.Play(Sound.Upgrade);
         if (upgradeEffectPrefab != null)
             Instantiate(

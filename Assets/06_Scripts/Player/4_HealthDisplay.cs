@@ -13,10 +13,16 @@ public class HealthBarDisplay : MonoBehaviour
     [Header("Sizing")]
     readonly float height = 0.25f;
 
+    // A second bar on top, while a building works on its next level.
+    static readonly Color upgradeColor = new Color(1f, 0.8f, 0.25f);
+    const float upgradeBarDistance = 0.4f;
+
     static Mesh quad;
     readonly List<Entity> tracked = new();
     readonly List<Matrix4x4> bgMatrices = new(1023);
     readonly List<Matrix4x4> fillMatrices = new(1023);
+    readonly List<Matrix4x4> upgradeMatrices = new();
+    Material upgradeMaterial;
 
     Camera cam;
 
@@ -49,6 +55,7 @@ public class HealthBarDisplay : MonoBehaviour
 
         backgroundMaterial.enableInstancing = true;
         fillMaterial.enableInstancing = true;
+        upgradeMaterial = new Material(fillMaterial) { color = upgradeColor };
     }
 
     void LateUpdate()
@@ -63,6 +70,7 @@ public class HealthBarDisplay : MonoBehaviour
 
         bgMatrices.Clear();
         fillMatrices.Clear();
+        upgradeMatrices.Clear();
 
         for (int i = 0; i < tracked.Count; i++)
         {
@@ -102,12 +110,31 @@ public class HealthBarDisplay : MonoBehaviour
                 Draw(fillMatrices, fillMaterial);
                 fillMatrices.Clear();
             }
+
+            if (ent.spawning == null || !ent.spawning.IsUpgrading)
+                continue;
+
+            float done = ent.spawning.UpgradeProgress;
+            Vector3 upgradePos =
+                basePos + rot * Vector3.up * upgradeBarDistance;
+            bgMatrices.Add(
+                Matrix4x4.TRS(upgradePos, rot, new Vector3(width, height, 1f))
+            );
+            upgradeMatrices.Add(
+                Matrix4x4.TRS(
+                    upgradePos + right * ((done - 1f) * 0.5f * width),
+                    rot,
+                    new Vector3(width * done, height, 1f)
+                )
+            );
         }
 
         if (bgMatrices.Count > 0)
             Draw(bgMatrices, backgroundMaterial);
         if (fillMatrices.Count > 0)
             Draw(fillMatrices, fillMaterial);
+        if (upgradeMatrices.Count > 0)
+            Draw(upgradeMatrices, upgradeMaterial);
     }
 
     void Draw(List<Matrix4x4> matrices, Material mat)
