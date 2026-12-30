@@ -7,8 +7,8 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
-///     Makes a version of the game that starts without Unity, in the folder Builds.
-///     Git ignores that folder.
+///     Makes a version of the game that starts without Unity, in the folder Builds,
+///     and one zip file of it that itch.io takes. Git ignores that folder.
 /// </summary>
 public static class Builds
 {
@@ -25,27 +25,40 @@ public static class Builds
         );
 
         const string page = folder + "/Browser";
-        if (!build(BuildTarget.WebGL, page))
-            return;
-
-        // The one file that itch.io asks for.
-        const string zip = page + ".zip";
-        File.Delete(zip);
-        ZipFile.CreateFromDirectory(page, zip);
-        reveal(zip);
+        if (build(BuildTarget.WebGL, page, page))
+            pack(page, page + ".zip");
     }
 
     [MenuItem("Build/For Windows")]
     public static void BuildForWindows()
     {
-        string game = $"{folder}/Windows/{PlayerSettings.productName}.exe";
-        if (build(BuildTarget.StandaloneWindows64, game))
-            reveal(game);
+        const string game = folder + "/Windows";
+        string name = PlayerSettings.productName;
+        if (build(BuildTarget.StandaloneWindows64, game, $"{game}/{name}.exe"))
+            pack(game, $"{folder}/{name} (Windows).zip");
+    }
+
+    static void pack(string directory, string zip)
+    {
+        // Unity's own notes for finding errors, not for the players.
+        foreach (
+            string notes in Directory.GetDirectories(directory, "*DoNotShip")
+        )
+            Directory.Delete(notes, true);
+
+        File.Delete(zip);
+        ZipFile.CreateFromDirectory(directory, zip);
+        Debug.Log($"Packed {zip}: {new FileInfo(zip).Length / 1024 / 1024} MB");
+        reveal(zip);
     }
 
     /// <returns> Whether it worked. </returns>
-    static bool build(BuildTarget target, string path)
+    static bool build(BuildTarget target, string directory, string path)
     {
+        // So no files of an older version end up in the zip.
+        if (Directory.Exists(directory))
+            Directory.Delete(directory, true);
+
         BuildReport report = BuildPipeline.BuildPlayer(
             getScenes(),
             path,
@@ -63,7 +76,7 @@ public static class Builds
         }
 
         Debug.Log(
-            $"Built {path}: {getSize(path) / 1024 / 1024} MB "
+            $"Built {path}: {getSize(directory) / 1024 / 1024} MB "
                 + $"in {summary.totalTime.TotalMinutes:F1} minutes"
         );
         return true;
@@ -75,15 +88,10 @@ public static class Builds
             EditorUtility.RevealInFinder(Path.GetFullPath(path));
     }
 
-    static long getSize(string path)
-    {
-        string directory = Directory.Exists(path)
-            ? path
-            : Path.GetDirectoryName(path);
-        return new DirectoryInfo(directory)
+    static long getSize(string directory) =>
+        new DirectoryInfo(directory)
             .GetFiles("*", SearchOption.AllDirectories)
             .Sum(file => file.Length);
-    }
 
     /// <summary> The main menu and every map that the player can choose. </summary>
     static string[] getScenes()
