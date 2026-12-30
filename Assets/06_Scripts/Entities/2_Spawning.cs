@@ -71,7 +71,7 @@ public class Spawning : MonoBehaviour
 
     readonly List<SpawningData> queue = new List<SpawningData>();
 
-    // How long the first unit of the queue is in training.
+    // How long the first units of the queue are in training.
     float secondsTrained = 0f;
     float secondsUpgraded = 0f;
 
@@ -142,13 +142,35 @@ public class Spawning : MonoBehaviour
     public int CountInQueue(SpawningData unit) =>
         queue.FindAll(queued => queued == unit).Count;
 
-    /// <summary> How far the first unit in the queue is, from 0 to 1. </summary>
+    /// <summary> How far the next one of this unit is, from 0 to 1. </summary>
     public float GetProgress(SpawningData unit)
     {
-        if (queue.Count == 0 || queue[0] != unit)
-            return 0f;
+        int place = queue.IndexOf(unit);
+        return place >= 0 && place < nextAmount
+            ? Mathf.Clamp01(secondsTrained / secondsToTrain)
+            : 0f;
+    }
 
-        return Mathf.Clamp01(secondsTrained / unit.Cooldown);
+    /// <summary>
+    ///     How many come out together next: the first ones of the queue, also
+    ///     when they are different units.
+    /// </summary>
+    int nextAmount =>
+        queue.Count == 0
+            ? 0
+            : Mathf.Min(queue.Count, GetUnitsTogether(queue[0]));
+
+    /// <summary> How long the next ones take, on average. </summary>
+    float secondsToTrain
+    {
+        get
+        {
+            float total = 0f;
+            for (int i = 0; i < nextAmount; i++)
+                total += queue[i].Cooldown;
+
+            return total / nextAmount;
+        }
     }
 
     void handleKeyboard()
@@ -290,7 +312,7 @@ public class Spawning : MonoBehaviour
             return;
 
         secondsTrained += Time.fixedDeltaTime;
-        if (secondsTrained < queue[0].Cooldown)
+        if (secondsTrained < secondsToTrain)
             return;
 
         secondsTrained = 0f;
@@ -310,19 +332,12 @@ public class Spawning : MonoBehaviour
     void spawn()
     {
         Vector3 destination = getSpawnDestination();
-        SpawningData unit = queue[0];
+        List<SpawningData> ready = queue.GetRange(0, nextAmount);
+        queue.RemoveRange(0, ready.Count);
         SoundPlayer.Play(Sound.UnitReady);
 
-        // Only the same units come out together.
-        for (
-            int i = 0;
-            i < GetUnitsTogether(unit) && queue.Count > 0 && queue[0] == unit;
-            i++
-        )
-        {
-            queue.RemoveAt(0);
+        foreach (SpawningData unit in ready)
             SpawnUnit(unit, destination);
-        }
     }
 
     /// <summary> Place one unit outside the building, and send it on its way. </summary>
