@@ -79,6 +79,7 @@ With Stable Audio 3:
 
 With ACE Music:
   MenuMusic
+  MusicRaided, MusicOneLeft, MusicGolem and MusicSiege
   Defeat_2 and 3
 
 Spoken by VoxCPM2, with voices that are made up from a description. They do not
