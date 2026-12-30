@@ -6,8 +6,9 @@ using UnityEngine;
 /// </summary>
 public static class UnitText
 {
-    const string gold = "#FFD24A";
-    const string quiet = "#B9BEC8";
+    // Ink, because the explanations are on parchment.
+    const string gold = "#8A4A00";
+    const string quiet = "#6B4A2E";
 
     public static string Gold(int amount) =>
         $"<color={gold}>{amount} gold</color>";
