@@ -63444,8 +63444,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Enemy portal: sends extra enemies'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0496b72f23cb4e04bb5132c2d1373b13, type: 2}
-  m_sharedMaterial: {fileID: -1952671807741537919, guid: 0496b72f23cb4e04bb5132c2d1373b13, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
+  m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -97842,8 +97842,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0496b72f23cb4e04bb5132c2d1373b13, type: 2}
-  m_sharedMaterial: {fileID: -1952671807741537919, guid: 0496b72f23cb4e04bb5132c2d1373b13, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
+  m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
