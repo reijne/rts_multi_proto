@@ -188,11 +188,8 @@ public class CameraController : NetworkBehaviour
             cursor.x < 0
             || cursor.y < 0
             || cursor.x > Screen.width
-            || cursor.y > Screen.height;
-
-        // A browser does not tell us when the cursor leaves the page, so the
-        // camera would keep moving.
-        bool isLost = Game.IsInBrowser && !Screen.fullScreen;
+            || cursor.y > Screen.height
+            || Game.IsInBrowser && !BrowserPage.HasCursor;
 
         // Stay where we are while the player drags a box around units.
         if (
@@ -200,7 +197,6 @@ public class CameraController : NetworkBehaviour
             || !GameSettings.IsScreenEdgeOn
             || !Application.isFocused
             || isOutside
-            || isLost
             || Input.GetMouseButton(0)
         )
             return Vector3.zero;
