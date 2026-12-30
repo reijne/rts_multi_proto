@@ -34,13 +34,18 @@ public class Moving : MonoBehaviour
     const float closeToRoute = 1.5f;
     const float closeToDestination = 0.2f;
 
-    // Somebody else stands there already, so this is close enough too.
+    // Somebody else stands in the way, so little by little we accept a spot that
+    // is further away. First everybody gets time to walk around each other.
     const float closeWhenBlocked = 4f;
     const float secondsUntilBlocked = 0.7f;
+    const float secondsToAccept = 1.5f;
 
     // Running away does not work, so turn around.
     const float secondsUntilSurrounded = 1.5f;
     const float smallestProgress = 0.4f;
+
+    // Close enough to the place where an enemy fell before we got there.
+    const float closeToFallen = 3f;
 
     // An enemy has to move this much before we adjust our path.
     const float smallestAdjustment = 0.25f;
@@ -198,8 +203,11 @@ public class Moving : MonoBehaviour
             return false;
 
         float closeEnough = route.Count > 0 ? closeToRoute : closeToDestination;
-        if (secondsWithoutProgress > secondsUntilBlocked)
-            closeEnough = closeWhenBlocked;
+        closeEnough = Mathf.Lerp(
+            closeEnough,
+            closeWhenBlocked,
+            (secondsWithoutProgress - secondsUntilBlocked) / secondsToAccept
+        );
 
         return navMeshAgent.remainingDistance
             <= navMeshAgent.stoppingDistance + closeEnough;
@@ -298,9 +306,8 @@ public class Moving : MonoBehaviour
     {
         updateProgress();
 
-        // The enemy we had to attack is gone.
         if (!order.IsPossible)
-            startNext();
+            goToFallen(order);
         else if (order.kind == OrderKind.Attack)
             return;
         else if (hasArrived())
@@ -311,6 +318,24 @@ public class Moving : MonoBehaviour
             && secondsWithoutProgress > secondsUntilSurrounded
         )
             start(Order.AttackMove(order.Spot));
+    }
+
+    /// <summary> The enemy we had to attack is gone, but still go to that place. </summary>
+    void goToFallen(Order order)
+    {
+        if (route.Count > 0)
+        {
+            startNext();
+            return;
+        }
+
+        // Everybody stays on their own side of it.
+        Vector3 toUs = transform.position - order.Spot;
+        start(
+            Order.AttackMove(
+                order.Spot + Vector3.ClampMagnitude(toUs, closeToFallen)
+            )
+        );
     }
 
     void updateGrid()
