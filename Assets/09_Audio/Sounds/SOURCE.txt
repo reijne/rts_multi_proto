@@ -25,17 +25,9 @@ https://opengameart.org/content/80-cc0-creture-sfx-2
   LichDeath: monster-19
   GruntShout_3: monster-15
 
-25 CC0 bang and firework SFX, by rubberduck
-https://opengameart.org/content/25-cc0-bang-firework-sfx
-  FireHit: bang-03, a bit lower
-
 80 CC0 creature SFX, by rubberduck
 https://opengameart.org/content/80-cc0-creature-sfx
   Death_1: ooh
-
-80 CC0 RPG SFX, by rubberduck
-https://opengameart.org/content/80-cc0-rpg-sfx
-  FireHit: spell-fire-06, a bit lower
 
 20 sword sound effects, by StarNinjas
 https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
@@ -66,7 +58,6 @@ GENERATED with AI, by models on our own PC
 
 With LTX-2.3:
   Upgrade
-  Smash
   GruntDeath_1
   GruntShout_2
   MatchStart
@@ -76,10 +67,10 @@ With Stable Audio 3:
   SelectWizard, SelectFootmanBuilding and SelectWizardBuilding
   FootmanHit_2, GruntHit, HitBuilding_2 and 3
   Death_2, GruntDeath_2, GruntShout_4 and 5
-  Fireball, IceBolt and LichHit_3
-  Roar, Footstep and GolemDeath
+  Fireball, FireHit, IceBolt and LichHit_3
+  Roar, Footstep, Smash and GolemDeath
   UnderAttack and AttackComing
-  PortalCaptured and PortalLost
+  PortalCaptured and PortalLost, with GruntShout_1 in PortalLost_6 to 9
   BuildingDestroyed_1 and 2
   Victory and VictoryVillage
   River and Breeze

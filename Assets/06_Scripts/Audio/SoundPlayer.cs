@@ -50,6 +50,9 @@ public class SoundPlayer : MonoBehaviour
     // The start of a horn is enough to notice it.
     const float secondsBeforeNews = 1.2f;
 
+    // How long the end of another sound still rings under the voice.
+    const float secondsOfOverlap = 0.8f;
+
     // Old news is worse than no news.
     const float oldestNews = 6f;
 
@@ -146,13 +149,23 @@ public class SoundPlayer : MonoBehaviour
     }
 
     /// <summary> Play a sound, and then tell what it is about. </summary>
-    public static void PlayNews(Sound sound, Sound news)
+    /// <param name="isWhole"> Whether the end of the sound matters as well. </param>
+    public static void PlayNews(Sound sound, Sound news, bool isWhole = false)
     {
-        // Not again while the sound itself has to wait as well.
-        if (singleton == null || !singleton.play(sound, 1f, 0f))
+        if (singleton == null)
             return;
 
-        Tell(news, secondsBeforeNews);
+        // Not again while the sound itself has to wait as well.
+        AudioSource source = singleton.play(sound, 1f, 0f);
+        if (source == null)
+            return;
+
+        Tell(
+            news,
+            isWhole
+                ? Mathf.Max(0f, source.clip.length - secondsOfOverlap)
+                : secondsBeforeNews
+        );
     }
 
     /// <summary> Whether there is anything to hear for this. </summary>
@@ -221,17 +234,22 @@ public class SoundPlayer : MonoBehaviour
             : Mathf.Infinity;
 
     /// <param name="source"> Leave empty for any that is free. </param>
-    /// <returns> Whether we hear it. </returns>
-    bool play(Sound sound, float loudness, float pan, AudioSource source = null)
+    /// <returns> Where we hear it, or nothing. </returns>
+    AudioSource play(
+        Sound sound,
+        float loudness,
+        float pan,
+        AudioSource source = null
+    )
     {
         SoundSet.Entry entry = set.Get(sound);
         if (entry == null || getSecondsSince(sound) < entry.pause)
-            return false;
+            return null;
 
         if (source == null)
             source = findFreeSource(entry.isImportant);
         if (source == null)
-            return false;
+            return null;
 
         lastPlayed[sound] = Time.unscaledTime;
 
@@ -241,7 +259,7 @@ public class SoundPlayer : MonoBehaviour
             1f + Random.Range(-entry.pitchVariation, entry.pitchVariation);
         source.panStereo = pan;
         source.Play();
-        return true;
+        return source;
     }
 
     /// <returns> Nothing when too many sounds are playing. </returns>

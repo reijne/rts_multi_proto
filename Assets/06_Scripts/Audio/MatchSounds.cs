@@ -40,9 +40,9 @@ public class MatchSounds : MonoBehaviour
     void playCapture(CapturePoint point)
     {
         if (point.Owner != EntityActor.player)
-            SoundPlayer.PlayNews(Sound.PortalLost, Sound.TellPortalLost);
+            SoundPlayer.PlayNews(Sound.PortalLost, Sound.TellPortalLost, true);
         else
-            SoundPlayer.PlayNews(Sound.PortalCaptured, getCaptureVoice());
+            SoundPlayer.PlayNews(Sound.PortalCaptured, getCaptureVoice(), true);
     }
 
     Sound getCaptureVoice()
