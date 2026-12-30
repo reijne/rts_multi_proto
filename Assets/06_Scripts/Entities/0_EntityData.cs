@@ -37,6 +37,11 @@ public class EntityData : ScriptableObject
     private KeyCode selectKey = KeyCode.None;
     public KeyCode SelectKey => selectKey;
 
+    [Tooltip("Selected by the key that goes to the base, like a town center.")]
+    [SerializeField]
+    private bool isHome = false;
+    public bool IsHome => isHome;
+
     [Tooltip("When the player selects it.")]
     [SerializeField]
     private Sound selectSound = Sound.None;

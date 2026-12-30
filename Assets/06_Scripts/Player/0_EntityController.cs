@@ -26,6 +26,7 @@ public class EntityController : MonoBehaviour
     // The same keys as in Age of Empires 2.
     const KeyCode attackKey = KeyCode.R;
     const KeyCode stopKey = KeyCode.G;
+    const KeyCode homeKey = KeyCode.H;
 
     /// <summary> The attack key was pressed, so the next click is an attack. </summary>
     public bool IsChoosingAttack { get; private set; } = false;
@@ -403,6 +404,9 @@ public class EntityController : MonoBehaviour
 
     void handleKeyboard()
     {
+        if (Input.GetKeyDown(homeKey))
+            goHome();
+
         // Buildings train a unit with the same key.
         bool isOnlyUnits =
             hasUnits && !selection.Exists(entity => entity.IsBuilding);
@@ -413,6 +417,31 @@ public class EntityController : MonoBehaviour
             IsChoosingAttack = !IsChoosingAttack;
         else if (Input.GetKeyDown(stopKey))
             stopSelection();
+    }
+
+    /// <summary> Look at the base, and select the building that is its heart. </summary>
+    void goHome()
+    {
+        List<Entity> buildings = entities.FindAll(
+            entity => entity.IsBuilding && entity.IsEnabled
+        );
+        if (buildings.Count == 0)
+            return;
+
+        var area = new Bounds(buildings[0].transform.position, Vector3.zero);
+        foreach (Entity building in buildings)
+            area.Encapsulate(building.transform.position);
+        CameraController.singleton.LookAt(area.center);
+
+        // Without that one, any building that is left.
+        EntityData home = buildings
+            .Find(building => building.entityData.IsHome)
+            ?.entityData;
+        Select(
+            buildings.FindAll(
+                building => home == null || building.entityData == home
+            )
+        );
     }
 
     /// <summary> Take back the last thing we started, or else the selection. </summary>

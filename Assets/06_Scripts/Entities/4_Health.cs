@@ -27,15 +27,6 @@ public class Health : MonoBehaviour
         HealthBarDisplay.singleton.Add(entity);
     }
 
-    void Update()
-    {
-        // For testing, a built game does not have this key.
-        if (Application.isEditor && Input.GetKeyDown(KeyCode.H))
-        {
-            GetHit(healthData.Health / 2);
-        }
-    }
-
     public bool IsWounded =>
         entity.IsEnabled && currentHealth < healthData.Health;
 
