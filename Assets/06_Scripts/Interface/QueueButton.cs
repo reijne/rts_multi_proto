@@ -20,38 +20,42 @@ public class QueueButton : InterfaceButton
     Image progress;
 
     SpawningData unit;
-    int waiting;
     readonly List<Entity> buildings = new List<Entity>();
     readonly List<Spawning> queues = new List<Spawning>();
 
+    public int Waiting { get; private set; } = 0;
+
     public override string TooltipTitle =>
-        $"{waiting} x {unit.UnitData.DisplayName}";
+        $"{Waiting} x {unit.UnitData.DisplayName}";
     public override string TooltipText =>
         $"In training at the {buildings[0].entityData.DisplayName.ToLower()}."
         + $"\nClick to select it.\nRight-click takes one out, with Shift {Spawning.ManyUnits}.";
 
-    /// <summary> Start counting again. </summary>
+    /// <summary> Only there when some are in training. </summary>
     public void Show(SpawningData unit)
     {
         this.unit = unit;
-        waiting = 0;
+        Waiting = 0;
         buildings.Clear();
         queues.Clear();
-        progress.fillAmount = 1f;
-        icon.sprite = unit.UnitData.Icon;
-        gameObject.SetActive(true);
-    }
+        float furthest = 0f;
 
-    public void Add(Entity building, Spawning spawning, int waiting)
-    {
-        this.waiting += waiting;
-        buildings.Add(building);
-        queues.Add(spawning);
-        amount.text = this.waiting.ToString();
-        progress.fillAmount = Mathf.Min(
-            progress.fillAmount,
-            1f - spawning.GetProgress(unit)
-        );
+        foreach (Entity entity in EntityController.singleton.entities)
+        {
+            Spawning building = entity.spawning;
+            if (building == null || building.CountInQueue(unit) == 0)
+                continue;
+
+            Waiting += building.CountInQueue(unit);
+            buildings.Add(entity);
+            queues.Add(building);
+            furthest = Mathf.Max(furthest, building.GetProgress(unit));
+        }
+
+        icon.sprite = unit.UnitData.Icon;
+        amount.text = Waiting.ToString();
+        progress.fillAmount = 1f - furthest;
+        gameObject.SetActive(Waiting > 0);
     }
 
     protected override void press() =>
