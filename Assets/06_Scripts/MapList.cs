@@ -43,6 +43,14 @@ public class MapList : ScriptableObject
 
     /// <summary> The scene we start with, and go back to. </summary>
     const string mainMenu = "MainMenu";
+    const string gameName = "For the Crown";
+
+    // Time to read a tip. The player saw one already when trying again.
+    const float secondsToRead = 2.5f;
+    const float secondsToReadAgain = 1f;
+
+    // The map we play now, as the player knows it.
+    static string currentName = gameName;
 
     /// <summary> Which map we play now, or -1 in any other scene. </summary>
     int current =>
@@ -94,16 +102,22 @@ public class MapList : ScriptableObject
     public static void Load(Map map)
     {
         IsFirstTry = true;
-        load(map.scene);
+        currentName = map.displayName;
+        LoadingScreen.Load(map.scene, currentName, secondsToRead);
     }
 
     public static void LoadAgain()
     {
         IsFirstTry = false;
-        load(SceneManager.GetActiveScene().name);
+        LoadingScreen.Load(
+            SceneManager.GetActiveScene().name,
+            currentName,
+            secondsToReadAgain
+        );
     }
 
-    public static void LoadMainMenu() => load(mainMenu);
+    public static void LoadMainMenu() =>
+        LoadingScreen.Load(mainMenu, gameName, secondsToReadAgain);
 
 #if UNITY_EDITOR
     [UnityEditor.MenuItem("RTS/Open all maps")]
@@ -125,11 +139,4 @@ public class MapList : ScriptableObject
                 setWon(map, isWon);
     }
 #endif
-
-    static void load(string scene)
-    {
-        // The next scene runs at the normal speed, however we leave this one.
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(scene);
-    }
 }
