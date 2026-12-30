@@ -23,7 +23,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 0}
   secondsToRelease: 1.05
   splashRadius: 4
-  buildingDamageMultiplier: 1
+  buildingDamageMultiplier: 3
   slowedSpeed: 1
   secondsSlowed: 3
   shake: 0.45

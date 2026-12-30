@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 608a0dc0018ac4f93a64286f0bd7d3a5, type: 3}
   m_Name: 4_HealthDataWizardHouse
   m_EditorClassIdentifier: 
-  health: 2000
+  health: 1000
   goldReward: 0
