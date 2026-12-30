@@ -329,10 +329,7 @@ public class Fighting : MonoBehaviour
             return;
 
         // The orders of the player come first.
-        if (
-            entity.entityData.Actor == EntityActor.player
-            && moving.IsOrdered
-        )
+        if (entity.entityData.Actor == EntityActor.player && moving.IsOrdered)
             return;
 
         answerCall(enemy);

@@ -341,7 +341,9 @@ public class EntityController : MonoBehaviour
         // Healers on their own do not stop for a fight either.
         bool isRunningAway =
             !isAttack
-            && (isNearEnemies || units.TrueForAll(unit => unit.fighting == null));
+            && (
+                isNearEnemies || units.TrueForAll(unit => unit.fighting == null)
+            );
         var spots = Formation.GetSpots(units, desiredLocation, facing);
         foreach (Entity unit in units)
             give(
