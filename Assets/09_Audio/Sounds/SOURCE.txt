@@ -86,6 +86,7 @@ Spoken by VoxCPM2, with voices that are made up from a description. They do not
 belong to real people:
   FootmanSelectVoice and FootmanOrderVoice
   WizardSelectVoice and WizardOrderVoice
-  GruntVoice, a beast with a low, raspy growl, nothing is edited
+  GruntVoice, a barbarian chief (1 to 9) and the same man with big teeth in
+    the way (10 to 18), both made lower
   Tell, the news by the calm noble queen
   Story, the storyteller
