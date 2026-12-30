@@ -20,4 +20,8 @@ mergeInto(LibraryManager.library, {
         if (change)
             change.catch(function () {});
     },
+
+    PageOpen: function (url) {
+        window.open(UTF8ToString(url), "_blank");
+    },
 });

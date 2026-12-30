@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,9 +37,13 @@ public class MainMenu : MonoBehaviour
     [SerializeField]
     Button back;
 
-    [Tooltip("Shown while a map loads.")]
+    [Header("Feedback")]
+    [Tooltip("The sign says that it opens a page in the browser.")]
     [SerializeField]
-    GameObject loading;
+    Button tellUs;
+
+    // The players leave their comments there, below the game.
+    const string page = "https://reijne.itch.io/for-the-crown";
 
     const float secondsToFadeMusic = 2f;
 
@@ -53,6 +56,7 @@ public class MainMenu : MonoBehaviour
         quit.OnPress(leave);
         // A browser tab has its own way out, so that board does not hang there.
         quit.transform.parent.gameObject.SetActive(!Game.IsInBrowser);
+        tellUs.OnPress(() => BrowserPage.Open(page));
         back.OnPress(showHome);
         settings.OnClosed += showHome;
 
@@ -60,7 +64,7 @@ public class MainMenu : MonoBehaviour
         {
             MapList.Map map = maps.Maps[i];
             Instantiate(mapButton, mapButton.transform.parent)
-                .Show(maps, i, () => StartCoroutine(play(map)));
+                .Show(maps, i, () => play(map));
         }
         mapButton.gameObject.SetActive(false);
 
@@ -92,7 +96,6 @@ public class MainMenu : MonoBehaviour
     {
         mapChoice.SetActive(false);
         settings.gameObject.SetActive(false);
-        loading.SetActive(false);
         home.SetActive(true);
     }
 
@@ -117,14 +120,9 @@ public class MainMenu : MonoBehaviour
 #endif
     }
 
-    IEnumerator play(MapList.Map map)
+    static void play(MapList.Map map)
     {
         SoundPlayer.Play(Sound.Click);
-        loading.SetActive(true);
-
-        // Two frames, so the player sees it before the game stands still.
-        yield return null;
-        yield return null;
         MapList.Load(map);
     }
 }
