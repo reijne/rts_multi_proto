@@ -11,7 +11,10 @@ public class HealthBarDisplay : MonoBehaviour
     public Material fillMaterial;
 
     [Header("Sizing")]
-    readonly float height = 0.25f;
+    const float barHeight = 0.25f;
+
+    // Buildings have towers that stand in front of their own bar.
+    const float distanceToTowers = 9f;
 
     // A second bar on top, while a building works on its next level.
     static readonly Color upgradeColor = new Color(1f, 0.8f, 0.25f);
@@ -51,8 +54,6 @@ public class HealthBarDisplay : MonoBehaviour
         if (!quad)
             quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
 
-        cam = Camera.main;
-
         backgroundMaterial.enableInstancing = true;
         fillMaterial.enableInstancing = true;
         upgradeMaterial = new Material(fillMaterial) { color = upgradeColor };
@@ -63,10 +64,12 @@ public class HealthBarDisplay : MonoBehaviour
         if (tracked.Count == 0)
             return;
 
-        // TODO: Remove this shit, just use forward always.
-        var forward = cam ? cam.transform.forward : Vector3.forward;
-        var rot = Quaternion.LookRotation(forward, Vector3.up);
-        var right = rot * Vector3.right;
+        // The camera may not be there yet when we start.
+        if (cam == null)
+            cam = Camera.main;
+
+        var rot = Quaternion.identity;
+        var right = Vector3.right;
 
         bgMatrices.Clear();
         fillMatrices.Clear();
@@ -86,8 +89,20 @@ public class HealthBarDisplay : MonoBehaviour
                 ent.health.currentHealth / ent.health.healthData.Health
             );
 
+            float height = barHeight;
             Vector3 basePos =
                 ent.transform.position + new Vector3(0, ent.height + height, 0);
+
+            // On the screen it stays at the same spot, with the same size.
+            float smaller = ent.IsBuilding ? getScaleInFront(basePos) : 1f;
+            if (smaller < 1f)
+                basePos = Vector3.Lerp(
+                    cam.transform.position,
+                    basePos,
+                    smaller
+                );
+            width *= smaller;
+            height *= smaller;
 
             // Background (full width)
             bgMatrices.Add(
@@ -116,7 +131,7 @@ public class HealthBarDisplay : MonoBehaviour
 
             float done = ent.spawning.UpgradeProgress;
             Vector3 upgradePos =
-                basePos + rot * Vector3.up * upgradeBarDistance;
+                basePos + Vector3.up * upgradeBarDistance * smaller;
             bgMatrices.Add(
                 Matrix4x4.TRS(upgradePos, rot, new Vector3(width, height, 1f))
             );
@@ -135,6 +150,18 @@ public class HealthBarDisplay : MonoBehaviour
             Draw(fillMatrices, fillMaterial);
         if (upgradeMatrices.Count > 0)
             Draw(upgradeMatrices, upgradeMaterial);
+    }
+
+    /// <summary> How much closer to the camera a bar goes, 1 is not at all. </summary>
+    float getScaleInFront(Vector3 spot)
+    {
+        if (cam == null)
+            return 1f;
+
+        float distance = Vector3.Distance(cam.transform.position, spot);
+        return distance > distanceToTowers * 2f
+            ? 1f - distanceToTowers / distance
+            : 1f;
     }
 
     void Draw(List<Matrix4x4> matrices, Material mat)
