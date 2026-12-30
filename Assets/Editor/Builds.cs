@@ -1,4 +1,5 @@
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
@@ -22,17 +23,28 @@ public static class Builds
             NamedBuildTarget.WebGL,
             Il2CppCodeGeneration.OptimizeSize
         );
-        build(BuildTarget.WebGL, $"{folder}/Browser");
+
+        const string page = folder + "/Browser";
+        if (!build(BuildTarget.WebGL, page))
+            return;
+
+        // The one file that itch.io asks for.
+        const string zip = page + ".zip";
+        File.Delete(zip);
+        ZipFile.CreateFromDirectory(page, zip);
+        reveal(zip);
     }
 
     [MenuItem("Build/For Windows")]
-    public static void BuildForWindows() =>
-        build(
-            BuildTarget.StandaloneWindows64,
-            $"{folder}/Windows/{PlayerSettings.productName}.exe"
-        );
+    public static void BuildForWindows()
+    {
+        string game = $"{folder}/Windows/{PlayerSettings.productName}.exe";
+        if (build(BuildTarget.StandaloneWindows64, game))
+            reveal(game);
+    }
 
-    static void build(BuildTarget target, string path)
+    /// <returns> Whether it worked. </returns>
+    static bool build(BuildTarget target, string path)
     {
         BuildReport report = BuildPipeline.BuildPlayer(
             getScenes(),
@@ -47,13 +59,18 @@ public static class Builds
             Debug.LogError(
                 $"No build for {target}: {summary.totalErrors} errors"
             );
-            return;
+            return false;
         }
 
         Debug.Log(
             $"Built {path}: {getSize(path) / 1024 / 1024} MB "
                 + $"in {summary.totalTime.TotalMinutes:F1} minutes"
         );
+        return true;
+    }
+
+    static void reveal(string path)
+    {
         if (!Application.isBatchMode)
             EditorUtility.RevealInFinder(Path.GetFullPath(path));
     }
