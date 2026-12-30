@@ -43,9 +43,13 @@ public class ControlGroups : MonoBehaviour
     /// <summary> The 0 is the last one, like on the keyboard. </summary>
     static int getNumber(int index) => (index + 1) % 10;
 
+    // Ctrl and a number goes to another tab of a browser, so Alt does it there.
+    static bool isMakingGroup =>
+        Game.IsControlDown || (Game.IsInBrowser && Game.IsAltDown);
+
     void handleKey(int index)
     {
-        if (Game.IsControlDown)
+        if (isMakingGroup)
             Assign(index, Game.IsShiftDown);
         else
             SelectGroup(index, Game.IsShiftDown);

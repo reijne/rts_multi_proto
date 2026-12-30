@@ -80,6 +80,13 @@ public static class GameSettings
         get => Screen.fullScreen;
         set
         {
+            // The page decides how big the game is, when it is not full screen.
+            if (Game.IsInBrowser)
+            {
+                Screen.fullScreen = value;
+                return;
+            }
+
             float size = value ? 1f : windowSize;
             Screen.SetResolution(
                 Mathf.RoundToInt(Display.main.systemWidth * size),

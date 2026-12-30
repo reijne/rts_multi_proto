@@ -35,10 +35,8 @@ public class EntityController : MonoBehaviour
 
     /// <summary> Whether a click now sends units to fight. </summary>
     public bool IsAttackClick =>
-        hasUnits && (IsChoosingAttack || isAltDown || EnemyUnderCursor != null);
-
-    static bool isAltDown =>
-        Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+        hasUnits
+        && (IsChoosingAttack || Game.IsAltDown || EnemyUnderCursor != null);
 
     bool hasUnits => selection.Exists(entity => entity.moving != null);
 
@@ -292,7 +290,7 @@ public class EntityController : MonoBehaviour
     /// <param name="facing"> Where they look when they get there, if chosen. </param>
     public void OrderSelection(Vector3 hit, Vector3? facing = null)
     {
-        bool isAttack = IsChoosingAttack || isAltDown;
+        bool isAttack = IsChoosingAttack || Game.IsAltDown;
         IsChoosingAttack = false;
         playOrderSound();
 
@@ -450,10 +448,10 @@ public class EntityController : MonoBehaviour
     bool selectWithDoubleClick()
     {
         Entity clicked = findEntity(entities, Input.mousePosition);
-        if (clicked == null && !isAltDown)
+        if (clicked == null && !Game.IsAltDown)
             return false;
 
-        SelectOnScreen(isAltDown ? null : clicked);
+        SelectOnScreen(Game.IsAltDown ? null : clicked);
         return true;
     }
 

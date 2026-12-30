@@ -51,6 +51,8 @@ public class MainMenu : MonoBehaviour
         chooseMap.OnPress(showMaps);
         openSettings.OnPress(showSettings);
         quit.OnPress(leave);
+        // A browser tab has its own way out, so that board does not hang there.
+        quit.transform.parent.gameObject.SetActive(!Game.IsInBrowser);
         back.OnPress(showHome);
         settings.OnClosed += showHome;
 

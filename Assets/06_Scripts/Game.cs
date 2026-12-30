@@ -130,6 +130,13 @@ public class Game : MonoBehaviour
     public static bool IsControlDown =>
         Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
 
+    public static bool IsAltDown =>
+        Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+
+    /// <summary> A few keys and the full screen belong to the browser there. </summary>
+    public static bool IsInBrowser =>
+        Application.platform == RuntimePlatform.WebGLPlayer;
+
     /// <summary> Whether a click would hit a button, instead of the world behind it. </summary>
     public static bool IsCursorOnInterface =>
         EventSystem.current != null
