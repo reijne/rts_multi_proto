@@ -9,12 +9,16 @@ public static class GameSettings
     static readonly Setting voices = new Setting("Sound.Voices", 1f);
     static readonly Setting music = new Setting("Sound.Music", 1f);
     static readonly Setting nature = new Setting("Sound.Nature", 1f);
+    static readonly Setting interfaceSize = new Setting("Interface.Size", 1f);
     static readonly Setting cameraSpeed = new Setting("Camera.Speed", 1f);
     static readonly Setting screenEdge = new Setting("Camera.ScreenEdge", 1f);
     static readonly Setting screenShake = new Setting("Camera.Shake", 1f);
 
     public const float SlowestCamera = 0.5f;
     public const float FastestCamera = 2f;
+
+    public const float SmallestInterface = 0.75f;
+    public const float BiggestInterface = 1.25f;
 
     /// <summary> Of everything together, from 0 to 1. </summary>
     public static float Volume
@@ -57,6 +61,18 @@ public static class GameSettings
                 value,
                 SlowestCamera,
                 FastestCamera
+            );
+    }
+
+    /// <summary> How big the buttons and panels are, where 1 is normal. </summary>
+    public static float InterfaceSize
+    {
+        get => interfaceSize.Value;
+        set =>
+            interfaceSize.Value = Mathf.Clamp(
+                value,
+                SmallestInterface,
+                BiggestInterface
             );
     }
 

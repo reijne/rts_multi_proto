@@ -33,6 +33,10 @@ public class SettingsPanel : MonoBehaviour
     OnOffButton screenShake;
 
     [Header("Screen")]
+    [Tooltip("Of the buttons and panels during a match.")]
+    [SerializeField]
+    Slider interfaceSize;
+
     [SerializeField]
     OnOffButton fullScreen;
 
@@ -96,6 +100,7 @@ public class SettingsPanel : MonoBehaviour
         connect(music, value => GameSettings.MusicVolume = value);
         connect(nature, value => GameSettings.NatureVolume = value);
         connect(cameraSpeed, value => GameSettings.CameraSpeed = value);
+        connect(interfaceSize, value => GameSettings.InterfaceSize = value);
 
         screenEdge.OnChanged += isOn => GameSettings.IsScreenEdgeOn = isOn;
         screenShake.OnChanged += isOn => GameSettings.IsScreenShakeOn = isOn;
@@ -119,12 +124,15 @@ public class SettingsPanel : MonoBehaviour
     {
         cameraSpeed.minValue = GameSettings.SlowestCamera;
         cameraSpeed.maxValue = GameSettings.FastestCamera;
+        interfaceSize.minValue = GameSettings.SmallestInterface;
+        interfaceSize.maxValue = GameSettings.BiggestInterface;
 
         show(volume, SoundPlayer.IsMuted ? 0f : GameSettings.Volume);
         show(voices, GameSettings.VoiceVolume);
         show(music, GameSettings.MusicVolume);
         show(nature, GameSettings.NatureVolume);
         show(cameraSpeed, GameSettings.CameraSpeed);
+        show(interfaceSize, GameSettings.InterfaceSize);
 
         screenEdge.Show(GameSettings.IsScreenEdgeOn);
         screenShake.Show(GameSettings.IsScreenShakeOn);
