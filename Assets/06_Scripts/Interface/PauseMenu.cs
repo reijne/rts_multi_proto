@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -33,7 +34,27 @@ public class PauseMenu : MonoBehaviour
     Button openControls;
 
     [SerializeField]
+    Button startAgain;
+
+    [SerializeField]
     Button mainMenu;
+
+    [Header("Are you sure")]
+    [Tooltip("The part that asks it, instead of the buttons.")]
+    [SerializeField]
+    GameObject question;
+
+    [SerializeField]
+    TextMeshProUGUI questionTitle;
+
+    [SerializeField]
+    Button yes;
+
+    [SerializeField]
+    Button no;
+
+    // What happens after a yes.
+    Action onYes;
 
     // The same key as in Age of Empires 2.
     const KeyCode key = KeyCode.F10;
@@ -51,7 +72,10 @@ public class PauseMenu : MonoBehaviour
         resume.OnPress(close);
         openSettings.OnPress(() => show(settings.Open));
         openControls.OnPress(() => show(settings.OpenControls));
-        mainMenu.OnPress(MapList.LoadMainMenu);
+        startAgain.OnPress(() => ask("Start again?", MapList.LoadAgain));
+        mainMenu.OnPress(() => ask("Leave this match?", MapList.LoadMainMenu));
+        yes.OnPress(() => onYes());
+        no.OnPress(showButtons);
     }
 
     void OnDestroy() => IsOpen = false;
@@ -74,6 +98,8 @@ public class PauseMenu : MonoBehaviour
     {
         if (settings.IsOpen)
             settings.Close();
+        else if (question.activeInHierarchy)
+            showButtons();
         else if (IsOpen)
             close();
         else if (!EntityController.singleton.Cancel())
@@ -88,7 +114,7 @@ public class PauseMenu : MonoBehaviour
 
         IsOpen = true;
         Time.timeScale = 0f;
-        panel.SetActive(true);
+        showButtons();
         settings.gameObject.SetActive(false);
         content.SetActive(true);
     }
@@ -101,6 +127,21 @@ public class PauseMenu : MonoBehaviour
         IsOpen = false;
         Time.timeScale = 1f;
         content.SetActive(false);
+    }
+
+    void showButtons()
+    {
+        question.SetActive(false);
+        panel.SetActive(true);
+    }
+
+    /// <summary> A match cannot be saved, so this could be a mistake. </summary>
+    void ask(string title, Action action)
+    {
+        onYes = action;
+        questionTitle.text = title;
+        panel.SetActive(false);
+        question.SetActive(true);
     }
 
     void show(Action page)
