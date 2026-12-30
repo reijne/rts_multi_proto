@@ -80,6 +80,7 @@ public class MatchEndScreen : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(secondsToWait);
         Time.timeScale = 0f;
+        Announcement.Hide();
 
         title.text = match.IsWon ? "Victory" : "Defeat";
         subtitle.text = match.IsWon

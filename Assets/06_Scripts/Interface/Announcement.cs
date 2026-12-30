@@ -41,6 +41,13 @@ public class Announcement : MonoBehaviour
         singleton.shownAt = Time.time;
     }
 
+    /// <summary> Something more important is on the screen now. </summary>
+    public static void Hide()
+    {
+        if (singleton != null)
+            singleton.shownAt = float.NegativeInfinity;
+    }
+
     void Update()
     {
         float passed = Time.time - shownAt;
