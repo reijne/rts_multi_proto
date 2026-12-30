@@ -198,7 +198,7 @@ public class Spawning : MonoBehaviour
 
         if (!ResourceController.singleton.TrySpendGold(UpgradeCost))
         {
-            SoundPlayer.Play(Sound.NotEnoughGold);
+            ResourceController.singleton.Refuse();
             return;
         }
 
@@ -244,7 +244,7 @@ public class Spawning : MonoBehaviour
             amount--;
 
         if (amount == 0)
-            SoundPlayer.Play(Sound.NotEnoughGold);
+            ResourceController.singleton.Refuse();
     }
 
     /// <summary> Pay for units and add them to the queue. </summary>

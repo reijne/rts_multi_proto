@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -15,6 +16,9 @@ public class ResourceController : MonoBehaviour
 
     /// <summary> All the gold we got during this match. </summary>
     public int GoldEarned { get; private set; } = 0;
+
+    /// <summary> The player wants something that is too expensive. </summary>
+    public event Action OnRefused;
 
     void Awake()
     {
@@ -52,6 +56,13 @@ public class ResourceController : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    /// <summary> Tell the player that there is not enough gold for this. </summary>
+    public void Refuse()
+    {
+        SoundPlayer.Play(Sound.NotEnoughGold);
+        OnRefused?.Invoke();
     }
 
     void UpdateResourceText()

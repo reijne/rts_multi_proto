@@ -98,13 +98,36 @@ public class Health : MonoBehaviour
         if (entity.entityData.Actor == EntityActor.enemy)
         {
             ResourceController.singleton.AddGold(healthData.GoldReward);
+            GoldPopups.Show(
+                healthData.GoldReward,
+                transform.position + Vector3.up * entity.height
+            );
             SoundPlayer.PlayAt(Sound.Gold, transform.position);
         }
 
         if (Match.singleton != null)
             Match.singleton.CountDeath(entity);
 
-        // Leave time for the death animation, which buildings do not have.
-        Destroy(gameObject, entity.animator != null ? 10f : 0f);
+        // Another object shows how a building falls.
+        if (entity.IsBuilding)
+            Destroy(gameObject);
+        else
+            StartCoroutine(sink());
+    }
+
+    /// <summary> Lie there for a while, and then disappear into the ground. </summary>
+    IEnumerator sink()
+    {
+        yield return new WaitForSeconds(secondsToLie);
+
+        float speed = Mathf.Max(1f, entity.size) / secondsToSink;
+        for (float passed = 0f; passed < secondsToSink; )
+        {
+            passed += Time.deltaTime;
+            transform.position += speed * Time.deltaTime * Vector3.down;
+            yield return null;
+        }
+
+        Destroy(gameObject);
     }
 }
