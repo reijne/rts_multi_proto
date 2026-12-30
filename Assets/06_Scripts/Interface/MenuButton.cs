@@ -53,9 +53,7 @@ public class MenuButton
     void OnDisable()
     {
         // Otherwise it is still chosen when this menu comes back.
-        EventSystem events = EventSystem.current;
-        if (events != null && events.currentSelectedGameObject == gameObject)
-            events.SetSelectedGameObject(null);
+        leave();
         show(false);
     }
 
@@ -67,8 +65,15 @@ public class MenuButton
 
     public void OnPointerExit(PointerEventData pointer)
     {
+        if (!isDragging)
+            leave();
+    }
+
+    void leave()
+    {
+        // There is none anymore while another scene is loading.
         EventSystem events = EventSystem.current;
-        if (events.currentSelectedGameObject == gameObject && !isDragging)
+        if (events != null && events.currentSelectedGameObject == gameObject)
             events.SetSelectedGameObject(null);
     }
 
