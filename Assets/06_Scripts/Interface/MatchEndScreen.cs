@@ -84,7 +84,7 @@ public class MatchEndScreen : MonoBehaviour
         title.text = match.IsWon ? "Victory" : "Defeat";
         subtitle.text = match.IsWon
             ? match.Goal.WonText
-            : "All your buildings are gone";
+            : "Your base was destroyed";
         wonBanner.SetActive(match.IsWon);
         lostBanner.SetActive(!match.IsWon);
 
