@@ -367,7 +367,7 @@ public class EntityController : MonoBehaviour
     static Vector3 getLastSpot(Entity unit)
     {
         Moving moving = unit.moving;
-        if (!Game.IsShiftDown || moving.CurrentOrder == null)
+        if (!Game.IsShiftDown || !moving.IsOrdered)
             return unit.transform.position;
 
         return moving.Route.Count > 0

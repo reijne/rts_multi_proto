@@ -331,7 +331,7 @@ public class Fighting : MonoBehaviour
         // The orders of the player come first.
         if (
             entity.entityData.Actor == EntityActor.player
-            && moving.CurrentOrder != null
+            && moving.IsOrdered
         )
             return;
 

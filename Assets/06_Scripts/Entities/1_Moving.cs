@@ -28,6 +28,11 @@ public class Moving : MonoBehaviour
     // Where to look now that we stand still, if that matters.
     Vector3? facing;
 
+    // Where the player left us, and where we looked there. We go back to it when
+    // a fight is over. Enemies have a post for that, see `Fighting`.
+    Vector3? place;
+    Vector3? placeFacing;
+
     // When we last got closer to our spot, and how it was then.
     float lastProgress;
     float lastRemainingDistance;
@@ -36,6 +41,9 @@ public class Moving : MonoBehaviour
     // Close enough to a spot halfway the route to go to the next one.
     const float closeToRoute = 1.5f;
     const float closeToDestination = 0.2f;
+
+    // Others stood in the way, so our place is where we are instead.
+    const float closeToPlace = 1f;
 
     // Somebody else stands in the way, so little by little we accept a spot that
     // is further away. First everybody gets time to walk around each other.
@@ -78,6 +86,20 @@ public class Moving : MonoBehaviour
     public Order? CurrentOrder => current;
 
     public Vector3? Destination => current?.Spot;
+
+    /// <summary>
+    ///     Where the player left this unit, nothing when it is on its way.
+    /// </summary>
+    public Vector3? Place => place;
+
+    /// <summary>
+    ///     On the way back to our place after a fight. Nobody told us to, so
+    ///     everything else goes first.
+    /// </summary>
+    public bool IsReturning { get; private set; } = false;
+
+    /// <summary> The player sent us somewhere, and we are not there yet. </summary>
+    public bool IsOrdered => current != null && !IsReturning;
 
     /// <summary> What this unit does after its current order. </summary>
     public IReadOnlyList<Order> Route => route;
@@ -124,6 +146,9 @@ public class Moving : MonoBehaviour
     {
         gridPosition = GridPlane.singleton.Grid.WorldToCell(transform.position);
         GridPlane.singleton.Spawn(gridPosition, entity);
+
+        if (current == null)
+            setPlace(transform.position, transform.forward);
     }
 
     /// <summary> Forget all other orders, and do this. </summary>
@@ -143,7 +168,7 @@ public class Moving : MonoBehaviour
             return;
 
         route.Add(order);
-        if (current == null && !isOffRoute)
+        if (!IsOrdered && !isOffRoute)
             startNext();
     }
 
@@ -155,6 +180,7 @@ public class Moving : MonoBehaviour
 
         route.Clear();
         startNext();
+        setPlace(transform.position, null);
     }
 
     void start(Order order)
@@ -162,6 +188,8 @@ public class Moving : MonoBehaviour
         // This order replaces the enemy we were chasing.
         forgetEnemy();
         current = order;
+        IsReturning = false;
+        place = null;
         rememberProgress(Mathf.Infinity);
 
         // For an attack we walk to our own place around the enemy instead.
@@ -195,20 +223,46 @@ public class Moving : MonoBehaviour
 
         forgetEnemy();
         current = null;
+        IsReturning = false;
         navMeshAgent.ResetPath();
         OnOrderChanged?.Invoke();
     }
 
-    /// <summary> Go back to our own orders if we were following an enemy. </summary>
+    /// <summary>
+    ///     Go back to our own orders if we were following an enemy, or to our
+    ///     place when we had nothing to do.
+    /// </summary>
     public void StopChasing()
     {
         if (!entity.IsEnabled || !isOffRoute)
             return;
 
-        if (current != null)
+        if (IsOrdered)
             start(current.Value);
+        else if (route.Count == 0 && place != null)
+            goBack(place.Value);
         else
             startNext();
+    }
+
+    void goBack(Vector3 spot)
+    {
+        start(Order.AttackMove(spot, placeFacing));
+        place = spot;
+        IsReturning = true;
+    }
+
+    /// <summary> From now on we belong here. </summary>
+    void setPlace(Vector3 spot, Vector3? facing)
+    {
+        if (entity.entityData.Actor != EntityActor.player)
+            return;
+
+        place =
+            Vector3.Distance(spot, transform.position) < closeToPlace
+                ? spot
+                : transform.position;
+        placeFacing = facing;
     }
 
     bool hasArrived()
@@ -383,9 +437,16 @@ public class Moving : MonoBehaviour
 
     void arrive(Order order)
     {
+        bool wasReturning = IsReturning;
         startNext();
-        if (current == null)
-            facing = order.facing;
+        if (current != null)
+            return;
+
+        facing = order.facing;
+
+        // Others can stand in the way for now, but it stays our place.
+        if (!wasReturning)
+            setPlace(order.Spot, order.facing);
     }
 
     void turnTo(Vector3 direction)
