@@ -25,14 +25,24 @@ public readonly struct Order
     /// <summary> Where to look after getting there, if that matters. </summary>
     public readonly Vector3? facing;
 
+    /// <summary> This close is enough when there is more to do after it. </summary>
+    public readonly float passingDistance;
+
     readonly Vector3 spot;
 
-    Order(OrderKind kind, Vector3 spot, Vector3? facing, Entity target)
+    Order(
+        OrderKind kind,
+        Vector3 spot,
+        Vector3? facing,
+        Entity target,
+        float passingDistance = 0f
+    )
     {
         this.kind = kind;
         this.spot = spot;
         this.facing = facing;
         this.target = target;
+        this.passingDistance = passingDistance;
     }
 
     public static Order Move(Vector3 spot, Vector3? facing = null) =>
@@ -40,6 +50,10 @@ public readonly struct Order
 
     public static Order AttackMove(Vector3 spot, Vector3? facing = null) =>
         new Order(OrderKind.AttackMove, spot, facing, null);
+
+    /// <summary> Attack on the way to somewhere else, so this exact spot does not matter. </summary>
+    public static Order AttackPast(Vector3 spot, float distance) =>
+        new Order(OrderKind.AttackMove, spot, null, null, distance);
 
     public static Order Attack(Entity target) =>
         new Order(OrderKind.Attack, target.transform.position, null, target);

@@ -35,6 +35,9 @@ public static class Formation
             : Line.Front;
     }
 
+    /// <summary> Whether this unit needs others in front of it. </summary>
+    public static bool IsBehind(Entity unit) => getLine(unit) != Line.Front;
+
     /// <summary> Send a whole group to attack, everybody to their own spot. </summary>
     /// <param name="isNext"> Finish the current orders first. </param>
     public static void AttackMove(

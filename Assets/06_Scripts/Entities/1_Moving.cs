@@ -213,7 +213,10 @@ public class Moving : MonoBehaviour
         if (navMeshAgent.pathPending)
             return false;
 
-        float closeEnough = route.Count > 0 ? closeToRoute : closeToDestination;
+        float closeEnough =
+            route.Count > 0
+                ? Mathf.Max(closeToRoute, current.Value.passingDistance)
+                : closeToDestination;
         closeEnough = Mathf.Lerp(
             closeEnough,
             closeWhenBlocked,

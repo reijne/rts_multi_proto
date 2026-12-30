@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
 ///     Enemies that walk to the player and fight together. Nobody runs ahead of
@@ -26,6 +27,11 @@ public class AttackGroup
     const float distanceToCatchUp = 6f;
     const float slowestPace = 0.2f;
 
+    // Everybody walks past the same points, so nobody takes another road.
+    const float distanceBetweenPoints = 20f;
+    const float closeToPoint = 4f;
+    const float distanceToGround = 5f;
+
     public int Count => units.Count;
 
     /// <param name="via"> Where they walk past, if that matters. </param>
@@ -46,22 +52,12 @@ public class AttackGroup
         foreach (Entity unit in this.units)
             unit.fighting.Post = null;
 
-        Vector3 last = getMiddle();
-        if (via != null)
-        {
-            Formation.AttackMove(this.units, via.Value, via.Value - last);
-            last = via.Value;
-        }
-
         Vector3? target =
-            portal != null ? portal.transform.position : FindTarget(last);
+            portal != null
+                ? portal.transform.position
+                : FindTarget(via ?? getMiddle());
         if (target != null)
-            Formation.AttackMove(
-                this.units,
-                target.Value,
-                target.Value - last,
-                isNext: via != null
-            );
+            walk(target.Value, via);
     }
 
     /// <summary> Has to be called a few times per second. </summary>
@@ -98,11 +94,19 @@ public class AttackGroup
 
         Vector3 middle = getMiddle();
         float room = roomPerUnit * Mathf.Sqrt(Count);
+        bool hasFront =
+            units.Exists(Formation.IsBehind)
+            && !units.TrueForAll(Formation.IsBehind);
 
         foreach (Entity unit in units)
         {
             Transform body = unit.transform;
             float ahead = Vector3.Dot(body.position - middle, body.forward);
+
+            // Whoever shoots stays behind the others.
+            if (hasFront)
+                ahead += Formation.IsBehind(unit) ? room : -room / 2f;
+
             float tooFar =
                 Mathf.Max(0f, Mathf.Abs(ahead) - room) / distanceToCatchUp;
 
@@ -136,12 +140,85 @@ public class AttackGroup
     /// <summary> To the next building. </summary>
     void goOn()
     {
-        Vector3 middle = getMiddle();
-        Vector3? target = FindTarget(middle);
+        Vector3? target = FindTarget(getMiddle());
         if (target != null)
-            Formation.AttackMove(units, target.Value, target.Value - middle);
+            walk(target.Value);
 
         idleSince = Time.time;
+    }
+
+    /// <summary> Everybody takes the same road, and gets their own spot at the end. </summary>
+    void walk(Vector3 target, Vector3? via = null)
+    {
+        Vector3 from = getMiddle();
+        var road = new List<Vector3>();
+        if (via != null)
+        {
+            addRoad(road, from, via.Value);
+            road.Add(via.Value);
+            from = via.Value;
+        }
+
+        addRoad(road, from, target);
+
+        for (int i = 0; i < road.Count; i++)
+        {
+            Order order = Order.AttackPast(road[i], closeToPoint);
+            foreach (Entity unit in units)
+                if (i == 0)
+                    unit.moving.Execute(order);
+                else
+                    unit.moving.AddToRoute(order);
+
+            from = road[i];
+        }
+
+        Formation.AttackMove(
+            units,
+            target,
+            target - from,
+            isNext: road.Count > 0
+        );
+    }
+
+    /// <summary> Add points of the shortest road between two places. </summary>
+    static void addRoad(List<Vector3> road, Vector3 from, Vector3 to)
+    {
+        var path = new NavMeshPath();
+        if (
+            !NavMesh.SamplePosition(
+                from,
+                out NavMeshHit start,
+                distanceToGround,
+                NavMesh.AllAreas
+            )
+            || !NavMesh.SamplePosition(
+                to,
+                out NavMeshHit end,
+                distanceToGround,
+                NavMesh.AllAreas
+            )
+            || !NavMesh.CalculatePath(
+                start.position,
+                end.position,
+                NavMesh.AllAreas,
+                path
+            )
+        )
+            return;
+
+        Vector3[] corners = path.corners;
+        float next = distanceBetweenPoints;
+        for (int i = 1; i < corners.Length; i++)
+        {
+            float length = Vector3.Distance(corners[i - 1], corners[i]);
+            for (; next < length; next += distanceBetweenPoints)
+                road.Add(
+                    Vector3.Lerp(corners[i - 1], corners[i], next / length)
+                );
+
+            next -= length;
+        }
     }
 
     Vector3 getMiddle()
