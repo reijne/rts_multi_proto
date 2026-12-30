@@ -48,8 +48,10 @@ public class Spawning : MonoBehaviour
     // Private attributes that are guaranteed to exist.
     Entity entity;
 
-    float timeOfLastSpawn;
     readonly List<SpawningData> queue = new List<SpawningData>();
+
+    // How long the first unit of the queue is in training.
+    float secondsTrained = 0f;
 
     void Awake()
     {
@@ -61,7 +63,6 @@ public class Spawning : MonoBehaviour
 
     void Start()
     {
-        timeOfLastSpawn = Time.time;
         entity = GetComponent<Entity>();
 
         entity.OnSelected += () => showSpawnPointVisibility(true);
@@ -83,7 +84,7 @@ public class Spawning : MonoBehaviour
 
     void FixedUpdate()
     {
-        spawn();
+        train();
     }
 
     void updateSpawnPointIndicator(Vector3 dest)
@@ -115,7 +116,7 @@ public class Spawning : MonoBehaviour
         if (queue.Count == 0 || queue[0] != unit)
             return 0f;
 
-        return Mathf.Clamp01((Time.time - timeOfLastSpawn) / unit.Cooldown);
+        return Mathf.Clamp01(secondsTrained / unit.Cooldown);
     }
 
     void handleKeyboard()
@@ -218,17 +219,26 @@ public class Spawning : MonoBehaviour
             return false;
 
         // The last one, so the unit that is almost ready still comes.
-        longest.queue.RemoveAt(longest.queue.LastIndexOf(unit));
+        int last = longest.queue.LastIndexOf(unit);
+        longest.queue.RemoveAt(last);
+        if (last == 0)
+            longest.secondsTrained = 0f;
+
         ResourceController.singleton.GiveBack(unit.UnitCost);
         return true;
     }
 
-    void spawn()
+    void train()
     {
-        if (queue.Count == 0 || timeOfLastSpawn + queue[0].Cooldown > Time.time)
+        if (queue.Count == 0)
             return;
 
-        unsafeSpawn();
+        secondsTrained += Time.fixedDeltaTime;
+        if (secondsTrained < queue[0].Cooldown)
+            return;
+
+        secondsTrained = 0f;
+        spawn();
     }
 
     /// <summary> Where new units go: the chosen spawn point, or in front of the building. </summary>
@@ -241,7 +251,7 @@ public class Spawning : MonoBehaviour
     }
 
     /// <summary> Spawn the next few units from the queue. </summary>
-    void unsafeSpawn()
+    void spawn()
     {
         Vector3 destination = getSpawnDestination();
         SpawningData unit = queue[0];
@@ -254,7 +264,6 @@ public class Spawning : MonoBehaviour
             i++
         )
         {
-            timeOfLastSpawn = Time.time;
             queue.RemoveAt(0);
             SpawnUnit(unit, destination);
         }
