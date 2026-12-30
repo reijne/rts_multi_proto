@@ -24,7 +24,7 @@ MonoBehaviour:
     victorySound: 59
   - scene: Map2_TwinPortals
     displayName: Twin Portals
-    description: Hold two portals at once to open the gate.
+    description: Take both portals, then defend them and your base.
     picture: {fileID: 21300000, guid: 129db8bece1f42243a377350307d272f, type: 3}
     pictureBefore: {fileID: 21300000, guid: e9e570d40b680dc4ebff9c131beea19e, type: 3}
     story: A wall of magic guards their camp, and two portals feed it. Take them
