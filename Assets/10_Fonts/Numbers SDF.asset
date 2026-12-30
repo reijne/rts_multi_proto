@@ -111,9 +111,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 50.34375
       m_Height: 39.90625
-      m_HorizontalBearingX: 3.515625
+      m_HorizontalBearingX: 1.8281
       m_HorizontalBearingY: 38.890625
-      m_HorizontalAdvance: 57.453125
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 9
       m_Y: 9
@@ -126,9 +126,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 23.90625
       m_Height: 37.796875
-      m_HorizontalBearingX: 2.75
+      m_HorizontalBearingX: 15.0469
       m_HorizontalBearingY: 37.796875
-      m_HorizontalAdvance: 28.515625
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 9
       m_Y: 67
@@ -141,9 +141,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 44.109375
       m_Height: 47.078125
-      m_HorizontalBearingX: 3.03125
+      m_HorizontalBearingX: 4.9453
       m_HorizontalBearingY: 39.375
-      m_HorizontalAdvance: 50.34375
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 9
       m_Y: 122
@@ -156,9 +156,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 48.09375
       m_Height: 52.5
-      m_HorizontalBearingX: 1.4375
+      m_HorizontalBearingX: 2.9531
       m_HorizontalBearingY: 39.03125
-      m_HorizontalAdvance: 52.28125
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 9
       m_Y: 187
@@ -171,9 +171,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 44.71875
       m_Height: 52.078125
-      m_HorizontalBearingX: 0.421875
+      m_HorizontalBearingX: 4.6406
       m_HorizontalBearingY: 37.796875
-      m_HorizontalAdvance: 48.171875
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 71
       m_Y: 67
@@ -186,9 +186,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 48.09375
       m_Height: 51.609375
-      m_HorizontalBearingX: 1.015625
+      m_HorizontalBearingX: 2.9531
       m_HorizontalBearingY: 37.796875
-      m_HorizontalAdvance: 51.40625
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 75
       m_Y: 137
@@ -201,9 +201,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 46.734375
       m_Height: 52.875
-      m_HorizontalBearingX: 3.828125
+      m_HorizontalBearingX: 3.6328
       m_HorizontalBearingY: 51.859375
-      m_HorizontalAdvance: 54.21875
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 134
       m_Y: 9
@@ -216,9 +216,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 40.609375
       m_Height: 50.625
-      m_HorizontalBearingX: 0.875
+      m_HorizontalBearingX: 6.6953
       m_HorizontalBearingY: 37.796875
-      m_HorizontalAdvance: 41.484375
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 141
       m_Y: 80
@@ -231,9 +231,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 48.171875
       m_Height: 52.484375
-      m_HorizontalBearingX: 3.375
+      m_HorizontalBearingX: 2.9141
       m_HorizontalBearingY: 51.46875
-      m_HorizontalAdvance: 54.953125
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 199
       m_Y: 9
@@ -246,9 +246,9 @@ MonoBehaviour:
     m_Metrics:
       m_Width: 46.71875
       m_Height: 52.84375
-      m_HorizontalBearingX: 3.09375
+      m_HorizontalBearingX: 3.6406
       m_HorizontalBearingY: 39.03125
-      m_HorizontalAdvance: 52.90625
+      m_HorizontalAdvance: 54
     m_GlyphRect:
       m_X: 141
       m_Y: 148
