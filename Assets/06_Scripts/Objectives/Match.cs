@@ -1,10 +1,9 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-///     Decides when somebody has won: the side that loses all its buildings has
-///     lost. Also counts what happened during the match.
+///     Decides when somebody has won: the player by reaching the goal, the enemy
+///     by destroying all buildings of the player. Also counts what happened.
 /// </summary>
 public class Match : MonoBehaviour
 {
@@ -12,6 +11,15 @@ public class Match : MonoBehaviour
 
     /// <summary> Somebody won, see `IsWon` for who. </summary>
     public event Action OnEnded;
+
+    /// <summary> A building of the enemy fell, but there are more. </summary>
+    public event Action OnRaided;
+
+    /// <summary> What the player has to do on this map. </summary>
+    public IGoal Goal { get; set; }
+
+    /// <summary> How far the player is with the buildings of the enemy. </summary>
+    public RaidGoal Raid { get; } = new RaidGoal();
 
     public bool IsOver { get; private set; } = false;
 
@@ -25,7 +33,11 @@ public class Match : MonoBehaviour
     // The buildings report themselves in the first moments.
     const float secondsToGetReady = 0.5f;
 
-    void Awake() => singleton = this;
+    void Awake()
+    {
+        singleton = this;
+        Goal = Raid;
+    }
 
     void Update()
     {
@@ -33,46 +45,38 @@ public class Match : MonoBehaviour
             return;
 
         Seconds = Time.timeSinceLevelLoad;
+        Raid.Count();
         if (Seconds < secondsToGetReady)
             return;
 
-        if (countBuildings(EnemyController.singleton.Enemies) == 0)
+        if (Goal.IsReached)
             end(isWon: true);
-        else if (countBuildings(EntityController.singleton.entities) == 0)
+        else if (countOurBuildings() == 0)
             end(isWon: false);
     }
 
-    static int countBuildings(IReadOnlyList<Entity> entities)
-    {
-        int amount = 0;
-        foreach (Entity entity in entities)
-            if (entity.IsBuilding)
-                amount++;
-
-        return amount;
-    }
+    static int countOurBuildings() =>
+        RaidGoal.CountBuildings(EntityController.singleton.entities);
 
     /// <summary> Tell how far we are with destroying the enemy, or how far they are. </summary>
-    static void announceBuilding(Entity building)
+    void announceBuilding(Entity building)
     {
-        bool isOurs = building.entityData.Actor == EntityActor.player;
-        int left = countBuildings(
-            isOurs
-                ? EntityController.singleton.entities
-                : EnemyController.singleton.Enemies
-        );
-
-        // The end screen tells the rest.
-        if (left == 0)
-            return;
-
         string name = building.entityData.DisplayName;
-        Announcement.Show(
-            isOurs
-                ? $"You lost your {name.ToLower()}!"
-                : $"{name} destroyed, {left} to go",
-            isOurs ? bad : good
-        );
+
+        // The end screen tells about the last one.
+        if (building.entityData.Actor == EntityActor.player)
+        {
+            if (countOurBuildings() > 0)
+                Announcement.Show($"You lost your {name.ToLower()}!", bad);
+        }
+        else if (!Raid.IsReached)
+        {
+            Announcement.Show(
+                $"{name} raided! {Raid.Raided} of {Raid.Total}",
+                good
+            );
+            OnRaided?.Invoke();
+        }
     }
 
     static readonly Color good = new Color(0.6f, 0.85f, 1f);
