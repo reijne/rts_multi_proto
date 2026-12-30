@@ -69,9 +69,14 @@ public class TrainingPanel : MonoBehaviour
                 types.Add(new List<Spawning> { building });
         }
 
-        // The same place in the panel, whatever is selected first.
+        // In the order of the buttons, whatever is selected first.
         types.Sort(
-            (a, b) => getType(a[0]).SelectKey.CompareTo(getType(b[0]).SelectKey)
+            (a, b) =>
+                BuildingButtons.singleton
+                    .GetPlace(getType(a[0]))
+                    .CompareTo(
+                        BuildingButtons.singleton.GetPlace(getType(b[0]))
+                    )
         );
     }
 }
