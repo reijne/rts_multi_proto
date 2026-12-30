@@ -80,20 +80,6 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     int attacksPerWave = 4;
 
-    [Header("Gate, optional")]
-    [Tooltip(
-        "As long as it is shut, attacks come out of the portals of the gate."
-    )]
-    [SerializeField]
-    MagicGate gate;
-
-    [Tooltip(
-        "How often they walk past a portal of the player, to take it back. 1 is always."
-    )]
-    [SerializeField]
-    [Range(0f, 1f)]
-    float chanceToRetake = 0.5f;
-
     [Header("Portal, optional")]
     [Tooltip("Adds one unit to every attack while it belongs to the enemy.")]
     [SerializeField]
@@ -117,10 +103,10 @@ public class EnemyAttacks : MonoBehaviour
     [SerializeField]
     int maximumGuards = 6;
 
-    readonly List<Entity> attackers = new List<Entity>();
+    readonly List<AttackGroup> groups = new List<AttackGroup>();
     readonly List<Entity> guards = new List<Entity>();
 
-    const float secondsBetweenOrders = 2f;
+    const float secondsBetweenOrders = 0.25f;
 
     // Guards in front of the portal, and the ones that shoot behind it.
     const float frontDistance = 5f;
@@ -158,24 +144,19 @@ public class EnemyAttacks : MonoBehaviour
         if (Time.time >= nextOrders)
         {
             nextOrders = Time.time + secondsBetweenOrders;
-            giveOrders();
+            foreach (AttackGroup group in groups)
+                group.Update();
         }
     }
 
     void sendGroup()
     {
-        attackers.RemoveAll(isDead);
-        guards.RemoveAll(isDead);
+        groups.RemoveAll(group => group.Count == 0);
+        guards.RemoveAll(AttackGroup.IsDead);
 
         // The player has nothing left to attack.
-        if (getPlayerPosition(transform.position) == null)
+        if (AttackGroup.FindTarget(transform.position) == null)
             return;
-
-        if (gate != null && !gate.IsOpen)
-        {
-            sendFromGate();
-            return;
-        }
 
         sendAttackers();
 
@@ -203,8 +184,14 @@ public class EnemyAttacks : MonoBehaviour
     }
 
     /// <summary> How many of these units can leave, without going over the limit. </summary>
-    int limit(int amount) =>
-        Mathf.Clamp(maximumAlive - attackers.Count - guards.Count, 0, amount);
+    int limit(int amount)
+    {
+        int alive = guards.Count;
+        foreach (AttackGroup group in groups)
+            alive += group.Count;
+
+        return Mathf.Clamp(maximumAlive - alive, 0, amount);
+    }
 
     void sendGuards()
     {
@@ -230,7 +217,7 @@ public class EnemyAttacks : MonoBehaviour
     Vector3 getGuardSpot(bool isSupport)
     {
         Vector3 middle = portal.transform.position;
-        Vector3 toPlayer = getPlayerPosition(middle).Value - middle;
+        Vector3 toPlayer = AttackGroup.FindTarget(middle).Value - middle;
         toPlayer.y = 0f;
 
         Vector3 facing = toPlayer.normalized * (isSupport ? -1f : 1f);
@@ -287,7 +274,7 @@ public class EnemyAttacks : MonoBehaviour
         for (int i = 0; i < amount; i++)
             group.Add(spawning.SpawnUnit(spawning.units[0], getStart(via)));
 
-        send(group, via);
+        groups.Add(new AttackGroup(group, via));
     }
 
     void sendWave(Outpost outpost, Vector3? via)
@@ -312,7 +299,7 @@ public class EnemyAttacks : MonoBehaviour
                     getStart(via)
                 )
             );
-        send(group, via);
+        groups.Add(new AttackGroup(group, via));
 
         string sender = outpost.building
             .GetComponent<Entity>()
@@ -346,7 +333,7 @@ public class EnemyAttacks : MonoBehaviour
 
     /// <summary> Where a group goes first. </summary>
     Vector3 getStart(Vector3? via) =>
-        via ?? getPlayerPosition(transform.position).Value;
+        via ?? AttackGroup.FindTarget(transform.position).Value;
 
     /// <returns> Nothing when this attack is not a wave. </returns>
     Outpost getOutpost()
@@ -370,7 +357,7 @@ public class EnemyAttacks : MonoBehaviour
         if (limit(1) == 0)
             return;
 
-        Vector3 destination = getPlayerPosition(portal.Exit).Value;
+        Vector3 destination = AttackGroup.FindTarget(portal.Exit).Value;
         var group = new List<Entity>
         {
             spawning.SpawnUnitAt(spawning.units[0], portal.Exit, destination),
@@ -383,99 +370,6 @@ public class EnemyAttacks : MonoBehaviour
                 spawning.SpawnUnitAt(portalSupport, portal.Exit, destination)
             );
 
-        send(group, null);
-    }
-
-    void sendFromGate()
-    {
-        CapturePoint start = gate.GetRandomPortal(EntityActor.enemy);
-        CapturePoint lost = gate.GetRandomPortal(EntityActor.player);
-        if (start == null)
-            return;
-
-        Vector3? via =
-            lost != null && Random.value < chanceToRetake
-                ? lost.transform.position
-                : null;
-
-        var group = new List<Entity>();
-        int amount = limit(getGroupSize());
-        for (int i = 0; i < amount; i++)
-            group.Add(
-                spawning.SpawnUnitAt(
-                    spawning.units[0],
-                    start.Exit,
-                    getStart(via)
-                )
-            );
-
-        send(group, via);
-    }
-
-    /// <summary> Send a group to the player, in formation. </summary>
-    void send(IReadOnlyList<Entity> group, Vector3? via)
-    {
-        if (group.Count == 0)
-            return;
-
-        // Attackers have no spot to walk back to.
-        foreach (Entity unit in group)
-            unit.fighting.Post = null;
-        attackers.AddRange(group);
-
-        Vector3 start = group[0].transform.position;
-        if (via != null)
-            Formation.AttackMove(group, via.Value, via.Value - start);
-
-        Vector3 last = via ?? start;
-        Vector3 target = getPlayerPosition(last).Value;
-        Formation.AttackMove(group, target, target - last, isNext: via != null);
-    }
-
-    /// <summary> Units that are done go on to the next building. </summary>
-    void giveOrders()
-    {
-        foreach (Entity attacker in attackers)
-        {
-            if (
-                isDead(attacker)
-                || attacker.fighting.IsFighting
-                || attacker.moving.CurrentOrder != null
-            )
-                continue;
-
-            Vector3? target = getPlayerPosition(attacker.transform.position);
-            if (target != null)
-                attacker.moving.Execute(Order.AttackMove(target.Value));
-        }
-    }
-
-    static bool isDead(Entity unit) => unit == null || !unit.IsEnabled;
-
-    /// <summary> The nearest player building, or the nearest unit when there are none. </summary>
-    static Vector3? getPlayerPosition(Vector3 from)
-    {
-        Entity nearest = null;
-        float nearestDistance = float.PositiveInfinity;
-
-        foreach (Entity entity in EntityController.singleton.entities)
-        {
-            if (nearest != null && nearest.IsBuilding != entity.IsBuilding)
-            {
-                if (nearest.IsBuilding)
-                    continue;
-
-                nearestDistance = float.PositiveInfinity;
-            }
-
-            float distance = Vector3.Distance(from, entity.transform.position);
-            if (distance < nearestDistance)
-            {
-                nearest = entity;
-                nearestDistance = distance;
-            }
-        }
-
-        return nearest == null ? null : nearest.GetNearestPoint(from);
+        groups.Add(new AttackGroup(group));
     }
 }

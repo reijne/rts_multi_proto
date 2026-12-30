@@ -50,6 +50,8 @@ public class Moving : MonoBehaviour
     // Close enough to the place where an enemy fell before we got there.
     const float closeToFallen = 3f;
 
+    const float slowestSteps = 0.5f;
+
     // An enemy has to move this much before we adjust our path.
     const float smallestAdjustment = 0.25f;
 
@@ -59,6 +61,11 @@ public class Moving : MonoBehaviour
     public event Action OnOrderChanged;
 
     public bool IsChasing => movingTarget.HasValue;
+
+    /// <summary>
+    ///     Walk no faster than this, to stay with others. Not after an enemy.
+    /// </summary>
+    public float SpeedLimit { get; set; } = Mathf.Infinity;
 
     public bool IsWalking =>
         entity.IsEnabled
@@ -269,7 +276,7 @@ public class Moving : MonoBehaviour
         if (!entity.IsEnabled)
             return;
 
-        navMeshAgent.speed = movingData.MovementSpeed * entity.SpeedFactor;
+        updateSpeed();
 
         if (movingTarget.HasValue)
             chase(movingTarget.Value);
@@ -281,6 +288,21 @@ public class Moving : MonoBehaviour
         SetMoving(navMeshAgent.velocity.magnitude > 0);
 
         updateGrid();
+    }
+
+    void updateSpeed()
+    {
+        float pace = IsChasing
+            ? 1f
+            : Mathf.Min(1f, SpeedLimit / movingData.MovementSpeed);
+
+        navMeshAgent.speed =
+            movingData.MovementSpeed * pace * entity.SpeedFactor;
+
+        // Smaller steps, so the feet do not slide over the ground.
+        if (entity.animator != null)
+            entity.animator.speed =
+                entity.SpeedFactor * Mathf.Max(pace, slowestSteps);
     }
 
     void chase(MovingTarget target)
