@@ -56908,8 +56908,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bf3bd89a0ac8fb4bbdfce4ef19ef372, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sword: {fileID: 2800000, guid: 72f94b27361f52b4cb89d23774da1efd, type: 3}
-  point: {x: 2, y: 2}
+  normal:
+    picture: {fileID: 2800000, guid: 25ea2f2291517bb44b48cd681e4b18b5, type: 3}
+    point: {x: 2, y: 2}
+  button:
+    picture: {fileID: 2800000, guid: 87cf06081b0432346bd892a14583c9cb, type: 3}
+    point: {x: 18, y: 3}
+  attack:
+    picture: {fileID: 2800000, guid: 72f94b27361f52b4cb89d23774da1efd, type: 3}
+    point: {x: 2, y: 2}
 --- !u!1 &9177671655113025586
 GameObject:
   m_ObjectHideFlags: 0
