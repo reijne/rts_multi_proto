@@ -9,6 +9,9 @@ public class MatchSounds : MonoBehaviour
     [SerializeField]
     MapList maps;
 
+    MagicGate gate;
+    bool isGateOpen = false;
+
     void Start()
     {
         SoundPlayer.Play(Sound.MatchStart);
@@ -16,13 +19,13 @@ public class MatchSounds : MonoBehaviour
         if (Match.singleton != null)
             Match.singleton.OnEnded += playEnd;
 
-        MagicGate gate = FindFirstObjectByType<MagicGate>();
+        gate = FindFirstObjectByType<MagicGate>();
         foreach (
             CapturePoint point in FindObjectsByType<CapturePoint>(
                 FindObjectsSortMode.None
             )
         )
-            point.OnCaptured += () => playCapture(point, gate);
+            point.OnCaptured += () => playCapture(point);
     }
 
     void playEnd()
@@ -34,20 +37,20 @@ public class MatchSounds : MonoBehaviour
             SoundPlayer.Play(maps.GetCurrent()?.victorySound ?? Sound.Victory);
     }
 
-    static void playCapture(CapturePoint point, MagicGate gate)
+    void playCapture(CapturePoint point)
     {
         if (point.Owner != EntityActor.player)
             SoundPlayer.PlayNews(Sound.PortalLost, Sound.TellPortalLost);
         else
-            SoundPlayer.PlayNews(Sound.PortalCaptured, getCaptureVoice(gate));
+            SoundPlayer.PlayNews(Sound.PortalCaptured, getCaptureVoice());
     }
 
-    static Sound getCaptureVoice(MagicGate gate)
+    Sound getCaptureVoice()
     {
-        if (!gate)
+        if (gate == null || isGateOpen)
             return Sound.TellPortalCaptured;
-        return gate.Held == gate.Total
-            ? Sound.TellGateOpen
-            : Sound.TellFirstPortal;
+
+        isGateOpen = gate.Held == gate.Total;
+        return isGateOpen ? Sound.TellGateOpen : Sound.TellFirstPortal;
     }
 }

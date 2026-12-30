@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-///     A wall of magic that nobody can pass. It disappears for good when all of
-///     its portals belong to the player at the same time.
+///     Walls of magic that nobody can pass. They disappear for good when all of
+///     their portals belong to the player at the same time.
 /// </summary>
 public class MagicGate : MonoBehaviour
 {
@@ -13,18 +13,18 @@ public class MagicGate : MonoBehaviour
     {
         public CapturePoint portal;
 
-        [Tooltip("Shows at the gate who holds the portal.")]
-        public Renderer light;
+        [Tooltip("Show at the gates who holds the portal.")]
+        public Renderer[] lights;
     }
 
     [SerializeField]
     Seal[] seals = { };
 
     [SerializeField]
-    NavMeshObstacle obstacle;
+    NavMeshObstacle[] obstacles = { };
 
     [SerializeField]
-    Renderer wall;
+    Renderer[] walls = { };
 
     [SerializeField]
     float secondsToDisappear = 2.5f;
@@ -53,8 +53,11 @@ public class MagicGate : MonoBehaviour
 
     void Start()
     {
-        wallMaterial = wall.material;
+        // They all fade together.
+        wallMaterial = new Material(walls[0].sharedMaterial);
         wallColor = wallMaterial.GetColor(colorProperty);
+        foreach (Renderer wall in walls)
+            wall.sharedMaterial = wallMaterial;
 
         foreach (Seal seal in seals)
         {
@@ -87,47 +90,34 @@ public class MagicGate : MonoBehaviour
     {
         IsOpen = true;
         openedAt = Time.time;
-        obstacle.enabled = false;
+        foreach (NavMeshObstacle obstacle in obstacles)
+            obstacle.enabled = false;
 
         // The magic is broken, so they do not have to be guarded anymore.
         foreach (Seal seal in seals)
             seal.portal.NeedsGuards = false;
 
-        Announcement.Show("The gate is open! Attack!", good);
         OnOpened?.Invoke();
     }
 
-    void showLight(Seal seal) =>
-        seal.light.material.SetColor(
-            colorProperty,
-            seal.portal.GetColor(seal.portal.Owner) * lightStrength
-        );
+    void showLight(Seal seal)
+    {
+        Color color = seal.portal.GetColor(seal.portal.Owner);
+        foreach (Renderer light in seal.lights)
+            light.material.SetColor(colorProperty, color * lightStrength);
+    }
 
     void Update()
     {
-        if (!IsOpen || !wall.enabled)
+        if (!IsOpen || !walls[0].enabled)
             return;
 
         float left = 1f - (Time.time - openedAt) / secondsToDisappear;
-        wall.enabled = left > 0f;
+        foreach (Renderer wall in walls)
+            wall.enabled = left > 0f;
 
         Color color = wallColor;
         color.a *= Mathf.Clamp01(left);
         wallMaterial.SetColor(colorProperty, color);
-    }
-
-    /// <summary>
-    ///     Where the enemy comes out while the gate is shut.
-    /// </summary>
-    /// <returns> Nothing when none of the portals is theirs. </returns>
-    public CapturePoint GetRandomPortal(EntityActor owner)
-    {
-        Seal[] theirs = Array.FindAll(
-            seals,
-            seal => seal.portal.Owner == owner
-        );
-        return theirs.Length == 0
-            ? null
-            : theirs[UnityEngine.Random.Range(0, theirs.Length)].portal;
     }
 }
