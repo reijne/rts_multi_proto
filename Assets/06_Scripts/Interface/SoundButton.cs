@@ -37,6 +37,9 @@ public class SoundButton : MonoBehaviour, IPointerClickHandler
     {
         SoundPlayer.IsMuted = !SoundPlayer.IsMuted;
         SoundPlayer.Play(Sound.Click);
+
+        // A browser does not tell when the player closes the page.
+        PlayerPrefs.Save();
     }
 
     void showIcon() => icon.sprite = SoundPlayer.IsMuted ? offIcon : onIcon;
