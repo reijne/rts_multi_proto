@@ -36,7 +36,7 @@ public class SettingsPanel : MonoBehaviour
     [SerializeField]
     OnOffButton fullScreen;
 
-    [Header("The two pages")]
+    [Header("The pages")]
     [SerializeField]
     GameObject settingsPage;
 
@@ -52,6 +52,16 @@ public class SettingsPanel : MonoBehaviour
 
     [SerializeField]
     Button backFromControls;
+
+    [SerializeField]
+    Button openCredits;
+
+    [Tooltip("Tells who made the pictures, the letters and the sounds.")]
+    [SerializeField]
+    GameObject creditsPage;
+
+    [SerializeField]
+    Button backFromCredits;
 
     // We came here from the settings, so go back to those as well.
     bool isAfterSettings = false;
@@ -91,11 +101,9 @@ public class SettingsPanel : MonoBehaviour
 
         back.OnPress(Close);
         backFromControls.OnPress(Close);
-        openControls.OnPress(() =>
-        {
-            showPage(controlsPage);
-            isAfterSettings = true;
-        });
+        backFromCredits.OnPress(Close);
+        openControls.OnPress(() => showNextPage(controlsPage));
+        openCredits.OnPress(() => showNextPage(creditsPage));
     }
 
     public void Open()
@@ -118,11 +126,18 @@ public class SettingsPanel : MonoBehaviour
     /// <summary> Go straight to the page with the controls. </summary>
     public void OpenControls() => showPage(controlsPage);
 
+    void showNextPage(GameObject page)
+    {
+        showPage(page);
+        isAfterSettings = true;
+    }
+
     void showPage(GameObject page)
     {
         isAfterSettings = false;
         settingsPage.SetActive(page == settingsPage);
         controlsPage.SetActive(page == controlsPage);
+        creditsPage.SetActive(page == creditsPage);
         gameObject.SetActive(true);
     }
 
