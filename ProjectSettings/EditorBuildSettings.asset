@@ -12,11 +12,11 @@ EditorBuildSettings:
     path: Assets/08_Scenes/Maps/Map1_CanyonPass.unity
     guid: d3d1cc0f5b978294880ed2e872d70393
   - enabled: 1
-    path: Assets/08_Scenes/Maps/Map2_RiverCrossing.unity
-    guid: 2097834593ac4a248bd96e87a522217e
-  - enabled: 1
-    path: Assets/08_Scenes/Maps/Map3_TwinPortals.unity
+    path: Assets/08_Scenes/Maps/Map2_TwinPortals.unity
     guid: 3a337cc47f684e6498c78c5266f731ed
+  - enabled: 1
+    path: Assets/08_Scenes/Maps/Map3_RiverCrossing.unity
+    guid: 2097834593ac4a248bd96e87a522217e
   - enabled: 1
     path: Assets/08_Scenes/Maps/Map4_CrownHill.unity
     guid: 0f080c302151c254fa35296935c7409f
