@@ -531,3 +531,24 @@ MonoBehaviour:
     pitchVariation: 0
     pause: 0
     isImportant: 1
+  - sound: 64
+    clips:
+    - {fileID: 8300000, guid: 5e96ba03a7c12344a95deee937ea89f6, type: 3}
+    volume: 0.75
+    pitchVariation: 0
+    pause: 5
+    isImportant: 1
+  - sound: 65
+    clips:
+    - {fileID: 8300000, guid: 2267eb4522a73d34eba60d69ebfd1fce, type: 3}
+    volume: 0.75
+    pitchVariation: 0
+    pause: 5
+    isImportant: 1
+  - sound: 66
+    clips:
+    - {fileID: 8300000, guid: 69e410805be97054486fe6490070979c, type: 3}
+    volume: 0.75
+    pitchVariation: 0
+    pause: 5
+    isImportant: 1
