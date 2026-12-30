@@ -67,20 +67,17 @@ public class Match : MonoBehaviour
         if (building.entityData.Actor == EntityActor.player)
         {
             if (countOurBuildings() > 0)
-                Announcement.Show($"You lost your {name.ToLower()}!", bad);
+                Announcement.Show($"You lost your {name.ToLower()}!", News.Bad);
         }
         else if (!Raid.IsReached)
         {
             Announcement.Show(
                 $"{name} raided! {Raid.Raided} of {Raid.Total}",
-                good
+                News.Good
             );
             OnRaided?.Invoke();
         }
     }
-
-    static readonly Color good = new Color(0.6f, 0.85f, 1f);
-    static readonly Color bad = new Color(1f, 0.45f, 0.35f);
 
     void end(bool isWon)
     {

@@ -116,8 +116,6 @@ public class EnemyAttacks : MonoBehaviour
     const float supportDistance = 4f;
     const float roomPerGuard = 2f;
 
-    static readonly Color warning = new Color(1f, 0.45f, 0.35f);
-
     Entity entity;
     Spawning spawning;
     float firstAttack;
@@ -319,7 +317,7 @@ public class EnemyAttacks : MonoBehaviour
             outpost.IsGrowing
                 ? $"The {sender} gets stronger: {units}!"
                 : $"The {sender} sends {units}!",
-            warning
+            News.Bad
         );
         outpost.waves++;
         OnSent?.Invoke(strong.UnitData);

@@ -32,7 +32,6 @@ public class MagicGate : MonoBehaviour
     const float lightStrength = 3f;
 
     static readonly int colorProperty = Shader.PropertyToID("_BaseColor");
-    static readonly Color good = new Color(0.55f, 0.85f, 1f);
 
     public event Action OnOpened;
 
@@ -77,12 +76,12 @@ public class MagicGate : MonoBehaviour
         else if (seal.portal.Owner == EntityActor.player)
             Announcement.Show(
                 $"Portal {Held} of {Total}! Leave some units to hold it.",
-                good
+                News.Good
             );
         else
             Announcement.Show(
                 "Portal lost! Somebody has to stay there.",
-                seal.portal.GetColor(EntityActor.enemy)
+                News.Bad
             );
     }
 

@@ -96,9 +96,6 @@ public class Siege : MonoBehaviour, IGoal
     const float roomPerUnit = 1.8f;
     const float secondsUntilWarning = 7f;
 
-    static readonly Color good = new Color(0.55f, 0.85f, 1f);
-    static readonly Color warning = new Color(1f, 0.45f, 0.35f);
-
     readonly List<AttackGroup> groups = new List<AttackGroup>();
 
     // Infinity as long as the gates are shut.
@@ -251,14 +248,17 @@ public class Siege : MonoBehaviour, IGoal
 
         if (side.portal.Owner == EntityActor.player)
         {
-            Announcement.Show($"The {side.displayName} is yours again!", good);
+            Announcement.Show(
+                $"The {side.displayName} is yours again!",
+                News.Good
+            );
             return;
         }
 
         Announcement.Show(
             $"You lost the {side.displayName}!\n"
                 + "<size=70%>A new wave comes through it!</size>",
-            warning
+            News.Bad
         );
         StartCoroutine(sendWave(side.portal));
     }
@@ -300,7 +300,10 @@ public class Siege : MonoBehaviour, IGoal
     {
         siegeAt = Time.time + secondsToPrepare;
         ResourceController.singleton.AddGold(goldForGates);
-        Announcement.Show("The gates are open! Their army gets ready...", good);
+        Announcement.Show(
+            "The gates are open! Their army gets ready...",
+            News.Good
+        );
         StartCoroutine(warn());
     }
 
@@ -309,7 +312,7 @@ public class Siege : MonoBehaviour, IGoal
         yield return new WaitForSeconds(secondsUntilWarning);
         Announcement.Show(
             "If a portal falls, more enemies will come through it!",
-            warning
+            News.Bad
         );
     }
 
@@ -349,7 +352,7 @@ public class Siege : MonoBehaviour, IGoal
         attack(parts[2], sides[1]);
 
         SoundPlayer.PlayNews(Sound.AttackComing, Sound.TellThreeSides);
-        Announcement.Show("They attack from three sides!", warning);
+        Announcement.Show("They attack from three sides!", News.Bad);
         OnSiege?.Invoke();
     }
 

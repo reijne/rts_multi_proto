@@ -10,9 +10,6 @@ public class Giant : MonoBehaviour
     [SerializeField]
     string message = "A golem is coming!";
 
-    [SerializeField]
-    Color messageColor = new Color(1f, 0.45f, 0.25f);
-
     [Tooltip("How much the camera shakes, in meters.")]
     [SerializeField]
     float roarShake = 0.6f;
@@ -53,7 +50,7 @@ public class Giant : MonoBehaviour
 
         // Also when we look at another part of the map.
         SoundPlayer.Play(Sound.Roar);
-        Announcement.Show(message, messageColor);
+        Announcement.Show(message, News.Bad);
         CameraController.singleton.Shake(roarShake, transform.position);
     }
 

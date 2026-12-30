@@ -84,10 +84,6 @@ public class CapturePointDisplay : MonoBehaviour
     void showMessage() =>
         Announcement.Show(
             isOurs ? "Portal captured!" : "Portal lost!",
-            Color.Lerp(
-                capturePoint.GetColor(capturePoint.Owner),
-                Color.white,
-                0.3f
-            )
+            isOurs ? News.Good : News.Bad
         );
 }
