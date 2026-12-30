@@ -51,14 +51,6 @@ public class Health : MonoBehaviour
             );
     }
 
-    /// <summary> Lose a part of what is left, so nobody dies of this. </summary>
-    /// <param name="part"> From 0 to 1. </param>
-    public void Weaken(float part)
-    {
-        if (entity.IsEnabled)
-            currentHealth = Mathf.Max(1f, currentHealth * (1f - part));
-    }
-
     public void GetHit(float amount, Entity attacker = null)
     {
         if (!entity.IsEnabled)

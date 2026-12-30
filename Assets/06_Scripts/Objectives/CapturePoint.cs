@@ -97,7 +97,12 @@ public class CapturePoint : MonoBehaviour
     const float secondsBetweenChecks = 0.2f;
     const float maximumHeightDifference = 3f;
 
+    // How much brighter the portal gets, and how fast it burns then.
+    const float surgeStrength = 4f;
+    const float flickersPerSecond = 3f;
+
     Material glow;
+    float surgeUntil = float.NegativeInfinity;
     float nextCheck;
     float nextPayment;
     bool ownerInside;
@@ -129,6 +134,23 @@ public class CapturePoint : MonoBehaviour
 
         updateProgress();
         payPlayer();
+        showSurge();
+    }
+
+    /// <summary> Something big comes through the portal. </summary>
+    public void Surge(float seconds) => surgeUntil = Time.time + seconds;
+
+    void showSurge()
+    {
+        if (surgeUntil == float.NegativeInfinity)
+            return;
+
+        bool isDone = Time.time >= surgeUntil;
+        float flicker = Mathf.PingPong(Time.time * flickersPerSecond, 1f);
+        float strength = isDone ? 1f : Mathf.Lerp(1f, surgeStrength, flicker);
+        glow.SetColor("_Color", GetColor(Owner) * (glowStrength * strength));
+        if (isDone)
+            surgeUntil = float.NegativeInfinity;
     }
 
     void lookWhoIsInside()

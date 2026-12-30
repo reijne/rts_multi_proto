@@ -56433,9 +56433,15 @@ MonoBehaviour:
   - {fileID: 1845054843}
   - {fileID: 649924185}
   partPerPortal: 0.25
-  lightning: {fileID: 4661201962872441835, guid: 2ac08cc9f81e0f04a8cc9aabc1b527ac, type: 3}
-  lightningDamage: 0.5
-  lightningShake: 0.6
+  wave:
+  - {fileID: 11400000, guid: a1c47c34d19694d85bcca189cd5b49d0, type: 2}
+  - {fileID: 11400000, guid: a1c47c34d19694d85bcca189cd5b49d0, type: 2}
+  - {fileID: 11400000, guid: a1c47c34d19694d85bcca189cd5b49d0, type: 2}
+  - {fileID: 11400000, guid: a1c47c34d19694d85bcca189cd5b49d0, type: 2}
+  - {fileID: 11400000, guid: a1081db7885504848bbc0d278824840b, type: 2}
+  - {fileID: 11400000, guid: a1c47c34d19694d85bcca189cd5b49d0, type: 2}
+  - {fileID: 11400000, guid: a1c47c34d19694d85bcca189cd5b49d0, type: 2}
+  - {fileID: 11400000, guid: a1081db7885504848bbc0d278824840b, type: 2}
   unitsPerPortal: 2
   secondsBetweenPortalAttacks: 20
 --- !u!1001 &1462100586

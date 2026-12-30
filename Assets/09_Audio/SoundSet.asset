@@ -582,10 +582,3 @@ MonoBehaviour:
     pitchVariation: 0
     pause: 60
     isImportant: 1
-  - sound: 71
-    clips:
-    - {fileID: 8300000, guid: 3e83e8a0f16987242aa392d68f9d276c, type: 3}
-    volume: 0.8
-    pitchVariation: 0
-    pause: 1
-    isImportant: 1

@@ -9,7 +9,7 @@ using Random = UnityEngine.Random;
 ///     On this map the player defends. Small groups come out of the portals until
 ///     the player holds both of them. That opens the gates of the enemy camp, and
 ///     a while later its whole army attacks both portals and the base at once.
-///     Whenever a portal falls then, lightning strikes the base.
+///     Whenever a portal falls then, a new wave comes through it.
 /// </summary>
 public class Siege : MonoBehaviour, IGoal
 {
@@ -78,19 +78,11 @@ public class Siege : MonoBehaviour, IGoal
     float partPerPortal = 0.25f;
 
     [Header("When the player loses a portal")]
+    [Tooltip("Comes through the portal right away, in this order.")]
     [SerializeField]
-    Lightning lightning;
+    SpawningData[] wave = { };
 
-    [Tooltip("The part of their health that all buildings lose.")]
-    [SerializeField]
-    [Range(0f, 1f)]
-    float lightningDamage = 0.5f;
-
-    [Tooltip("How much the camera shakes, in meters.")]
-    [SerializeField]
-    float lightningShake = 0.6f;
-
-    [Tooltip("What comes out of a portal that the player lost.")]
+    [Tooltip("What follows for as long as the portal is theirs.")]
     [SerializeField]
     int unitsPerPortal = 2;
 
@@ -98,8 +90,10 @@ public class Siege : MonoBehaviour, IGoal
     float secondsBetweenPortalAttacks = 20f;
 
     const float secondsBetweenOrders = 0.25f;
-    const float secondsUntilLightning = 0.8f;
-    const float secondsBetweenBolts = 0.3f;
+    const float secondsUntilWave = 3f;
+    const float secondsBetweenUnits = 0.4f;
+    const int unitsPerRow = 4;
+    const float roomPerUnit = 1.8f;
     const float secondsUntilWarning = 7f;
 
     static readonly Color good = new Color(0.55f, 0.85f, 1f);
@@ -117,7 +111,10 @@ public class Siege : MonoBehaviour, IGoal
     /// <summary> The whole army is on its way. </summary>
     public event Action OnSiege;
 
-    int armyLeft => army.Count(unit => !AttackGroup.IsDead(unit));
+    // Everybody that has to be beaten, with the waves that came later.
+    readonly List<Entity> enemies = new List<Entity>();
+
+    int armyLeft => enemies.Count(unit => !AttackGroup.IsDead(unit));
 
     bool isCampStanding =>
         camp != null && camp.GetComponent<Entity>().IsEnabled;
@@ -149,13 +146,14 @@ public class Siege : MonoBehaviour, IGoal
                     : "Take the portals back!";
 
             return "Defend both portals and your base! "
-                + $"{army.Length - armyLeft} of {army.Length} enemies beaten";
+                + $"{enemies.Count - armyLeft} of {enemies.Count} enemies beaten";
         }
     }
 
     void Start()
     {
         Match.singleton.Goal = this;
+        enemies.AddRange(army);
         gate.OnOpened += prepare;
         foreach (Side side in sides)
             side.portal.OnCaptured += () => tellOwner(side);
@@ -259,32 +257,42 @@ public class Siege : MonoBehaviour, IGoal
 
         Announcement.Show(
             $"You lost the {side.displayName}!\n"
-                + "<size=70%>Lightning strikes your base!</size>",
+                + "<size=70%>A new wave comes through it!</size>",
             warning
         );
-        StartCoroutine(strikeBase());
+        StartCoroutine(sendWave(side.portal));
     }
 
-    /// <summary> Every building loses a part of its health, but none falls. </summary>
-    IEnumerator strikeBase()
+    /// <summary> They line up in front of the portal, and then leave together. </summary>
+    IEnumerator sendWave(CapturePoint portal)
     {
-        yield return new WaitForSeconds(secondsUntilLightning);
-        SoundPlayer.Play(Sound.Thunder);
+        portal.Surge(secondsUntilWave + wave.Length * secondsBetweenUnits);
+        yield return new WaitForSeconds(secondsUntilWave);
+        SoundPlayer.Play(Sound.AttackComing);
 
-        Entity[] buildings = EntityController.singleton.entities
-            .Where(entity => entity.IsBuilding)
-            .ToArray();
-        foreach (Entity building in buildings)
+        var units = new List<Entity>();
+        for (int i = 0; i < wave.Length; i++)
         {
-            if (AttackGroup.IsDead(building))
-                continue;
+            if (!isCampStanding || Match.singleton.IsOver)
+                yield break;
 
-            Vector3 spot = building.transform.position;
-            Instantiate(lightning, spot, Quaternion.identity);
-            CameraController.singleton.Shake(lightningShake, spot);
-            building.health.Weaken(lightningDamage);
-            yield return new WaitForSeconds(secondsBetweenBolts);
+            float side = i % unitsPerRow - (unitsPerRow - 1) / 2f;
+            float row = (wave.Length - 1) / unitsPerRow - i / unitsPerRow;
+            Vector3 spot = portal.transform.TransformDirection(
+                new Vector3(side, 0f, row + 1f) * roomPerUnit
+            );
+            Entity unit = camp.SpawnUnitAt(
+                wave[i],
+                portal.Exit,
+                portal.Exit + spot
+            );
+            units.Add(unit);
+            enemies.Add(unit);
+            yield return new WaitForSeconds(secondsBetweenUnits);
         }
+
+        units.RemoveAll(AttackGroup.IsDead);
+        groups.Add(new AttackGroup(units));
     }
 
     /// <summary> The gates are open, so everybody gets some time. </summary>
@@ -300,7 +308,7 @@ public class Siege : MonoBehaviour, IGoal
     {
         yield return new WaitForSeconds(secondsUntilWarning);
         Announcement.Show(
-            "If a portal falls, lightning will strike your base!",
+            "If a portal falls, more enemies will come through it!",
             warning
         );
     }
