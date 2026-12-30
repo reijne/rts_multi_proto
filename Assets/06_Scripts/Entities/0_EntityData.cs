@@ -57,6 +57,11 @@ public class EntityData : ScriptableObject
     private Sound newsVoice = Sound.None;
     public Sound NewsVoice => newsVoice;
 
+    [Tooltip("The tune for when the enemy sends it.")]
+    [SerializeField]
+    private Sound attackMusic = Sound.None;
+    public Sound AttackMusic => attackMusic;
+
     [Tooltip("How far it lifts the fog of war, in meters.")]
     [SerializeField]
     private float visionRange = 18f;

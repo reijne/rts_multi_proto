@@ -21,4 +21,5 @@ MonoBehaviour:
   selectVoice: 0
   orderVoice: 0
   newsVoice: 53
+  attackMusic: 69
   visionRange: 18

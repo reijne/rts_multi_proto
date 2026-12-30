@@ -211,6 +211,10 @@ public class SoundPlayer : MonoBehaviour
             singleton.loop(sound, loudness);
     }
 
+    /// <summary> How loud we play it, before what the player chose. </summary>
+    public float GetVolume(Sound sound) =>
+        volume * (set.Get(sound)?.volume ?? 0f);
+
     bool playAt(Sound sound, Vector3 spot)
     {
         if (CameraController.singleton == null)
@@ -254,7 +258,7 @@ public class SoundPlayer : MonoBehaviour
         lastPlayed[sound] = Time.unscaledTime;
 
         source.clip = entry.clips[Random.Range(0, entry.clips.Length)];
-        source.volume = volume * entry.volume * loudness;
+        source.volume = GetVolume(sound) * loudness;
         source.pitch =
             1f + Random.Range(-entry.pitchVariation, entry.pitchVariation);
         source.panStereo = pan;
@@ -296,6 +300,6 @@ public class SoundPlayer : MonoBehaviour
             loops.Add(sound, source);
         }
 
-        source.volume = volume * entry.volume * loudness;
+        source.volume = GetVolume(sound) * loudness;
     }
 }

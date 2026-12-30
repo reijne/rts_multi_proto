@@ -9,11 +9,10 @@ public class RaidGoal : IGoal
     /// <summary> How many buildings the enemy started with. </summary>
     public int Total { get; private set; } = 0;
 
-    public int Raided => Total - left;
+    public int Left => CountBuildings(EnemyController.singleton.Enemies);
+    public int Raided => Total - Left;
 
-    int left => CountBuildings(EnemyController.singleton.Enemies);
-
-    public bool IsReached => left == 0;
+    public bool IsReached => Left == 0;
 
     public string Text =>
         Total == 1
@@ -26,7 +25,7 @@ public class RaidGoal : IGoal
             : $"You raided all {Total} enemy buildings";
 
     /// <summary> Buildings report themselves in the first moments of a match. </summary>
-    public void Count() => Total = Mathf.Max(Total, left);
+    public void Count() => Total = Mathf.Max(Total, Left);
 
     public static int CountBuildings(IReadOnlyList<Entity> entities)
     {

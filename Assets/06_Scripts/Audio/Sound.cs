@@ -78,4 +78,13 @@ public enum Sound
     TellStronger,
     TellFirstPortal,
     TellGateOpen,
+
+    // What happens to the goal of a map.
+    TellRaided,
+    TellOneLeft,
+    TellThreeSides,
+    MusicRaided,
+    MusicOneLeft,
+    MusicGolem,
+    MusicSiege,
 }

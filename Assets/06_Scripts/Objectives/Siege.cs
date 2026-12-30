@@ -273,7 +273,7 @@ public class Siege : MonoBehaviour, IGoal
         groups.Add(new AttackGroup(parts[1]));
         attack(parts[2], sides[1]);
 
-        SoundPlayer.Play(Sound.AttackComing);
+        SoundPlayer.PlayNews(Sound.AttackComing, Sound.TellThreeSides);
         Announcement.Show("They attack from three sides!", warning);
         OnSiege?.Invoke();
     }

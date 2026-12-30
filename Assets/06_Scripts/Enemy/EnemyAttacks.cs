@@ -106,6 +106,9 @@ public class EnemyAttacks : MonoBehaviour
     readonly List<AttackGroup> groups = new List<AttackGroup>();
     readonly List<Entity> guards = new List<Entity>();
 
+    /// <summary> A wave is on its way, with this as its strongest unit. </summary>
+    public event Action<EntityData> OnSent;
+
     const float secondsBetweenOrders = 0.25f;
 
     // Guards in front of the portal, and the ones that shoot behind it.
@@ -319,6 +322,7 @@ public class EnemyAttacks : MonoBehaviour
             warning
         );
         outpost.waves++;
+        OnSent?.Invoke(strong.UnitData);
     }
 
     /// <summary> Such as "a lich" or "3 liches". </summary>

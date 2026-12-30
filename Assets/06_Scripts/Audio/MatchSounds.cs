@@ -9,6 +9,9 @@ public class MatchSounds : MonoBehaviour
     [SerializeField]
     MapList maps;
 
+    // First the building, then the news.
+    const float secondsToCollapse = 1f;
+
     MagicGate gate;
     bool isGateOpen = false;
 
@@ -17,7 +20,10 @@ public class MatchSounds : MonoBehaviour
         SoundPlayer.Play(Sound.MatchStart);
 
         if (Match.singleton != null)
+        {
             Match.singleton.OnEnded += playEnd;
+            Match.singleton.OnRaided += tellRaided;
+        }
 
         gate = FindFirstObjectByType<MagicGate>();
         foreach (
@@ -36,6 +42,14 @@ public class MatchSounds : MonoBehaviour
         else
             SoundPlayer.Play(maps.GetCurrent()?.victorySound ?? Sound.Victory);
     }
+
+    static void tellRaided() =>
+        SoundPlayer.Tell(
+            Match.singleton.Raid.Left == 1
+                ? Sound.TellOneLeft
+                : Sound.TellRaided,
+            secondsToCollapse
+        );
 
     void playCapture(CapturePoint point)
     {
