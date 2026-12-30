@@ -13361,7 +13361,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: voices with VoxCPM2, music with ACE Music,
+  m_text: voices (VoxCPM2), music (ACE), icon (Qwen),
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
@@ -16878,7 +16878,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: sounds with Stable Audio 3 and LTX-2.3, icon with Qwen
+  m_text: sounds (Stable Audio 3 and LTX-2.3)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
   m_sharedMaterial: {fileID: 5445055438213394804, guid: b159bed2b69878f4fa21dc439a369d99, type: 2}
