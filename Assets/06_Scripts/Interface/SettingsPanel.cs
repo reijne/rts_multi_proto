@@ -66,6 +66,8 @@ public class SettingsPanel : MonoBehaviour
     // We came here from the settings, so go back to those as well.
     bool isAfterSettings = false;
 
+    bool wasFullScreen = false;
+
     /// <summary> The player is done here. </summary>
     public event Action OnClosed;
 
@@ -106,6 +108,13 @@ public class SettingsPanel : MonoBehaviour
         openCredits.OnPress(() => showNextPage(creditsPage));
     }
 
+    void Update()
+    {
+        // It takes a moment, and some keys leave full screen as well.
+        if (wasFullScreen != GameSettings.IsFullScreen)
+            showFullScreen();
+    }
+
     public void Open()
     {
         cameraSpeed.minValue = GameSettings.SlowestCamera;
@@ -119,8 +128,14 @@ public class SettingsPanel : MonoBehaviour
 
         screenEdge.Show(GameSettings.IsScreenEdgeOn);
         screenShake.Show(GameSettings.IsScreenShakeOn);
-        fullScreen.Show(GameSettings.IsFullScreen);
+        showFullScreen();
         showPage(settingsPage);
+    }
+
+    void showFullScreen()
+    {
+        wasFullScreen = GameSettings.IsFullScreen;
+        fullScreen.Show(wasFullScreen);
     }
 
     /// <summary> Go straight to the page with the controls. </summary>

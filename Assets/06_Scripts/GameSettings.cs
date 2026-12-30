@@ -77,13 +77,13 @@ public static class GameSettings
     /// <summary> Unity remembers this one by itself. </summary>
     public static bool IsFullScreen
     {
-        get => Screen.fullScreen;
+        get => Game.IsInBrowser ? BrowserPage.IsFullScreen : Screen.fullScreen;
         set
         {
             // The page decides how big the game is, when it is not full screen.
             if (Game.IsInBrowser)
             {
-                Screen.fullScreen = value;
+                BrowserPage.IsFullScreen = value;
                 return;
             }
 
