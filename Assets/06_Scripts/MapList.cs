@@ -41,6 +41,13 @@ public class MapList : ScriptableObject
     Map[] maps = { };
     public Map[] Maps => maps;
 
+    [Tooltip(
+        "To learn how to play. It is not one of the maps, so nothing waits for it."
+    )]
+    [SerializeField]
+    Map practice;
+    public Map Practice => practice;
+
     /// <summary> The scene we start with, and go back to. </summary>
     const string mainMenu = "MainMenu";
     const string gameName = "For the Crown";
@@ -52,19 +59,30 @@ public class MapList : ScriptableObject
     // The map we play now, as the player knows it.
     static string currentName = gameName;
 
+    static bool isPlaying(Map map) =>
+        map.scene == SceneManager.GetActiveScene().name;
+
     /// <summary> Which map we play now, or -1 in any other scene. </summary>
-    int current =>
-        Array.FindIndex(
-            maps,
-            map => map.scene == SceneManager.GetActiveScene().name
-        );
+    int current => Array.FindIndex(maps, isPlaying);
 
     /// <returns> Nothing when this scene is not one of the maps. </returns>
-    public Map GetCurrent() => current < 0 ? null : maps[current];
+    public Map GetCurrent() =>
+        isPlaying(practice)
+            ? practice
+            : current < 0
+                ? null
+                : maps[current];
 
     /// <returns> Nothing when this is the last map, or not a map at all. </returns>
-    public Map GetNext() =>
-        current < 0 || current + 1 == maps.Length ? null : maps[current + 1];
+    public Map GetNext()
+    {
+        if (isPlaying(practice))
+            return maps[0];
+
+        return current < 0 || current + 1 == maps.Length
+            ? null
+            : maps[current + 1];
+    }
 
     const string wonSetting = "Map.Won.";
 

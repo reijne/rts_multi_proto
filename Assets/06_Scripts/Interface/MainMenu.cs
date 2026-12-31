@@ -34,6 +34,10 @@ public class MainMenu : MonoBehaviour
     [SerializeField]
     MapButton mapButton;
 
+    [Tooltip("For somebody who plays for the first time.")]
+    [SerializeField]
+    Button practice;
+
     [SerializeField]
     Button back;
 
@@ -57,6 +61,7 @@ public class MainMenu : MonoBehaviour
         // A browser tab has its own way out, so that board does not hang there.
         quit.transform.parent.gameObject.SetActive(!Game.IsInBrowser);
         tellUs.OnPress(() => BrowserPage.Open(page));
+        practice.OnPress(() => play(maps.Practice));
         back.OnPress(showHome);
         settings.OnClosed += showHome;
 

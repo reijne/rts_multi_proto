@@ -52,3 +52,12 @@ MonoBehaviour:
       in the mountains.
     storyVoice: 57
     victorySound: 40
+  practice:
+    scene: Map0_TrainingCamp
+    displayName: Training Camp
+    description: Learn how to play, one step at a time.
+    picture: {fileID: 0}
+    pictureBefore: {fileID: 0}
+    story: 
+    storyVoice: 0
+    victorySound: 23

@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/08_Scenes/MainMenu.unity
     guid: 297e18d6dc4fa0348908ca01d1568cfb
   - enabled: 1
+    path: Assets/08_Scenes/Maps/Map0_TrainingCamp.unity
+    guid: 3e767acd88cbd114c8ec2ee272114ed1
+  - enabled: 1
     path: Assets/08_Scenes/Maps/Map1_CanyonPass.unity
     guid: d3d1cc0f5b978294880ed2e872d70393
   - enabled: 1
