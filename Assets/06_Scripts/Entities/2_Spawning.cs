@@ -139,6 +139,9 @@ public class Spawning : MonoBehaviour
             queue.Add(unit);
     }
 
+    /// <summary> How many units are waiting to come out. </summary>
+    public int QueueLength => queue.Count;
+
     /// <summary> How many of this unit are waiting to come out. </summary>
     public int CountInQueue(SpawningData unit) =>
         queue.FindAll(queued => queued == unit).Count;

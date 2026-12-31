@@ -26,6 +26,9 @@ public class Match : MonoBehaviour
     /// <summary> Whether the player won, after the match is over. </summary>
     public bool IsWon { get; private set; } = false;
 
+    /// <summary> Whether the player gave up. </summary>
+    public bool IsRetreat { get; private set; } = false;
+
     public float Seconds { get; private set; } = 0f;
 
     /// <summary> What happened until now, to tell about it at the end. </summary>
@@ -86,6 +89,16 @@ public class Match : MonoBehaviour
             );
             OnRaided?.Invoke();
         }
+    }
+
+    /// <summary> The player gives up, so the enemy wins. </summary>
+    public void Retreat()
+    {
+        if (IsOver)
+            return;
+
+        IsRetreat = true;
+        end(isWon: false);
     }
 
     void end(bool isWon)

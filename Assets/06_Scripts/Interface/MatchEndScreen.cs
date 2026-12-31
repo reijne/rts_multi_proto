@@ -90,13 +90,18 @@ public class MatchEndScreen : MonoBehaviour
 
     IEnumerator show()
     {
-        yield return lastMoment.Play(match);
+        // Nothing falls when the player leaves by themself.
+        if (!match.IsRetreat)
+            yield return lastMoment.Play(match);
+        Announcement.Hide();
         Time.timeScale = 0f;
 
         title.text = match.IsWon ? "Victory" : "Defeat";
         subtitle.text = match.IsWon
             ? match.Goal.WonText
-            : "Your base was destroyed";
+            : match.IsRetreat
+                ? "Your army went home"
+                : "Your base was destroyed";
         wonBanner.SetActive(match.IsWon);
         lostBanner.SetActive(!match.IsWon);
 
