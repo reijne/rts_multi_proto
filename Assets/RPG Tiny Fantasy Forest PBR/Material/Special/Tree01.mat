@@ -48,7 +48,7 @@ Material:
     m_Floats:
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Strength: 4
+    - _Strength: 8
     m_Colors:
     - _Direction: {r: -7, g: 5, b: 0, a: 0}
   m_BuildTextureStacks: []
