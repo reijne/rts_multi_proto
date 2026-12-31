@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -14,7 +15,7 @@ public class MagicGate : MonoBehaviour
         public CapturePoint portal;
 
         [Tooltip("Show at the gates who holds the portal.")]
-        public Renderer[] lights;
+        public GateCrystal[] crystals;
     }
 
     [SerializeField]
@@ -28,8 +29,6 @@ public class MagicGate : MonoBehaviour
 
     [SerializeField]
     float secondsToDisappear = 2.5f;
-
-    const float lightStrength = 3f;
 
     static readonly int colorProperty = Shader.PropertyToID("_BaseColor");
 
@@ -48,7 +47,9 @@ public class MagicGate : MonoBehaviour
 
     Material wallMaterial;
     Color wallColor;
-    float openedAt;
+
+    // When the last colour has reached the gates.
+    float fadesAt;
 
     void Start()
     {
@@ -61,18 +62,21 @@ public class MagicGate : MonoBehaviour
         foreach (Seal seal in seals)
         {
             seal.portal.OnCaptured += () => onCaptured(seal);
-            showLight(seal);
+            foreach (GateCrystal crystal in seal.crystals)
+                crystal.Show(seal.portal.GetColor(seal.portal.Owner));
         }
     }
 
     void onCaptured(Seal seal)
     {
-        showLight(seal);
+        foreach (GateCrystal crystal in seal.crystals)
+            crystal.Change(seal.portal.GetColor(seal.portal.Owner));
+
         if (IsOpen)
             return;
 
         if (Held == Total)
-            open();
+            open(seal);
         else if (seal.portal.Owner == EntityActor.player)
             Announcement.Show(
                 $"Portal {Held} of {Total}! Leave some units to hold it.",
@@ -85,12 +89,10 @@ public class MagicGate : MonoBehaviour
             );
     }
 
-    void open()
+    void open(Seal lastSeal)
     {
         IsOpen = true;
-        openedAt = Time.time;
-        foreach (NavMeshObstacle obstacle in obstacles)
-            obstacle.enabled = false;
+        fadesAt = Time.time + lastSeal.crystals.Max(c => c.SecondsAway);
 
         // The magic is broken, so they do not have to be guarded anymore.
         foreach (Seal seal in seals)
@@ -99,24 +101,24 @@ public class MagicGate : MonoBehaviour
         OnOpened?.Invoke();
     }
 
-    void showLight(Seal seal)
-    {
-        Color color = seal.portal.GetColor(seal.portal.Owner);
-        foreach (Renderer light in seal.lights)
-            light.material.SetColor(colorProperty, color * lightStrength);
-    }
-
     void Update()
     {
-        if (!IsOpen || !walls[0].enabled)
+        if (!IsOpen || Time.time < fadesAt || !walls[0].enabled)
             return;
 
-        float left = 1f - (Time.time - openedAt) / secondsToDisappear;
+        float left = Mathf.Clamp01(
+            1f - (Time.time - fadesAt) / secondsToDisappear
+        );
+        foreach (NavMeshObstacle obstacle in obstacles)
+            obstacle.enabled = false;
         foreach (Renderer wall in walls)
             wall.enabled = left > 0f;
+        foreach (Seal seal in seals)
+            foreach (GateCrystal crystal in seal.crystals)
+                crystal.FadeLine(left);
 
         Color color = wallColor;
-        color.a *= Mathf.Clamp01(left);
+        color.a *= left;
         wallMaterial.SetColor(colorProperty, color);
     }
 }
