@@ -53,7 +53,10 @@ public class LoadingScreen : MonoBehaviour
     {
         if (nextTip < 0)
             nextTip = Random.Range(0, tips.Length);
-        return tips[nextTip++ % tips.Length];
+
+        string next = tips[nextTip++ % tips.Length];
+        // In a browser another key makes a group, see ControlGroups.
+        return Game.IsInBrowser ? next.Replace("Ctrl", "Alt") : next;
     }
 
     IEnumerator load(string scene, float seconds)
