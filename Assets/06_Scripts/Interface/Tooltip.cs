@@ -55,14 +55,16 @@ public class Tooltip : MonoBehaviour
 
         // So we know how big it is.
         LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
-        place((RectTransform)button.transform);
+        place(button.transform);
     }
 
     /// <summary> Above the button, or below it when there is no room. </summary>
-    void place(RectTransform target)
+    void place(Transform target)
     {
         var area = (RectTransform)transform;
-        Bounds around = getBounds(target);
+        Bounds around = target is RectTransform onScreen
+            ? getBounds(onScreen)
+            : getBounds(target.GetComponentInChildren<Collider>());
         Vector2 size = panel.rect.size;
         Rect screen = area.rect;
 
@@ -88,4 +90,24 @@ public class Tooltip : MonoBehaviour
             transform,
             target
         );
+
+    /// <summary> Of a button that stands in the world. </summary>
+    Bounds getBounds(Collider target)
+    {
+        Entity.TryGetScreenRect(target.bounds, out Rect fromTop);
+        Vector2 min = toLocal(fromTop.xMin, Screen.height - fromTop.yMax);
+        Vector2 max = toLocal(fromTop.xMax, Screen.height - fromTop.yMin);
+        return new Bounds((min + max) / 2f, max - min);
+    }
+
+    Vector2 toLocal(float x, float y)
+    {
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            (RectTransform)transform,
+            new Vector2(x, y),
+            null,
+            out Vector2 local
+        );
+        return local;
+    }
 }

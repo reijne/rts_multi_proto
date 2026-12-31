@@ -254,6 +254,25 @@ public class EntityController : MonoBehaviour
         return closest;
     }
 
+    /// <summary>
+    ///     Whether a unit covers something else in the world, that is this far
+    ///     from the camera.
+    /// </summary>
+    public bool HasUnitInFront(Vector2 cursor, float distance) =>
+        isInFront(findEntity(entities, cursor), distance)
+        || isInFront(
+            findEntity(EnemyController.singleton.Enemies, cursor),
+            distance
+        );
+
+    static bool isInFront(Entity unit, float distance) =>
+        unit != null
+        && !unit.IsBuilding
+        && Vector3.Distance(
+            Camera.main.transform.position,
+            unit.transform.position
+        ) < distance;
+
     /// <summary> Send the selected units to fight one enemy, until it is gone. </summary>
     public void Attack(Entity enemy)
     {

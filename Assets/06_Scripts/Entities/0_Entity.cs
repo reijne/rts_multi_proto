@@ -150,10 +150,13 @@ public class Entity : MonoBehaviour
     ///     the top left of the screen.
     /// </summary>
     /// <returns> Whether any of it is in front of the camera. </returns>
-    public bool TryGetScreenRect(out Rect rect)
+    public bool TryGetScreenRect(out Rect rect) =>
+        TryGetScreenRect(collider.bounds, out rect);
+
+    /// <summary> Where something is on the screen, counted from the top. </summary>
+    public static bool TryGetScreenRect(Bounds bounds, out Rect rect)
     {
         Camera camera = Camera.main;
-        Bounds bounds = collider.bounds;
         Vector2 min = Vector2.positiveInfinity;
         Vector2 max = Vector2.negativeInfinity;
 

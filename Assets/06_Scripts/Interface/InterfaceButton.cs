@@ -35,7 +35,12 @@ public abstract class InterfaceButton
             Tooltip.singleton.Show(this);
     }
 
-    public void OnPointerExit(PointerEventData cursor)
+    public void OnPointerExit(PointerEventData cursor) => hideTooltip();
+
+    // Then the cursor never leaves it.
+    void OnDisable() => hideTooltip();
+
+    void hideTooltip()
     {
         if (Tooltip.singleton != null)
             Tooltip.singleton.Hide(this);

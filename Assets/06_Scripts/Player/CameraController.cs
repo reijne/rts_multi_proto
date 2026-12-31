@@ -65,6 +65,7 @@ public class CameraController : NetworkBehaviour
         camera = GetComponentInChildren<Camera>();
         camera.enabled = true;
         camera.tag = "MainCamera";
+        camera.gameObject.AddComponent<WorldButtonRaycaster>();
 
         targetHeight = transform.position.y;
         restPosition = camera.transform.localPosition;

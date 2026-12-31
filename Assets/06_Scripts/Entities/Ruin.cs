@@ -22,14 +22,16 @@ public class Ruin : MonoBehaviour
     public int Cost => plan.Cost;
     public EntityData Type => building.entityData;
 
-    /// <summary> Above the middle of where it was. </summary>
-    public Vector3 Top => transform.position + Vector3.up * (height * topPart);
+    /// <summary> Above the building, also while it still rises. </summary>
+    public Vector3 Top =>
+        transform.position
+        + Vector3.up * (height * Mathf.Lerp(lowestTop, 1f, Progress));
 
     /// <summary> The building has to fall down first. </summary>
     public bool IsReady => falling.IsDown;
 
-    // The roof is gone, so a sign can be a bit lower.
-    const float topPart = 0.7f;
+    // Above the rubble when it starts, as a part of the height.
+    const float lowestTop = 0.35f;
 
     FallingBuilding falling;
     Transform parent;
