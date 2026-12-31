@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: -2607009583280912227}
   - component: {fileID: 8531890142440938132}
   - component: {fileID: 5917320319534437392}
+  - component: {fileID: 8896096457644041820}
   m_Layer: 7
   m_Name: footman_barracks
   m_TagString: Untagged
@@ -194,6 +195,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   smoke: {fileID: 6401170590704989601}
   fallingPrefab: {fileID: 3873284820314631045, guid: 21340ec6098a5a0489252167d17c8954, type: 3}
+--- !u!114 &8896096457644041820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1232766363669618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331c14c1f57707941b9158e499e39770, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cost: 250
+  seconds: 30
+  effectPrefab: {fileID: 7471913655938967274, guid: 767d9fdf3ec71a947b4935209ae4d0c8, type: 3}
 --- !u!1 &163714655368316306
 GameObject:
   m_ObjectHideFlags: 0

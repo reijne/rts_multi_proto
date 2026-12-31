@@ -89,10 +89,11 @@ public class Spawning : MonoBehaviour
 
         entity.OnSelected += () => showSpawnPointVisibility(true);
         entity.OnDeselected += () => showSpawnPointVisibility(false);
-        showLevel();
+        ShowLevel();
     }
 
-    void showLevel()
+    /// <summary> Show the parts that belong to this level. </summary>
+    public void ShowLevel()
     {
         for (int i = 0; i < levelParts.Length; i++)
             levelParts[i].SetActive(Level >= i + 2);
@@ -226,7 +227,7 @@ public class Spawning : MonoBehaviour
 
         IsUpgrading = false;
         Level++;
-        showLevel();
+        ShowLevel();
         SoundPlayer.Play(Sound.Upgrade);
         if (upgradeEffectPrefab != null)
             Instantiate(

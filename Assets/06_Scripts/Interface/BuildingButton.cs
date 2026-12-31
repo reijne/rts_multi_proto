@@ -16,9 +16,9 @@ public class BuildingButton
     [SerializeField]
     EntityData type;
 
-    [Tooltip("Hidden when the player has no such building.")]
+    [Tooltip("Hidden when the player has no such building, and no ruin of it.")]
     [SerializeField]
-    GameObject content;
+    CanvasGroup content;
 
     [SerializeField]
     Image icon;
@@ -29,10 +29,18 @@ public class BuildingButton
     readonly List<Entity> buildings = new List<Entity>();
     readonly DoublePress doublePress = new DoublePress();
 
+    // What is left, when there is no such building anymore.
+    Ruin ruin;
+    bool isRuin => buildings.Count == 0 && ruin != null;
+
+    const float ruinAlpha = 0.5f;
+
     public override string TooltipTitle =>
         $"{type.DisplayName} [{type.SelectKey}]";
     public override string TooltipText =>
-        type.Description + "\nHold and drag to move this button.";
+        isRuin
+            ? "Destroyed. Click to go there, and build it again."
+            : type.Description + "\nHold and drag to move this button.";
 
     public EntityData Type => type;
 
@@ -52,7 +60,13 @@ public class BuildingButton
             if (entity.entityData == type && entity.IsEnabled)
                 buildings.Add(entity);
 
-        content.SetActive(buildings.Count > 0);
+        ruin = null;
+        foreach (Ruin left in Ruin.All)
+            if (left.Type == type)
+                ruin = left;
+
+        content.gameObject.SetActive(buildings.Count > 0 || isRuin);
+        content.alpha = isRuin ? ruinAlpha : 1f;
 
         if (Game.IsPlaying && Input.GetKeyDown(type.SelectKey))
             press();
@@ -72,6 +86,8 @@ public class BuildingButton
 
     protected override void press()
     {
+        if (isRuin)
+            CameraController.singleton.LookAt(ruin.transform.position);
         if (buildings.Count == 0)
             return;
 

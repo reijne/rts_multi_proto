@@ -70,6 +70,9 @@ public class MinimapSymbols : MaskableGraphic
             if (FogOfWar.IsExplored(point.transform.position))
                 drawCapturePoint(mesh, point);
 
+        foreach (Ruin ruin in Ruin.All)
+            drawRuin(mesh, ruin);
+
         drawEntities(mesh, EnemyController.singleton.Enemies, enemyColor);
         drawEntities(mesh, EntityController.singleton.entities, playerColor);
         drawCamera(mesh, Camera.main);
@@ -132,6 +135,15 @@ public class MinimapSymbols : MaskableGraphic
         return minimap.ToMinimap(
             ray.origin + ray.direction * (ray.origin.y / down)
         );
+    }
+
+    /// <summary> A building that is not there anymore, so only its edge. </summary>
+    void drawRuin(VertexHelper mesh, Ruin ruin)
+    {
+        Vector2 spot = minimap.ToMinimap(ruin.transform.position);
+        drawSquare(mesh, spot, buildingSize + 2f * edge, edgeColor);
+        drawSquare(mesh, spot, buildingSize, playerColor);
+        drawSquare(mesh, spot, buildingSize - 4f * edge, edgeColor);
     }
 
     void drawCapturePoint(VertexHelper mesh, CapturePoint point)

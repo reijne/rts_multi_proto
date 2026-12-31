@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 7606031868178944264}
   - component: {fileID: 3693854956413839594}
   - component: {fileID: 3875574051943159940}
+  - component: {fileID: 3659351664264269355}
   m_Layer: 7
   m_Name: wizard_house
   m_TagString: Untagged
@@ -197,6 +198,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   smoke: {fileID: 8089326457651568063}
   fallingPrefab: {fileID: 3873284820314631045, guid: 21340ec6098a5a0489252167d17c8954, type: 3}
+--- !u!114 &3659351664264269355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1640908652775104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331c14c1f57707941b9158e499e39770, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cost: 250
+  seconds: 30
+  effectPrefab: {fileID: 7471913655938967274, guid: 767d9fdf3ec71a947b4935209ae4d0c8, type: 3}
 --- !u!1 &839110114919349291
 GameObject:
   m_ObjectHideFlags: 0

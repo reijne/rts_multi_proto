@@ -37,43 +37,18 @@ public class FallingBuilding : MonoBehaviour
     float height;
     float passed = 0f;
 
+    /// <summary> Only the rubble is left. </summary>
+    public bool IsDown => looks == null;
+
     /// <summary> Look like this building from now on. </summary>
     public void Take(Entity building)
     {
-        looks = new GameObject("Looks").transform;
-        looks.SetParent(transform, false);
+        looks = BuildingLooks.Copy(building, transform);
         height = building.height;
 
         // It leans to any side.
         Vector2 side = Random.insideUnitCircle.normalized;
         leaningAxis = new Vector3(side.x, 0f, side.y);
-
-        foreach (
-            MeshRenderer part in building.GetComponentsInChildren<MeshRenderer>()
-        )
-            if (part.enabled)
-                copy(part);
-    }
-
-    void copy(MeshRenderer part)
-    {
-        var shape = new GameObject(
-            part.name,
-            typeof(MeshFilter),
-            typeof(MeshRenderer)
-        );
-        shape.layer = part.gameObject.layer;
-        shape.transform.SetPositionAndRotation(
-            part.transform.position,
-            part.transform.rotation
-        );
-        shape.transform.localScale = part.transform.lossyScale;
-        shape.transform.SetParent(looks, true);
-
-        shape.GetComponent<MeshFilter>().sharedMesh =
-            part.GetComponent<MeshFilter>().sharedMesh;
-        shape.GetComponent<MeshRenderer>().sharedMaterials =
-            part.sharedMaterials;
     }
 
     void Update()

@@ -52,6 +52,14 @@ public class BuildingDamage : MonoBehaviour
     {
         Vector3 middle = entity.collider.bounds.center;
         middle.y = transform.position.y;
-        Instantiate(fallingPrefab, middle, Quaternion.identity).Take(entity);
+        FallingBuilding falling = Instantiate(
+            fallingPrefab,
+            middle,
+            Quaternion.identity
+        );
+        falling.Take(entity);
+
+        if (GetComponent<Rebuilding>() != null)
+            Ruin.Leave(entity, falling);
     }
 }
