@@ -103,6 +103,7 @@ public static class Builds
             .First();
 
         return maps.Maps
+            .Append(maps.Practice)
             .Select(
                 map =>
                     EditorBuildSettings.scenes
