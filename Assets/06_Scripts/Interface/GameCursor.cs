@@ -19,8 +19,9 @@ public class GameCursor : MonoBehaviour
         public Vector2 point;
     }
 
+    [Tooltip("The player chooses one of these in the settings.")]
     [SerializeField]
-    Look normal;
+    Look[] arrows;
 
     [SerializeField]
     Look button;
@@ -41,16 +42,18 @@ public class GameCursor : MonoBehaviour
         Cursor.SetCursor(look.picture, look.point, CursorMode.Auto);
     }
 
+    Look arrow => arrows[Mathf.Clamp(GameSettings.Arrow, 0, arrows.Length - 1)];
+
     Look getLook()
     {
         if (Game.IsCursorOnInterface)
-            return isOnButton() ? button : normal;
+            return isOnButton() ? button : arrow;
 
         // There are no units in the main menu.
         bool isAttack =
             EntityController.singleton != null
             && EntityController.singleton.IsAttackClick;
-        return isAttack ? attack : normal;
+        return isAttack ? attack : arrow;
     }
 
     bool isOnButton()

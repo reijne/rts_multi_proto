@@ -10,6 +10,7 @@ public static class GameSettings
     static readonly Setting music = new Setting("Sound.Music", 1f);
     static readonly Setting nature = new Setting("Sound.Nature", 1f);
     static readonly Setting interfaceSize = new Setting("Interface.Size", 1f);
+    static readonly Setting arrow = new Setting("Interface.Arrow", 0f);
     static readonly Setting cameraSpeed = new Setting("Camera.Speed", 1f);
     static readonly Setting screenEdge = new Setting("Camera.ScreenEdge", 1f);
     static readonly Setting screenShake = new Setting("Camera.Shake", 1f);
@@ -74,6 +75,13 @@ public static class GameSettings
                 SmallestInterface,
                 BiggestInterface
             );
+    }
+
+    /// <summary> Which of the arrows the mouse is, counted from 0. </summary>
+    public static int Arrow
+    {
+        get => Mathf.RoundToInt(arrow.Value);
+        set => arrow.Value = value;
     }
 
     /// <summary> Whether the camera moves when the cursor is at the edge. </summary>

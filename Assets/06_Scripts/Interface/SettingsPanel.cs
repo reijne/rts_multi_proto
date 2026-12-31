@@ -37,6 +37,10 @@ public class SettingsPanel : MonoBehaviour
     [SerializeField]
     Slider interfaceSize;
 
+    [Tooltip("The arrows of the mouse, in the same order as in `GameCursor`.")]
+    [SerializeField]
+    PictureChoice arrow;
+
     [SerializeField]
     OnOffButton fullScreen;
 
@@ -104,6 +108,7 @@ public class SettingsPanel : MonoBehaviour
 
         screenEdge.OnChanged += isOn => GameSettings.IsScreenEdgeOn = isOn;
         screenShake.OnChanged += isOn => GameSettings.IsScreenShakeOn = isOn;
+        arrow.OnChanged += chosen => GameSettings.Arrow = chosen;
         fullScreen.OnChanged += isOn => GameSettings.IsFullScreen = isOn;
 
         back.OnPress(Close);
@@ -136,6 +141,7 @@ public class SettingsPanel : MonoBehaviour
 
         screenEdge.Show(GameSettings.IsScreenEdgeOn);
         screenShake.Show(GameSettings.IsScreenShakeOn);
+        arrow.Show(GameSettings.Arrow);
         showFullScreen();
         showPage(settingsPage);
     }
