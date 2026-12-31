@@ -103,7 +103,7 @@ public class Practice : MonoBehaviour
             new Step
             {
                 text =
-                    "Have a look around. Use the arrow keys, or push the mouse against the edge of the screen. The wheel zooms in and out.",
+                    "Put your left hand on W, A, S and D to look around, or push the mouse against the edge of the screen. The wheel zooms in and out.",
                 begin = () => lastFocus = CameraController.singleton.Focus,
                 isDone = hasLookedAround,
             },
