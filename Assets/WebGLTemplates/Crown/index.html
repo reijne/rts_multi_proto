@@ -15,11 +15,18 @@
       progress::-webkit-progress-bar { background: #2a1c12; }
       progress::-webkit-progress-value { background: #dcab4c; }
       progress::-moz-progress-bar { background: #dcab4c; }
+      /* 24 pictures next to each other. A transform keeps moving while the game is busy, other animations do not. */
+      #crown { position: fixed; aspect-ratio: 1; overflow: hidden; transform: translate(-50%, -50%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+      #crown.shown { opacity: 1; }
+      #crown img { display: block; height: 100%; animation: turn 1.2s steps(24) infinite paused; }
+      #crown.shown img { animation-play-state: running; }
+      @keyframes turn { to { transform: translateX(-100%); } }
       [hidden] { display: none !important; }
     </style>
   </head>
   <body>
     <canvas id="game" tabindex="-1"></canvas>
+    <div id="crown" aria-hidden="true"><img src="crown.png" alt=""></div>
     <div id="loading">
       <h1>{{{ PRODUCT_NAME }}}</h1>
       <progress id="bar" max="1" value="0" aria-label="Loading"></progress>

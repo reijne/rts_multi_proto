@@ -18,6 +18,9 @@ public class LoadingScreen : MonoBehaviour
     [SerializeField]
     TextMeshProUGUI tip;
 
+    [SerializeField]
+    TurningCrown crown;
+
     [Tooltip("One of these at a time, one after the other.")]
     [TextArea]
     [SerializeField]
@@ -85,6 +88,7 @@ public class LoadingScreen : MonoBehaviour
 
         current = null;
         content.blocksRaycasts = false;
+        crown.Hide();
         yield return fade(1f, 0f);
         Destroy(gameObject);
     }

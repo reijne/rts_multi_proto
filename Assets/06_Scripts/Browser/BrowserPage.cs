@@ -21,6 +21,12 @@ public static class BrowserPage
 
     [DllImport("__Internal")]
     static extern void PageOpen(string url);
+
+    [DllImport("__Internal")]
+    static extern int PageShowCrown(float x, float y, float size);
+
+    [DllImport("__Internal")]
+    static extern void PageHideCrown();
 #else
     static int PageHasCursor() => 1;
 
@@ -29,6 +35,10 @@ public static class BrowserPage
     static void PageSetFullScreen(int isOn) { }
 
     static void PageOpen(string url) => Application.OpenURL(url);
+
+    static int PageShowCrown(float x, float y, float size) => 0;
+
+    static void PageHideCrown() { }
 #endif
 
     /// <summary> False once the cursor left the page. </summary>
@@ -43,4 +53,17 @@ public static class BrowserPage
 
     /// <summary> Open another page, in a new tab. </summary>
     public static void Open(string url) => PageOpen(url);
+
+    /// <summary>
+    ///     Show the crown of the page above the game, that also turns while the
+    ///     game stands still.
+    /// </summary>
+    /// <param name="x"> The middle, as a part of the width of the game. </param>
+    /// <param name="y"> The middle, as a part of the height, from the top. </param>
+    /// <param name="size"> As a part of the height. </param>
+    /// <returns> Whether the page has one. </returns>
+    public static bool ShowCrown(float x, float y, float size) =>
+        PageShowCrown(x, y, size) == 1;
+
+    public static void HideCrown() => PageHideCrown();
 }
