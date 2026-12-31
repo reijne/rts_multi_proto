@@ -34,11 +34,19 @@ public class MinimapSymbols : MaskableGraphic
     [SerializeField]
     float capturePointSize = 15f;
 
+    [Tooltip("What an arrow points at, on maps that explain something.")]
+    [SerializeField]
+    Color targetColor = new Color(1f, 0.8f, 0.25f);
+
+    [SerializeField]
+    float targetSize = 16f;
+
     [SerializeField]
     float lineWidth = 2f;
 
     const float edge = 1.5f;
     const float blinksPerSecond = 2f;
+    const float targetsPerSecond = 0.9f;
 
     static readonly Color32 edgeColor = new Color32(15, 15, 20, 255);
 
@@ -76,6 +84,30 @@ public class MinimapSymbols : MaskableGraphic
         drawEntities(mesh, EnemyController.singleton.Enemies, enemyColor);
         drawEntities(mesh, EntityController.singleton.entities, playerColor);
         drawCamera(mesh, Camera.main);
+
+        if (Pointer.singleton != null && Pointer.singleton.Target != null)
+            drawTarget(mesh, Pointer.singleton.Target.Value);
+    }
+
+    /// <summary> Where the player has to go, with a line that closes in on it. </summary>
+    void drawTarget(VertexHelper mesh, Vector3 target)
+    {
+        Vector2 spot = minimap.ToMinimap(target);
+        float half =
+            Mathf.Lerp(
+                targetSize * 4f,
+                targetSize,
+                Mathf.Repeat(Time.unscaledTime * targetsPerSecond, 1f)
+            ) / 2f;
+        Vector2 up = Vector2.up * half;
+        Vector2 right = Vector2.right * half;
+
+        drawLine(mesh, spot + up, spot + right);
+        drawLine(mesh, spot + right, spot - up);
+        drawLine(mesh, spot - up, spot - right);
+        drawLine(mesh, spot - right, spot + up);
+        drawDiamond(mesh, spot, targetSize + 4f * edge, edgeColor);
+        drawDiamond(mesh, spot, targetSize, targetColor);
     }
 
     void drawEntities(

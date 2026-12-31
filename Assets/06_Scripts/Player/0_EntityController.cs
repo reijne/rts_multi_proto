@@ -31,6 +31,12 @@ public class EntityController : MonoBehaviour
     /// <summary> The attack key was pressed, so the next click is an attack. </summary>
     public bool IsChoosingAttack { get; private set; } = false;
 
+    /// <summary>
+    ///     The player chose which way a group looks: where it has to be, and the
+    ///     direction of its front.
+    /// </summary>
+    public event Action<Vector3, Vector3> OnTurned;
+
     /// <summary> The enemy under the cursor, when we have units to attack it. </summary>
     public Entity EnemyUnderCursor { get; private set; }
 
@@ -300,6 +306,8 @@ public class EntityController : MonoBehaviour
                 building.SetGatheringPoint(hit);
 
         moveSelection(hit, isAttack, facing);
+        if (facing != null && hasUnits)
+            OnTurned?.Invoke(hit, facing.Value);
     }
 
     static Vector3 toCell(Vector3 spot)

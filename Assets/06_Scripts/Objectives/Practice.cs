@@ -15,6 +15,9 @@ public class Practice : MonoBehaviour
         public Func<Vector3?> where = () => null;
         public Action begin = () => { };
         public Func<bool> isDone;
+
+        // Something on the ground shows it better, once the player is there.
+        public bool isShownOnGround = false;
     }
 
     [Header("On the map")]
@@ -28,7 +31,11 @@ public class Practice : MonoBehaviour
     [SerializeField]
     float flagRadius = 8f;
 
-    [Tooltip("The first enemy, who appears when the men are at the flag.")]
+    [Tooltip("On the ground, shows which way the men have to look.")]
+    [SerializeField]
+    Transform way;
+
+    [Tooltip("The first enemy, who comes when the men stand in formation.")]
     [SerializeField]
     Entity gruntPrefab;
 
@@ -64,8 +71,12 @@ public class Practice : MonoBehaviour
 
     const float flagHeight = 5.2f;
     const float metersToLookAround = 12f;
-    const int menToSelect = 3;
+    const int menToSelect = 5;
     const int menToTrain = 2;
+
+    // They do not have to look exactly that way.
+    const float mostDegrees = 50f;
+    const float wayMoves = 0.8f;
 
     /// <summary> How many hints the player has followed. </summary>
     public int StepsDone { get; private set; } = 0;
@@ -81,7 +92,9 @@ public class Practice : MonoBehaviour
     float looked;
     Vector3 lastFocus;
     int menAtStart;
+    bool isTurned = false;
     Entity grunt;
+    Vector3 waySpot;
 
     void Start()
     {
@@ -97,14 +110,14 @@ public class Practice : MonoBehaviour
             new Step
             {
                 text =
-                    "These are your men. Hold the left mouse button, and drag a box around them.",
+                    "These are your men, and two wizards. Hold the left mouse button, and drag a box around all of them.",
                 where = getSpotAboveMen,
                 isDone = () => countMen(man => man.IsSelected) >= menNeeded,
             },
             new Step
             {
                 text =
-                    "Now right-click on the ground next to the flag, to send them there.",
+                    "Send them up the road, where the enemy comes from. Right-click on the ground next to the flag.",
                 begin = () => flag.gameObject.SetActive(true),
                 where = () => flag.position + Vector3.up * flagHeight,
                 isDone = () => countMen(isAtFlag) >= menNeeded,
@@ -112,7 +125,16 @@ public class Practice : MonoBehaviour
             new Step
             {
                 text =
-                    "A grunt! Right-click on him to attack. Every enemy that you defeat earns gold.",
+                    "Now a formation. Hold the right mouse button at the flag, drag up the road, and let go. The wizards stay behind.",
+                begin = showWay,
+                isShownOnGround = true,
+                where = () => flag.position + Vector3.up * flagHeight,
+                isDone = () => isTurned && countMen(isAtFlag) >= menNeeded,
+            },
+            new Step
+            {
+                text =
+                    "A grunt! Let him come, your footmen stop him and the wizards hit him. Every enemy that you defeat earns gold.",
                 begin = sendGrunt,
                 where = () => isAlive(grunt) ? getTop(grunt) : null,
                 isDone = () => !isAlive(grunt),
@@ -136,7 +158,7 @@ public class Practice : MonoBehaviour
             new Step
             {
                 text =
-                    "Well done! Select all your men, and raid the house at the end of the road. Destroy it to win.",
+                    "Your army is strong enough now. Select everybody, and raid the house at the end of the road. Destroy it to win.",
                 where = () =>
                     isAlive(enemyBuilding) ? getTop(enemyBuilding) : null,
                 isDone = () => false,
@@ -145,6 +167,9 @@ public class Practice : MonoBehaviour
 
         scroll.alpha = 0f;
         flag.gameObject.SetActive(false);
+        way.gameObject.SetActive(false);
+        waySpot = way.localPosition;
+        EntityController.singleton.OnTurned += checkFormation;
         Invoke(nameof(begin), delay);
     }
 
@@ -169,10 +194,16 @@ public class Practice : MonoBehaviour
             !isOver && Time.time >= beganAt ? 1f : 0f,
             Time.unscaledDeltaTime / secondsToFade
         );
+        way.localPosition =
+            waySpot
+            + way.localRotation
+                * Vector3.forward
+                * Mathf.PingPong(Time.time, wayMoves);
         pointer.Target =
             !isOver && isWaiting && Time.time >= beganAt
                 ? current.where()
                 : null;
+        pointer.IsOnlyAtEdge = current != null && current.isShownOnGround;
 
         if (isOver || current == null || Time.time < beganAt)
             return;
@@ -203,13 +234,31 @@ public class Practice : MonoBehaviour
         return looked >= metersToLookAround;
     }
 
+    /// <summary> At the flag, with the front to the enemy. </summary>
+    void checkFormation(Vector3 spot, Vector3 facing)
+    {
+        facing.y = 0f;
+        isTurned =
+            Vector3.Distance(spot, flag.position) < flagRadius
+            && Vector3.Angle(facing, way.forward) < mostDegrees;
+    }
+
+    void showWay()
+    {
+        way.gameObject.SetActive(true);
+        isTurned = false;
+    }
+
     void sendGrunt()
     {
+        way.gameObject.SetActive(false);
         grunt = Instantiate(
             gruntPrefab,
             gruntSpot.position,
             gruntSpot.rotation
         );
+        // Without this he would go back to where he started.
+        grunt.fighting.Post = flag.position;
         grunt.moving.Execute(Order.AttackMove(flag.position));
     }
 
