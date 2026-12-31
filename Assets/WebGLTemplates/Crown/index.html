@@ -16,7 +16,7 @@
       progress::-webkit-progress-value { background: #dcab4c; }
       progress::-moz-progress-bar { background: #dcab4c; }
       /* 24 pictures next to each other. A transform keeps moving while the game is busy, other animations do not. */
-      #crown { position: fixed; aspect-ratio: 1; overflow: hidden; transform: translate(-50%, -50%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+      #crown { position: fixed; height: 0; aspect-ratio: 1; overflow: hidden; transform: translate(-50%, -50%); opacity: 0; transition: opacity .25s; pointer-events: none; }
       #crown.shown { opacity: 1; }
       #crown img { display: block; height: 100%; animation: turn 1.2s steps(24) infinite paused; }
       #crown.shown img { animation-play-state: running; }

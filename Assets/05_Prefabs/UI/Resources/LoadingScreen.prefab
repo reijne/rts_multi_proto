@@ -849,6 +849,7 @@ MonoBehaviour:
   - A portal is yours when your soldiers stand on it, and nobody else does.
   - Every enemy you beat gives gold. More soldiers beat more enemies.
   - Press G to stop, and your soldiers stay where they are.
+  - A fallen building leaves a ruin. Pay 250 gold, and your men build it up again.
 --- !u!1 &7061634460109323947
 GameObject:
   m_ObjectHideFlags: 0
