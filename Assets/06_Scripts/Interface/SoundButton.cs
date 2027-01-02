@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-///     Turns the sound off and on, with a click or with M.
+///     Turns the sound off and on, with a click or with a key.
 /// </summary>
 public class SoundButton : MonoBehaviour, IPointerClickHandler
 {
@@ -16,11 +16,9 @@ public class SoundButton : MonoBehaviour, IPointerClickHandler
     [SerializeField]
     Sprite offIcon;
 
-    const KeyCode key = KeyCode.M;
-
     void Update()
     {
-        if (Input.GetKeyDown(key))
+        if (GameKeys.IsPressed(GameKey.Sound))
             toggle();
 
         // The settings menu can turn it on as well.

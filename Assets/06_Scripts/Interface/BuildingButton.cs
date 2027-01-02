@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -24,7 +23,7 @@ public class BuildingButton
     Image icon;
 
     [SerializeField]
-    TextMeshProUGUI key;
+    KeyLabel key;
 
     readonly List<Entity> buildings = new List<Entity>();
     readonly DoublePress doublePress = new DoublePress();
@@ -36,7 +35,7 @@ public class BuildingButton
     const float ruinAlpha = 0.5f;
 
     public override string TooltipTitle =>
-        $"{type.DisplayName} [{type.SelectKey}]";
+        $"{type.DisplayName} [{GameKeys.GetName(type.SelectKey)}]";
     public override string TooltipText =>
         isRuin
             ? "Destroyed. Click to go there, and build it again."
@@ -50,7 +49,7 @@ public class BuildingButton
     void Start()
     {
         icon.sprite = type.Icon;
-        key.text = type.SelectKey.ToString();
+        key.Show(type.SelectKey);
     }
 
     void Update()
@@ -68,7 +67,7 @@ public class BuildingButton
         content.gameObject.SetActive(buildings.Count > 0 || isRuin);
         content.alpha = isRuin ? ruinAlpha : 1f;
 
-        if (Game.IsPlaying && Input.GetKeyDown(type.SelectKey))
+        if (Game.IsPlaying && GameKeys.IsPressed(type.SelectKey))
             press();
     }
 

@@ -23,7 +23,7 @@ public class UpgradeButton : InterfaceButton
     Spawning building;
 
     public override string TooltipTitle =>
-        $"Upgrade to level {building.Level + 1} [{Spawning.UpgradeKey}]";
+        $"Upgrade to level {building.Level + 1} [{GameKeys.GetName(GameKey.Upgrade)}]";
 
     public override string TooltipText
     {

@@ -46,6 +46,10 @@ public class CameraController : NetworkBehaviour
     // How quickly it goes there.
     private const float showGlide = 3f;
 
+    // Which way the keys move us, and how soon that is at full speed.
+    private Vector2 keyInput = Vector2.zero;
+    private const float secondsToFullSpeed = 0.33f;
+
     private const float secondsToShake = 0.6f;
     private const float strongestShake = 0.8f;
     private const float shakeDistance = 45f;
@@ -190,11 +194,11 @@ public class CameraController : NetworkBehaviour
     // Movement on the plane of existence.
     void move()
     {
-        Vector3 input = new Vector3(
-            Input.GetAxis("Horizontal"),
-            0,
-            Input.GetAxis("Vertical")
-        );
+        Vector2 wanted = GameKeys.GetCameraDirection();
+        keyInput.x = speedUp(keyInput.x, wanted.x);
+        keyInput.y = speedUp(keyInput.y, wanted.y);
+
+        Vector3 input = new Vector3(keyInput.x, 0, keyInput.y);
         input = Vector3.ClampMagnitude(
             input + getScreenEdgeInput(Input.mousePosition),
             1f
@@ -212,6 +216,14 @@ public class CameraController : NetworkBehaviour
             * Time.deltaTime
             * input;
     }
+
+    /// <summary> Starts and stops in a moment, and turns around at once. </summary>
+    static float speedUp(float current, float wanted) =>
+        Mathf.MoveTowards(
+            current * wanted < 0f ? 0f : current,
+            wanted,
+            Time.deltaTime / secondsToFullSpeed
+        );
 
     /// <summary> Which way to move, for a cursor at the edge of the screen. </summary>
     Vector3 getScreenEdgeInput(Vector2 cursor)

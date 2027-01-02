@@ -30,8 +30,6 @@ public class Spawning : MonoBehaviour
     [SerializeField]
     GameObject[] levelParts = { };
 
-    public const KeyCode UpgradeKey = KeyCode.U;
-
     public int Level { get; private set; } = 1;
     public bool HasNextLevel => Level <= upgradeCosts.Length;
     public bool CanUpgrade => HasNextLevel && !IsUpgrading;
@@ -50,12 +48,12 @@ public class Spawning : MonoBehaviour
         Mathf.CeilToInt(secondsToUpgrade - secondsUpgraded);
 
     /// <summary> The keys that train the first unit, the second one, and so on. </summary>
-    public static readonly KeyCode[] TrainKeys =
+    public static readonly GameKey[] TrainKeys =
     {
-        KeyCode.Q,
-        KeyCode.E,
-        KeyCode.R,
-        KeyCode.T,
+        GameKey.TrainFirst,
+        GameKey.TrainSecond,
+        GameKey.TrainThird,
+        GameKey.TrainFourth,
     };
 
     /// <summary> How many units Shift trains at once. </summary>
@@ -183,10 +181,10 @@ public class Spawning : MonoBehaviour
             return;
 
         for (int i = 0; i < units.Length && i < TrainKeys.Length; i++)
-            if (Input.GetKeyDown(TrainKeys[i]))
+            if (GameKeys.IsPressed(TrainKeys[i]))
                 Train(units[i], Game.IsShiftDown);
 
-        if (Input.GetKeyDown(UpgradeKey))
+        if (GameKeys.IsPressed(GameKey.Upgrade))
             Upgrade();
     }
 

@@ -21,7 +21,9 @@ public class LoadingScreen : MonoBehaviour
     [SerializeField]
     TurningCrown crown;
 
-    [Tooltip("One of these at a time, one after the other.")]
+    [Tooltip(
+        "One of these at a time, one after the other. {Stop} becomes the name of that key."
+    )]
     [TextArea]
     [SerializeField]
     string[] tips = { };
@@ -57,9 +59,7 @@ public class LoadingScreen : MonoBehaviour
         if (nextTip < 0)
             nextTip = Random.Range(0, tips.Length);
 
-        string next = tips[nextTip++ % tips.Length];
-        // In a browser another key makes a group, see ControlGroups.
-        return Game.IsInBrowser ? next.Replace("Ctrl", "Alt") : next;
+        return GameKeys.Fill(tips[nextTip++ % tips.Length]);
     }
 
     IEnumerator load(string scene, float seconds)

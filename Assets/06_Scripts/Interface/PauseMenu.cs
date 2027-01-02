@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 ///     Stops the time during a match, to change the settings or to leave. Opens
-///     with the button, with F10, or with Escape when nothing is selected.
+///     with the button, with a key, or with Escape when nothing is selected.
 /// </summary>
 public class PauseMenu : MonoBehaviour
 {
@@ -63,9 +63,6 @@ public class PauseMenu : MonoBehaviour
     // What happens after a yes.
     Action onYes;
 
-    // The same key as in Age of Empires 2.
-    const KeyCode key = KeyCode.F10;
-
     /// <summary> Whether the match waits, so keys and clicks are for the menu. </summary>
     public static bool IsOpen { get; private set; } = false;
 
@@ -94,7 +91,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(key))
+        if (GameKeys.IsPressed(GameKey.Menu))
         {
             if (IsOpen)
                 close();

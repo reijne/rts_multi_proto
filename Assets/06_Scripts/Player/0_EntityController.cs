@@ -23,11 +23,6 @@ public class EntityController : MonoBehaviour
     // Nothing when the player is not sending units anywhere.
     OrderDrag drag;
 
-    // The same keys as in Age of Empires 2.
-    const KeyCode attackKey = KeyCode.R;
-    const KeyCode stopKey = KeyCode.G;
-    const KeyCode homeKey = KeyCode.H;
-
     /// <summary> The attack key was pressed, so the next click is an attack. </summary>
     public bool IsChoosingAttack { get; private set; } = false;
 
@@ -436,7 +431,7 @@ public class EntityController : MonoBehaviour
 
     void handleKeyboard()
     {
-        if (Input.GetKeyDown(homeKey))
+        if (GameKeys.IsPressed(GameKey.Home))
             goHome();
 
         // Buildings train a unit with the same key.
@@ -445,9 +440,9 @@ public class EntityController : MonoBehaviour
 
         if (!isOnlyUnits)
             IsChoosingAttack = false;
-        else if (Input.GetKeyDown(attackKey))
+        else if (GameKeys.IsPressed(GameKey.Attack))
             IsChoosingAttack = !IsChoosingAttack;
-        else if (Input.GetKeyDown(stopKey))
+        else if (GameKeys.IsPressed(GameKey.Stop))
             stopSelection();
     }
 

@@ -15,7 +15,7 @@ public class TrainingPanel : MonoBehaviour
     [SerializeField]
     TrainingRow[] rows;
 
-    [Tooltip("In the order of the keys Q, E, R and T.")]
+    [Tooltip("In the order of the keys that train a unit.")]
     [SerializeField]
     GameObject[] unitColumns;
 

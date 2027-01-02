@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
 ///     Shows one control group: its number, what is in it, and how many.
 /// </summary>
-public class ControlGroupButton : MonoBehaviour, IPointerClickHandler
+public class ControlGroupButton : InterfaceButton
 {
     [SerializeField]
     Image icon;
@@ -32,7 +31,7 @@ public class ControlGroupButton : MonoBehaviour, IPointerClickHandler
     {
         this.groups = groups;
         this.index = index;
-        number.text = ((index + 1) % 10).ToString();
+        number.text = ControlGroups.GetNumber(index).ToString();
     }
 
     public void Show(List<Entity> group)
@@ -63,9 +62,16 @@ public class ControlGroupButton : MonoBehaviour, IPointerClickHandler
         return mostCommon;
     }
 
-    public void OnPointerClick(PointerEventData click)
-    {
-        if (click.button == PointerEventData.InputButton.Left)
-            groups.SelectGroup(index, Game.IsShiftDown);
-    }
+    public override string TooltipTitle =>
+        $"Group {ControlGroups.GetNumber(index)} [{ControlGroups.GetNumber(index)}]";
+
+    public override string TooltipText =>
+        "Click to select it, and twice to go there."
+        + "\nWith Shift it joins your selection."
+        + "\nRight-click forgets the group.";
+
+    protected override void press() =>
+        groups.SelectGroup(index, Game.IsShiftDown);
+
+    public override void Cancel() => groups.Forget(index);
 }

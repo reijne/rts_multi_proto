@@ -54,12 +54,15 @@ public class SettingsPanel : MonoBehaviour
     [SerializeField]
     Button openControls;
 
-    [Tooltip("Tells what all keys and mouse buttons do.")]
     [SerializeField]
-    GameObject controlsPage;
+    ControlsPage controlsPage;
 
     [SerializeField]
     Button backFromControls;
+
+    [Tooltip("For somebody who plays for the first time.")]
+    [SerializeField]
+    KeySetPage keySetPage;
 
     [SerializeField]
     Button openCredits;
@@ -75,6 +78,9 @@ public class SettingsPanel : MonoBehaviour
     bool isAfterSettings = false;
 
     bool wasFullScreen = false;
+
+    // What happens after the player chose a set of keys.
+    Action afterKeys;
 
     /// <summary> The player is done here. </summary>
     public event Action OnClosed;
@@ -111,10 +117,11 @@ public class SettingsPanel : MonoBehaviour
         arrow.OnChanged += chosen => GameSettings.Arrow = chosen;
         fullScreen.OnChanged += isOn => GameSettings.IsFullScreen = isOn;
 
+        keySetPage.OnChosen += finishKeys;
         back.OnPress(Close);
         backFromControls.OnPress(Close);
         backFromCredits.OnPress(Close);
-        openControls.OnPress(() => showNextPage(controlsPage));
+        openControls.OnPress(() => showNextPage(controlsPage.gameObject));
         openCredits.OnPress(() => showNextPage(creditsPage));
     }
 
@@ -153,7 +160,20 @@ public class SettingsPanel : MonoBehaviour
     }
 
     /// <summary> Go straight to the page with the controls. </summary>
-    public void OpenControls() => showPage(controlsPage);
+    public void OpenControls() => showPage(controlsPage.gameObject);
+
+    /// <summary> Ask which keys the player likes, and then go on. </summary>
+    public void AskKeys(Action next)
+    {
+        afterKeys = next;
+        showPage(keySetPage.gameObject);
+    }
+
+    void finishKeys()
+    {
+        gameObject.SetActive(false);
+        afterKeys();
+    }
 
     void showNextPage(GameObject page)
     {
@@ -165,7 +185,8 @@ public class SettingsPanel : MonoBehaviour
     {
         isAfterSettings = false;
         settingsPage.SetActive(page == settingsPage);
-        controlsPage.SetActive(page == controlsPage);
+        controlsPage.gameObject.SetActive(page == controlsPage.gameObject);
+        keySetPage.gameObject.SetActive(page == keySetPage.gameObject);
         creditsPage.SetActive(page == creditsPage);
         gameObject.SetActive(true);
     }
@@ -173,6 +194,9 @@ public class SettingsPanel : MonoBehaviour
     /// <summary> One page back, or away from here. </summary>
     public void Close()
     {
+        if (controlsPage.Cancel())
+            return;
+
         if (isAfterSettings)
         {
             showPage(settingsPage);

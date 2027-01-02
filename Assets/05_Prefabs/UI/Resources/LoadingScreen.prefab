@@ -838,7 +838,8 @@ MonoBehaviour:
     the other.
   - Drag with the right mouse button to choose which way your soldiers face.
   - Double-click a soldier to select all of the same kind on the screen.
-  - Press Ctrl and a number to remember a group. Press that number to select it again.
+  - Hold {MakeGroup} and press a number to remember a group. Press that number to
+    select it again.
   - Press the key of a building twice to look at it.
   - Fire hits everybody who stands close together. That is good for you, until a
     lich does it.
@@ -848,7 +849,7 @@ MonoBehaviour:
   - Hurt soldiers do not have to die. Walk them back to an earth wizard.
   - A portal is yours when your soldiers stand on it, and nobody else does.
   - Every enemy you beat gives gold. More soldiers beat more enemies.
-  - Press G to stop, and your soldiers stay where they are.
+  - Press {Stop} to stop, and your soldiers stay where they are.
   - A fallen building leaves a ruin. Pay 250 gold, and your men build it up again.
 --- !u!1 &7061634460109323947
 GameObject:

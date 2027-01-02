@@ -55,7 +55,7 @@ public class MainMenu : MonoBehaviour
 
     void Awake()
     {
-        chooseMap.OnPress(showMaps);
+        chooseMap.OnPress(startPlaying);
         openSettings.OnPress(showSettings);
         quit.OnPress(leave);
         // A browser tab has its own way out, so that board does not hang there.
@@ -102,6 +102,19 @@ public class MainMenu : MonoBehaviour
         mapChoice.SetActive(false);
         settings.gameObject.SetActive(false);
         home.SetActive(true);
+    }
+
+    /// <summary> The first time, we ask which keys the player likes. </summary>
+    void startPlaying()
+    {
+        if (GameKeys.IsSetChosen)
+        {
+            showMaps();
+            return;
+        }
+
+        home.SetActive(false);
+        settings.AskKeys(showMaps);
     }
 
     void showMaps()

@@ -30,14 +30,14 @@ public class TrainingButton : InterfaceButton
 
     TrainingRow row;
     SpawningData unit;
-    KeyCode key;
+    GameKey key;
 
     public override string TooltipTitle =>
-        $"{unit.UnitData.DisplayName} [{key}]";
+        $"{unit.UnitData.DisplayName} [{GameKeys.GetName(key)}]";
     public override string TooltipText =>
         UnitText.Describe(unit, row.Buildings[0].GetUnitsTogether(unit));
 
-    public void Show(TrainingRow row, SpawningData unit, KeyCode key)
+    public void Show(TrainingRow row, SpawningData unit, GameKey key)
     {
         this.row = row;
         this.unit = unit;

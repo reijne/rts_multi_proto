@@ -34,8 +34,8 @@ public class EntityData : ScriptableObject
 
     [Tooltip("The key that selects all buildings of this type.")]
     [SerializeField]
-    private KeyCode selectKey = KeyCode.None;
-    public KeyCode SelectKey => selectKey;
+    private GameKey selectKey = GameKey.None;
+    public GameKey SelectKey => selectKey;
 
     [Tooltip("Selected by the key that goes to the base, like a town center.")]
     [SerializeField]

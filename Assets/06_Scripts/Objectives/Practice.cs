@@ -103,7 +103,7 @@ public class Practice : MonoBehaviour
             new Step
             {
                 text =
-                    "Put your left hand on W, A, S and D to look around, or push the mouse against the edge of the screen. The wheel zooms in and out.",
+                    "Look around with {Camera}, or push the mouse against the edge of the screen. The wheel zooms in and out.",
                 begin = () => lastFocus = CameraController.singleton.Focus,
                 isDone = hasLookedAround,
             },
@@ -142,7 +142,7 @@ public class Practice : MonoBehaviour
             new Step
             {
                 text =
-                    "Time for a bigger army. Press H to go back to your barracks, or click on it.",
+                    "Time for a bigger army. Press {Home} to go back to your barracks, or click on it.",
                 begin = () => flag.gameObject.SetActive(false),
                 where = () => getTop(barracks),
                 isDone = () => barracks.IsSelected,
@@ -170,7 +170,16 @@ public class Practice : MonoBehaviour
         way.gameObject.SetActive(false);
         waySpot = way.localPosition;
         EntityController.singleton.OnTurned += checkFormation;
+        GameKeys.OnChanged += showText;
         Invoke(nameof(begin), delay);
+    }
+
+    void OnDestroy() => GameKeys.OnChanged -= showText;
+
+    void showText()
+    {
+        if (current != null)
+            text.text = GameKeys.Fill(current.text);
     }
 
     void begin()
@@ -179,7 +188,7 @@ public class Practice : MonoBehaviour
         doneAt = float.PositiveInfinity;
         current.begin();
 
-        text.text = current.text;
+        showText();
         number.text = $"{StepsDone + 1} of {Total}";
         number.gameObject.SetActive(true);
         done.SetActive(false);
