@@ -20,6 +20,10 @@ public class HealthBarDisplay : MonoBehaviour
     static readonly Color upgradeColor = new Color(1f, 0.8f, 0.25f);
     const float upgradeBarDistance = 0.4f;
 
+    // After the shapes of hidden units and the fog of war. A bar that is drawn
+    // earlier counts as something in front of the units behind it.
+    const int afterFog = (int)RenderQueue.Transparent + 110;
+
     static Mesh quad;
     readonly List<Entity> tracked = new();
     readonly List<Matrix4x4> bgMatrices = new(1023);
@@ -54,10 +58,15 @@ public class HealthBarDisplay : MonoBehaviour
         if (!quad)
             quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
 
-        backgroundMaterial.enableInstancing = true;
-        fillMaterial.enableInstancing = true;
-        upgradeMaterial = new Material(fillMaterial) { color = upgradeColor };
+        // Copies, so the files of the project stay as they are.
+        backgroundMaterial = makeMaterial(backgroundMaterial, afterFog);
+        fillMaterial = makeMaterial(fillMaterial, afterFog + 1);
+        upgradeMaterial = makeMaterial(fillMaterial, afterFog + 1);
+        upgradeMaterial.color = upgradeColor;
     }
+
+    static Material makeMaterial(Material example, int place) =>
+        new Material(example) { enableInstancing = true, renderQueue = place };
 
     void LateUpdate()
     {
