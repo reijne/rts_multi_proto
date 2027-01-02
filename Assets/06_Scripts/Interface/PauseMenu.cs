@@ -20,6 +20,9 @@ public class PauseMenu : MonoBehaviour
     [SerializeField]
     SettingsPanel settings;
 
+    [SerializeField]
+    StoryTeller story;
+
     [Header("Buttons")]
     [SerializeField]
     Button menuButton;
@@ -32,6 +35,10 @@ public class PauseMenu : MonoBehaviour
 
     [SerializeField]
     Button openControls;
+
+    [Tooltip("Hidden on a map without a story.")]
+    [SerializeField]
+    Button tellStory;
 
     [SerializeField]
     Button startAgain;
@@ -72,6 +79,11 @@ public class PauseMenu : MonoBehaviour
         resume.OnPress(close);
         openSettings.OnPress(() => show(settings.Open));
         openControls.OnPress(() => show(settings.OpenControls));
+        tellStory.OnPress(() =>
+        {
+            close();
+            story.TellAgain();
+        });
         startAgain.OnPress(() => ask("Start again?", MapList.LoadAgain));
         mainMenu.OnPress(() => ask("Leave this match?", MapList.LoadMainMenu));
         yes.OnPress(() => onYes());
@@ -115,6 +127,7 @@ public class PauseMenu : MonoBehaviour
         IsOpen = true;
         Time.timeScale = 0f;
         showButtons();
+        tellStory.gameObject.SetActive(story.HasStory);
         settings.gameObject.SetActive(false);
         content.SetActive(true);
     }

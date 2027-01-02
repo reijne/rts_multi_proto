@@ -4,7 +4,8 @@ using UnityEngine.UI;
 
 /// <summary>
 ///     Tells what happened before, when the player starts a map for the first
-///     time. The words are on the screen as well, until the voice is done.
+///     time, or asks for it in the menu. The words are on the screen as well,
+///     until the voice is done and there was enough time to read them.
 /// </summary>
 public class StoryTeller : MonoBehaviour
 {
@@ -25,13 +26,16 @@ public class StoryTeller : MonoBehaviour
     const float delay = 2.5f;
     const float secondsToFade = 0.4f;
 
-    // Without a voice, there has to be enough time to read.
     const float secondsPerLetter = 0.06f;
 
-    // Nothing when there is no story to tell.
-    Sound story = Sound.None;
-    float readFrom = float.PositiveInfinity;
+    // Nothing while there is no story to tell.
+    Sound voice = Sound.None;
     float readUntil = float.NegativeInfinity;
+
+    string story => maps.GetCurrent()?.story ?? "";
+
+    /// <summary> Whether something happened here before. </summary>
+    public bool HasStory => story != "";
 
     void Start()
     {
@@ -39,25 +43,32 @@ public class StoryTeller : MonoBehaviour
         content.blocksRaycasts = false;
         skip.OnPress(stop);
 
-        MapList.Map map = maps.GetCurrent();
-        if (!MapList.IsFirstTry || map == null || map.story == "")
-            return;
+        if (MapList.IsFirstTry && HasStory)
+            tell(delay);
+    }
 
-        text.text = map.story;
-        story = map.storyVoice;
-        if (SoundPlayer.Has(story))
-        {
-            SoundPlayer.Tell(story, delay);
-            return;
-        }
+    /// <summary> From the beginning, also when it was told before. </summary>
+    public void TellAgain()
+    {
+        stop();
+        tell(0f);
+    }
 
-        readFrom = Time.time + delay;
-        readUntil = readFrom + map.story.Length * secondsPerLetter;
+    void tell(float delay)
+    {
+        text.text = story;
+        readUntil = Time.time + delay + story.Length * secondsPerLetter;
+
+        // The player can open the menu before it starts, or the map can take
+        // long to open.
+        voice = maps.GetCurrent().storyVoice;
+        SoundPlayer.Tell(voice, delay, canWait: true);
     }
 
     void stop()
     {
         SoundPlayer.StopTelling();
+        voice = Sound.None;
         readUntil = float.NegativeInfinity;
     }
 
@@ -68,8 +79,8 @@ public class StoryTeller : MonoBehaviour
             return;
 
         bool isTelling =
-            (Time.time >= readFrom && Time.time < readUntil)
-            || (story != Sound.None && SoundPlayer.IsTelling(story));
+            Time.time < readUntil
+            || (voice != Sound.None && SoundPlayer.IsTelling(voice));
         content.blocksRaycasts = isTelling;
         content.alpha = Mathf.MoveTowards(
             content.alpha,

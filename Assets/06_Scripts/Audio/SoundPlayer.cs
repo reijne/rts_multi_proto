@@ -42,8 +42,8 @@ public class SoundPlayer : MonoBehaviour
 
     // Somebody who tells the player something, one thing after the other.
     AudioSource teller;
-    readonly Queue<(Sound sound, float time)> toTell =
-        new Queue<(Sound sound, float time)>();
+    readonly Queue<(Sound sound, float time, bool canWait)> toTell =
+        new Queue<(Sound sound, float time, bool canWait)>();
 
     Sound told = Sound.None;
 
@@ -103,9 +103,9 @@ public class SoundPlayer : MonoBehaviour
         )
             return;
 
-        (Sound sound, float time) = toTell.Dequeue();
+        (Sound sound, float time, bool canWait) = toTell.Dequeue();
         told = sound;
-        if (Time.unscaledTime - time < oldestNews)
+        if (canWait || Time.unscaledTime - time < oldestNews)
             play(sound, voiceLoudness, 0f, teller);
     }
 
@@ -174,10 +174,13 @@ public class SoundPlayer : MonoBehaviour
 
     /// <summary> Tell the player something, after what is told already. </summary>
     /// <param name="delay"> How long to wait first, in seconds. </param>
-    public static void Tell(Sound sound, float delay = 0f)
+    /// <param name="canWait"> Worth telling later as well, unlike news. </param>
+    public static void Tell(Sound sound, float delay = 0f, bool canWait = false)
     {
         if (Has(sound))
-            singleton.toTell.Enqueue((sound, Time.unscaledTime + delay));
+            singleton.toTell.Enqueue(
+                (sound, Time.unscaledTime + delay, canWait)
+            );
     }
 
     /// <summary> Say nothing anymore, also not what was still to come. </summary>
@@ -196,7 +199,7 @@ public class SoundPlayer : MonoBehaviour
         if (singleton == null)
             return false;
 
-        foreach ((Sound waiting, float _) in singleton.toTell)
+        foreach ((Sound waiting, float _, bool _) in singleton.toTell)
             if (waiting == sound)
                 return true;
 
