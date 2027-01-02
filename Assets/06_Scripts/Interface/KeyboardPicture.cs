@@ -67,6 +67,7 @@ public class KeyboardPicture : MonoBehaviour
                 return camera;
             case GameKey.Attack:
             case GameKey.Stop:
+            case GameKey.NextKind:
                 return units;
             case GameKey.Home:
             case GameKey.Barracks:

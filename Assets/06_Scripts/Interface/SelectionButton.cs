@@ -18,6 +18,12 @@ public class SelectionButton : InterfaceButton
     [SerializeField]
     HealthBar healthBar;
 
+    [Tooltip("Pale while the orders are for another kind.")]
+    [SerializeField]
+    CanvasGroup group;
+
+    const float paleAlpha = 0.35f;
+
     readonly List<Entity> units = new List<Entity>();
 
     EntityData kind => units[0].entityData;
@@ -34,7 +40,8 @@ public class SelectionButton : InterfaceButton
                 : "Click to keep only these."
         )
         + "\nCtrl+click keeps everybody of this kind."
-        + "\nRight-click takes it out of the selection.";
+        + "\nRight-click takes it out of the selection."
+        + $"\n{GameKeys.GetName(GameKey.NextKind)} gives orders to one kind at a time.";
 
     /// <param name="units"> All of the same kind. </param>
     public void Show(IEnumerable<Entity> units)
@@ -50,6 +57,9 @@ public class SelectionButton : InterfaceButton
         foreach (Entity unit in this.units)
             health += unit.health.Fraction / this.units.Count;
         healthBar.Show(health);
+        group.alpha = EntityController.singleton.IsListening(this.units[0])
+            ? 1f
+            : paleAlpha;
 
         gameObject.SetActive(true);
     }

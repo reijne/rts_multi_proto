@@ -185,6 +185,8 @@ public class ControlsPage : MonoBehaviour
                 return "attack on the way";
             case GameKey.Stop:
                 return "stop";
+            case GameKey.NextKind:
+                return "give orders to one kind of the group";
             case GameKey.Home:
                 return "go to your base";
             case GameKey.Barracks:

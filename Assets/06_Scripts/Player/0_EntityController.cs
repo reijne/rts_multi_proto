@@ -16,6 +16,9 @@ public class EntityController : MonoBehaviour
     private List<Entity> selection = new List<Entity>();
     public IReadOnlyList<Entity> Selection => selection;
 
+    // The only kind of the selection that listens, or nothing for everybody.
+    EntityData kind = null;
+
     readonly DoublePress doubleClick = new DoublePress();
     Vector2? mouseDown;
     Vector2? mouseUp;
@@ -40,7 +43,17 @@ public class EntityController : MonoBehaviour
         hasUnits
         && (IsChoosingAttack || Game.IsAltDown || EnemyUnderCursor != null);
 
-    bool hasUnits => selection.Exists(entity => entity.moving != null);
+    bool hasUnits => units.Count > 0;
+
+    /// <summary> The selected units that do what the player asks. </summary>
+    List<Entity> units =>
+        selection.FindAll(
+            entity => entity.moving != null && IsListening(entity)
+        );
+
+    /// <summary> Whether the orders are for this one, when it is selected. </summary>
+    public bool IsListening(Entity entity) =>
+        kind == null || entity.entityData == kind;
 
     /// <summary> Add an `Entity` to the entire list of entities in this controller. </summary>
     public void Add(Entity entity)
@@ -78,6 +91,10 @@ public class EntityController : MonoBehaviour
             return;
         }
 
+        // The last one of that kind is gone.
+        if (!hasUnits)
+            kind = null;
+
         EnemyUnderCursor =
             hasUnits && !Game.IsCursorOnInterface
                 ? findEntity(
@@ -93,7 +110,13 @@ public class EntityController : MonoBehaviour
 
     void LateUpdate()
     {
-        EntitySelectionDisplay.singleton.DrawForEntities(selection);
+        EntitySelectionDisplay.singleton.DrawForEntities(
+            selection.FindAll(entity => !IsListening(entity)),
+            Color.gray
+        );
+        EntitySelectionDisplay.singleton.DrawForEntities(
+            selection.FindAll(IsListening)
+        );
         EntitySelectionDisplay.singleton.DrawForEntities(
             getTargets(),
             Color.red
@@ -106,7 +129,7 @@ public class EntityController : MonoBehaviour
     void showFormation()
     {
         Vector3? facing = drag?.GetFacing();
-        List<Entity> units = selection.FindAll(entity => entity.moving != null);
+        List<Entity> units = this.units;
         if (facing != null && units.Count > 0)
             EntitySelectionDisplay.singleton.DrawFormation(
                 Formation.GetSpots(units, toCell(drag.spot), facing.Value),
@@ -274,11 +297,9 @@ public class EntityController : MonoBehaviour
         IsChoosingAttack = false;
         playOrderSound();
 
-        foreach (Entity entity in selection)
+        List<Entity> units = this.units;
+        foreach (Entity entity in units)
         {
-            if (entity.moving == null)
-                continue;
-
             // Healers follow the others, but stay behind them.
             Vector3 toUnit =
                 entity.transform.position - enemy.transform.position;
@@ -293,7 +314,7 @@ public class EntityController : MonoBehaviour
             give(entity.moving, order);
         }
 
-        March.Start(selection.FindAll(entity => entity.moving != null));
+        March.Start(units);
     }
 
     const float healerDistance = 9f;
@@ -316,7 +337,10 @@ public class EntityController : MonoBehaviour
         playOrderSound();
 
         foreach (Entity entity in selection)
-            if (entity.TryGetComponent(out Spawning building))
+            if (
+                IsListening(entity)
+                && entity.TryGetComponent(out Spawning building)
+            )
                 building.SetGatheringPoint(hit);
 
         moveSelection(hit, isAttack, facing);
@@ -341,7 +365,7 @@ public class EntityController : MonoBehaviour
     void moveSelection(Vector3 hit, bool isAttack, Vector3? chosenFacing)
     {
         Vector3 desiredLocation = toCell(hit);
-        List<Entity> units = selection.FindAll(entity => entity.moving != null);
+        List<Entity> units = this.units;
 
         // We have no actual "moving" entities selected, abort mission!
         if (units.Count == 0)
@@ -436,7 +460,10 @@ public class EntityController : MonoBehaviour
 
         // Buildings train a unit with the same key.
         bool isOnlyUnits =
-            hasUnits && !selection.Exists(entity => entity.IsBuilding);
+            hasUnits
+            && !selection.Exists(
+                entity => entity.IsBuilding && IsListening(entity)
+            );
 
         if (!isOnlyUnits)
             IsChoosingAttack = false;
@@ -444,6 +471,30 @@ public class EntityController : MonoBehaviour
             IsChoosingAttack = !IsChoosingAttack;
         else if (GameKeys.IsPressed(GameKey.Stop))
             stopSelection();
+
+        if (GameKeys.IsPressed(GameKey.NextKind))
+            ChooseKind(Game.IsShiftDown ? -1 : 1);
+    }
+
+    /// <summary>
+    ///     Only the next kind of units in the selection listens. After the last
+    ///     kind everybody does.
+    /// </summary>
+    /// <param name="step"> 1 is the next one, and -1 the one before. </param>
+    public void ChooseKind(int step)
+    {
+        var kinds = new List<EntityData> { null };
+        foreach (Entity entity in selection)
+            if (!entity.IsBuilding && !kinds.Contains(entity.entityData))
+                kinds.Add(entity.entityData);
+
+        // With one kind it makes no difference.
+        if (kinds.Count <= 2)
+            return;
+
+        int next = kinds.IndexOf(kind) + step + kinds.Count;
+        kind = kinds[next % kinds.Count];
+        playSelectionSound();
     }
 
     /// <summary> Look at the base, and select the building that is its heart. </summary>
@@ -487,6 +538,12 @@ public class EntityController : MonoBehaviour
             return true;
         }
 
+        if (kind != null)
+        {
+            kind = null;
+            return true;
+        }
+
         if (selection.Count == 0)
             return false;
 
@@ -496,7 +553,7 @@ public class EntityController : MonoBehaviour
 
     void stopSelection()
     {
-        foreach (Entity entity in selection)
+        foreach (Entity entity in units)
             entity.moving.Stop();
     }
 
@@ -626,6 +683,7 @@ public class EntityController : MonoBehaviour
         {
             deselect();
             selection.Clear();
+            kind = null;
         }
 
         foreach (Entity entity in wanted)
@@ -650,7 +708,7 @@ public class EntityController : MonoBehaviour
             return;
 
         // Units go first, since they are the ones that get orders.
-        Entity unit = selection.Find(entity => !entity.IsBuilding);
+        Entity unit = hasUnits ? units[0] : null;
         Entity heard = unit != null ? unit : selection[0];
         SoundPlayer.Play(heard.entityData.SelectSound);
 
@@ -662,9 +720,8 @@ public class EntityController : MonoBehaviour
     {
         SoundPlayer.Play(Sound.Order);
 
-        Entity unit = selection.Find(entity => !entity.IsBuilding);
-        if (unit != null)
-            SoundPlayer.Say(unit.entityData.OrderVoice);
+        if (hasUnits)
+            SoundPlayer.Say(units[0].entityData.OrderVoice);
     }
 
     void performActionOnSelection(Action<Entity, int> performAction)

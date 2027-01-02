@@ -177,7 +177,12 @@ public class Spawning : MonoBehaviour
 
     void handleKeyboard()
     {
-        if (!entity.IsEnabled || !entity.IsSelected || !Game.IsPlaying)
+        if (
+            !entity.IsEnabled
+            || !entity.IsSelected
+            || !EntityController.singleton.IsListening(entity)
+            || !Game.IsPlaying
+        )
             return;
 
         for (int i = 0; i < units.Length && i < TrainKeys.Length; i++)

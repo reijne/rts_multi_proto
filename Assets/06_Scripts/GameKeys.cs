@@ -33,6 +33,8 @@ public enum GameKey
     MakeGroup = 15,
     Sound = 16,
     Menu = 17,
+
+    NextKind = 18,
 }
 
 /// <summary> The keys that belong together, as a start. </summary>
@@ -72,6 +74,7 @@ public static class GameKeys
         { GameKey.MakeGroup, makeGroup },
         { GameKey.Sound, KeyCode.M },
         { GameKey.Menu, KeyCode.F10 },
+        { GameKey.NextKind, KeyCode.Tab },
     };
 
     // What is not in here is the same as in the other set.
@@ -340,6 +343,7 @@ public static class GameKeys
         {
             case GameKey.Attack:
             case GameKey.Stop:
+            case GameKey.NextKind:
                 return User.Units;
             case GameKey.TrainFirst:
             case GameKey.TrainSecond:

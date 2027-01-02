@@ -6997,6 +6997,7 @@ GameObject:
   - component: {fileID: 5076696975829659595}
   - component: {fileID: 2214692211864758712}
   - component: {fileID: 5296230231783644550}
+  - component: {fileID: 3134174734074033038}
   m_Layer: 5
   m_Name: Unit17
   m_TagString: Untagged
@@ -7079,6 +7080,19 @@ MonoBehaviour:
   icon: {fileID: 8876475061243864179}
   amount: {fileID: 4944057854356406008}
   healthBar: {fileID: 6831489834962843272}
+  group: {fileID: 3134174734074033038}
+--- !u!225 &3134174734074033038
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019192603204232425}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1025123694038124429
 GameObject:
   m_ObjectHideFlags: 0
@@ -7532,6 +7546,7 @@ GameObject:
   - component: {fileID: 2349524444016085456}
   - component: {fileID: 5512663156804742078}
   - component: {fileID: 8239478115723113891}
+  - component: {fileID: 658071263084584539}
   m_Layer: 5
   m_Name: Unit12
   m_TagString: Untagged
@@ -7614,6 +7629,19 @@ MonoBehaviour:
   icon: {fileID: 7690005112122451345}
   amount: {fileID: 27206473407291202}
   healthBar: {fileID: 550198519725534520}
+  group: {fileID: 658071263084584539}
+--- !u!225 &658071263084584539
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1076919835599380340}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1078114523761967868
 GameObject:
   m_ObjectHideFlags: 0
@@ -8496,6 +8524,7 @@ GameObject:
   - component: {fileID: 1539962826000846854}
   - component: {fileID: 1933387878220545348}
   - component: {fileID: 8337207153084095915}
+  - component: {fileID: 8328070419754474693}
   m_Layer: 5
   m_Name: Unit15
   m_TagString: Untagged
@@ -8578,6 +8607,19 @@ MonoBehaviour:
   icon: {fileID: 7585138945540567307}
   amount: {fileID: 6429774212449712258}
   healthBar: {fileID: 7629624087988252138}
+  group: {fileID: 8328070419754474693}
+--- !u!225 &8328070419754474693
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1241624491456291155}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1251780278915597218
 GameObject:
   m_ObjectHideFlags: 0
@@ -11244,6 +11286,7 @@ GameObject:
   - component: {fileID: 6704995588624955137}
   - component: {fileID: 608282934278647084}
   - component: {fileID: 2757698395131956962}
+  - component: {fileID: 3326317571440877087}
   m_Layer: 5
   m_Name: Unit23
   m_TagString: Untagged
@@ -11326,6 +11369,19 @@ MonoBehaviour:
   icon: {fileID: 8047455710358159467}
   amount: {fileID: 7072498128412552710}
   healthBar: {fileID: 4159817443540296885}
+  group: {fileID: 3326317571440877087}
+--- !u!225 &3326317571440877087
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1480326746441948499}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1508533376064797348
 GameObject:
   m_ObjectHideFlags: 0
@@ -11338,6 +11394,7 @@ GameObject:
   - component: {fileID: 8291929279685435875}
   - component: {fileID: 6032347682247374768}
   - component: {fileID: 9204120064202407107}
+  - component: {fileID: 7298616564430279432}
   m_Layer: 5
   m_Name: Unit13
   m_TagString: Untagged
@@ -11420,6 +11477,19 @@ MonoBehaviour:
   icon: {fileID: 7255762329923459500}
   amount: {fileID: 7199035384194662323}
   healthBar: {fileID: 9027271425081597235}
+  group: {fileID: 7298616564430279432}
+--- !u!225 &7298616564430279432
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1508533376064797348}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1521893290954881820
 GameObject:
   m_ObjectHideFlags: 0
@@ -11432,6 +11502,7 @@ GameObject:
   - component: {fileID: 7946267283379649457}
   - component: {fileID: 4014947323696855762}
   - component: {fileID: 4916294205729058765}
+  - component: {fileID: 8972251721541120234}
   m_Layer: 5
   m_Name: Unit14
   m_TagString: Untagged
@@ -11514,6 +11585,19 @@ MonoBehaviour:
   icon: {fileID: 4048263169319527407}
   amount: {fileID: 3795130939919114495}
   healthBar: {fileID: 5284289558597489326}
+  group: {fileID: 8972251721541120234}
+--- !u!225 &8972251721541120234
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521893290954881820}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1554698667856721160
 GameObject:
   m_ObjectHideFlags: 0
@@ -17940,6 +18024,7 @@ GameObject:
   - component: {fileID: 4241585816459036344}
   - component: {fileID: 5259974434315180148}
   - component: {fileID: 8641955249704905024}
+  - component: {fileID: 4795096458026803356}
   m_Layer: 5
   m_Name: Unit4
   m_TagString: Untagged
@@ -18022,6 +18107,19 @@ MonoBehaviour:
   icon: {fileID: 6609986052182221693}
   amount: {fileID: 7545384937643693746}
   healthBar: {fileID: 6404782034136025729}
+  group: {fileID: 4795096458026803356}
+--- !u!225 &4795096458026803356
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2635119456153345815}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2637457383602257403
 GameObject:
   m_ObjectHideFlags: 0
@@ -25753,6 +25851,7 @@ GameObject:
   - component: {fileID: 6548971309353172233}
   - component: {fileID: 4281263407115127072}
   - component: {fileID: 8367969567817405508}
+  - component: {fileID: 1222308248324248243}
   m_Layer: 5
   m_Name: Unit11
   m_TagString: Untagged
@@ -25835,6 +25934,19 @@ MonoBehaviour:
   icon: {fileID: 767109395290146089}
   amount: {fileID: 3656413958750646339}
   healthBar: {fileID: 8517550590366287730}
+  group: {fileID: 1222308248324248243}
+--- !u!225 &1222308248324248243
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4088702443996303906}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &4100149779798238522
 GameObject:
   m_ObjectHideFlags: 0
@@ -27020,6 +27132,7 @@ GameObject:
   - component: {fileID: 3964777859355125297}
   - component: {fileID: 1716682978134216989}
   - component: {fileID: 2736667421729894821}
+  - component: {fileID: 5453342476749548086}
   m_Layer: 5
   m_Name: Unit10
   m_TagString: Untagged
@@ -27102,6 +27215,19 @@ MonoBehaviour:
   icon: {fileID: 2367913080549356278}
   amount: {fileID: 3160919491018947141}
   healthBar: {fileID: 5127254282186014497}
+  group: {fileID: 5453342476749548086}
+--- !u!225 &5453342476749548086
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4221024476935098461}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &4222707716063915264
 GameObject:
   m_ObjectHideFlags: 0
@@ -32637,6 +32763,7 @@ GameObject:
   - component: {fileID: 9105950626654401198}
   - component: {fileID: 971837887115676765}
   - component: {fileID: 4662132165465545850}
+  - component: {fileID: 4766409541357532228}
   m_Layer: 5
   m_Name: Unit1
   m_TagString: Untagged
@@ -32719,6 +32846,19 @@ MonoBehaviour:
   icon: {fileID: 8649780443466263193}
   amount: {fileID: 3584097481400765813}
   healthBar: {fileID: 5766846309062865551}
+  group: {fileID: 4766409541357532228}
+--- !u!225 &4766409541357532228
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5006222814737852660}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5013578041768078878
 GameObject:
   m_ObjectHideFlags: 0
@@ -33018,6 +33158,7 @@ GameObject:
   - component: {fileID: 6408437567225553120}
   - component: {fileID: 6120142796917217085}
   - component: {fileID: 749828874161042607}
+  - component: {fileID: 6751235265013301406}
   m_Layer: 5
   m_Name: Unit6
   m_TagString: Untagged
@@ -33100,6 +33241,19 @@ MonoBehaviour:
   icon: {fileID: 1287191810731336646}
   amount: {fileID: 2774703185185405099}
   healthBar: {fileID: 7803407208945701061}
+  group: {fileID: 6751235265013301406}
+--- !u!225 &6751235265013301406
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5033930139658431682}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5036020139016734637
 GameObject:
   m_ObjectHideFlags: 0
@@ -34802,6 +34956,7 @@ GameObject:
   - component: {fileID: 5881083433529045871}
   - component: {fileID: 3469836391949899936}
   - component: {fileID: 4410821478992415617}
+  - component: {fileID: 930145904327333020}
   m_Layer: 5
   m_Name: Unit22
   m_TagString: Untagged
@@ -34884,6 +35039,19 @@ MonoBehaviour:
   icon: {fileID: 4139476691500358745}
   amount: {fileID: 319199008813691406}
   healthBar: {fileID: 3998375396186177711}
+  group: {fileID: 930145904327333020}
+--- !u!225 &930145904327333020
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5323135704875735253}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5340056973179389063
 GameObject:
   m_ObjectHideFlags: 0
@@ -40457,6 +40625,7 @@ GameObject:
   - component: {fileID: 5935009225516424833}
   - component: {fileID: 6266111753579978839}
   - component: {fileID: 8284174392579371774}
+  - component: {fileID: 4941836254795384379}
   m_Layer: 5
   m_Name: Unit19
   m_TagString: Untagged
@@ -40539,6 +40708,19 @@ MonoBehaviour:
   icon: {fileID: 177624162022477181}
   amount: {fileID: 2341660194242942317}
   healthBar: {fileID: 3402816954896008373}
+  group: {fileID: 4941836254795384379}
+--- !u!225 &4941836254795384379
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6122997864207639491}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6133354217806216864
 GameObject:
   m_ObjectHideFlags: 0
@@ -40688,6 +40870,7 @@ GameObject:
   - component: {fileID: 2915803355151139460}
   - component: {fileID: 555245209133806966}
   - component: {fileID: 9066460646151888375}
+  - component: {fileID: 2987007386649950319}
   m_Layer: 5
   m_Name: Unit21
   m_TagString: Untagged
@@ -40770,6 +40953,19 @@ MonoBehaviour:
   icon: {fileID: 9154027274337381809}
   amount: {fileID: 6250009434449856684}
   healthBar: {fileID: 3731839654528120258}
+  group: {fileID: 2987007386649950319}
+--- !u!225 &2987007386649950319
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6145682651574828205}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6169345522358793380
 GameObject:
   m_ObjectHideFlags: 0
@@ -41829,6 +42025,7 @@ GameObject:
   - component: {fileID: 16233188684963999}
   - component: {fileID: 5370848328423812624}
   - component: {fileID: 799551089608748510}
+  - component: {fileID: 520769086512670064}
   m_Layer: 5
   m_Name: Unit8
   m_TagString: Untagged
@@ -41911,6 +42108,19 @@ MonoBehaviour:
   icon: {fileID: 3597746638054214141}
   amount: {fileID: 7925582925531161828}
   healthBar: {fileID: 5481274966833519659}
+  group: {fileID: 520769086512670064}
+--- !u!225 &520769086512670064
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6306050198875298851}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6311831762248915042
 GameObject:
   m_ObjectHideFlags: 0
@@ -45310,6 +45520,7 @@ GameObject:
   - component: {fileID: 6553658984996120107}
   - component: {fileID: 7967672444387701086}
   - component: {fileID: 7378822754268915242}
+  - component: {fileID: 8046110109955947550}
   m_Layer: 5
   m_Name: Unit24
   m_TagString: Untagged
@@ -45392,6 +45603,19 @@ MonoBehaviour:
   icon: {fileID: 6855565702052571587}
   amount: {fileID: 528366108894895106}
   healthBar: {fileID: 665149548175573770}
+  group: {fileID: 8046110109955947550}
+--- !u!225 &8046110109955947550
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6976444112848653398}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6978689175688194020
 GameObject:
   m_ObjectHideFlags: 0
@@ -45404,6 +45628,7 @@ GameObject:
   - component: {fileID: 2774841786056366548}
   - component: {fileID: 1881319410108517806}
   - component: {fileID: 1953149180757905946}
+  - component: {fileID: 6574565449096816860}
   m_Layer: 5
   m_Name: Unit16
   m_TagString: Untagged
@@ -45486,6 +45711,19 @@ MonoBehaviour:
   icon: {fileID: 4060183530050779067}
   amount: {fileID: 8470319377071651466}
   healthBar: {fileID: 8514268189906230243}
+  group: {fileID: 6574565449096816860}
+--- !u!225 &6574565449096816860
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6978689175688194020}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6983638923632589062
 GameObject:
   m_ObjectHideFlags: 0
@@ -48040,6 +48278,7 @@ GameObject:
   - component: {fileID: 7186257855174033513}
   - component: {fileID: 6365159630055422441}
   - component: {fileID: 1633420888812165136}
+  - component: {fileID: 3764564280301108819}
   m_Layer: 5
   m_Name: Unit3
   m_TagString: Untagged
@@ -48122,6 +48361,19 @@ MonoBehaviour:
   icon: {fileID: 5871386853155378556}
   amount: {fileID: 925527392800966911}
   healthBar: {fileID: 1278473142212335794}
+  group: {fileID: 3764564280301108819}
+--- !u!225 &3764564280301108819
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7472180785956301485}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &7474916022625509752
 GameObject:
   m_ObjectHideFlags: 0
@@ -49066,6 +49318,7 @@ GameObject:
   - component: {fileID: 279829348009679959}
   - component: {fileID: 5533213725638075597}
   - component: {fileID: 2608610040776015863}
+  - component: {fileID: 2239974515011312066}
   m_Layer: 5
   m_Name: Unit18
   m_TagString: Untagged
@@ -49148,6 +49401,19 @@ MonoBehaviour:
   icon: {fileID: 5316487361381154655}
   amount: {fileID: 2358767464557023471}
   healthBar: {fileID: 3084014337087743367}
+  group: {fileID: 2239974515011312066}
+--- !u!225 &2239974515011312066
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7662469925162856403}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &7662486798796554122
 GameObject:
   m_ObjectHideFlags: 0
@@ -50846,6 +51112,7 @@ GameObject:
   - component: {fileID: 4552973229353071039}
   - component: {fileID: 5830757427497387530}
   - component: {fileID: 1247755424195022702}
+  - component: {fileID: 8343157035863538450}
   m_Layer: 5
   m_Name: Unit5
   m_TagString: Untagged
@@ -50928,6 +51195,19 @@ MonoBehaviour:
   icon: {fileID: 7625910048134499227}
   amount: {fileID: 5459042309474659850}
   healthBar: {fileID: 2628119627213766040}
+  group: {fileID: 8343157035863538450}
+--- !u!225 &8343157035863538450
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7884395436591368998}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &7920717206202921073
 GameObject:
   m_ObjectHideFlags: 0
@@ -51656,6 +51936,7 @@ GameObject:
   - component: {fileID: 4302584996275688113}
   - component: {fileID: 3889100230562628925}
   - component: {fileID: 9178887892096386336}
+  - component: {fileID: 4178049302379873280}
   m_Layer: 5
   m_Name: Unit20
   m_TagString: Untagged
@@ -51738,6 +52019,19 @@ MonoBehaviour:
   icon: {fileID: 3211508244711613358}
   amount: {fileID: 5694007117394451977}
   healthBar: {fileID: 5397765128228307770}
+  group: {fileID: 4178049302379873280}
+--- !u!225 &4178049302379873280
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7983847604079914810}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8027380543548262469
 GameObject:
   m_ObjectHideFlags: 0
@@ -52560,6 +52854,7 @@ GameObject:
   - component: {fileID: 7046063203641673999}
   - component: {fileID: 7724949655647100288}
   - component: {fileID: 2367338285801736069}
+  - component: {fileID: 216295306046385910}
   m_Layer: 5
   m_Name: Unit7
   m_TagString: Untagged
@@ -52642,6 +52937,19 @@ MonoBehaviour:
   icon: {fileID: 7389661960815668123}
   amount: {fileID: 8346632101240238898}
   healthBar: {fileID: 1152802782754775543}
+  group: {fileID: 216295306046385910}
+--- !u!225 &216295306046385910
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8267703434327954468}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8271074725416052540
 GameObject:
   m_ObjectHideFlags: 0
@@ -53476,6 +53784,7 @@ GameObject:
   - component: {fileID: 9118661851768944377}
   - component: {fileID: 8785505129007708419}
   - component: {fileID: 2576016267653006229}
+  - component: {fileID: 2356208065012153467}
   m_Layer: 5
   m_Name: Unit2
   m_TagString: Untagged
@@ -53558,6 +53867,19 @@ MonoBehaviour:
   icon: {fileID: 6325189370402174435}
   amount: {fileID: 6208060379337980411}
   healthBar: {fileID: 1725422037079908567}
+  group: {fileID: 2356208065012153467}
+--- !u!225 &2356208065012153467
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8350156866236559580}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8352737270399803985
 GameObject:
   m_ObjectHideFlags: 0
@@ -57562,6 +57884,7 @@ GameObject:
   - component: {fileID: 3468515697344849915}
   - component: {fileID: 980675700051887149}
   - component: {fileID: 5787646354137942207}
+  - component: {fileID: 2012223351541979887}
   m_Layer: 5
   m_Name: Unit9
   m_TagString: Untagged
@@ -57644,6 +57967,19 @@ MonoBehaviour:
   icon: {fileID: 9194826541828262827}
   amount: {fileID: 7639034221300100843}
   healthBar: {fileID: 1159299318560110724}
+  group: {fileID: 2012223351541979887}
+--- !u!225 &2012223351541979887
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8965976932672586371}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8971590799739209456
 GameObject:
   m_ObjectHideFlags: 0
