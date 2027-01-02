@@ -51,6 +51,17 @@ public static class UnitText
             FightingData data = fighting.fightingData;
             yield return $"Damage {number(data.Damage)} every {number(data.Cooldown)} s"
                 + $"   Reach {number(data.Ranges.attack)} m";
+
+            var extras = new List<string>();
+            if (data.SplashRadius > 0f)
+                extras.Add($"Area {number(data.SplashRadius)} m");
+            if (data.SlowedSpeed < 1f)
+                extras.Add(
+                    $"Slows <b>{1f - data.SlowedSpeed:0%}</b>"
+                        + $" for {number(data.SecondsSlowed)} s"
+                );
+            if (extras.Count > 0)
+                yield return string.Join("   ", extras);
         }
 
         if (unit.TryGetComponent(out Healing healing))

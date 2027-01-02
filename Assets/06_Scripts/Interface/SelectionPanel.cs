@@ -19,8 +19,12 @@ public class SelectionPanel : MonoBehaviour
     RectTransform trainingPanel;
 
     [Header("One unit")]
+    [Tooltip("Gets wider for somebody who can do a lot.")]
     [SerializeField]
-    GameObject single;
+    LayoutElement single;
+
+    [SerializeField]
+    float smallestWidth = 520f;
 
     [SerializeField]
     Image icon;
@@ -64,7 +68,7 @@ public class SelectionPanel : MonoBehaviour
         if (units.Count == 0)
             return;
 
-        single.SetActive(units.Count == 1);
+        single.gameObject.SetActive(units.Count == 1);
         group.gameObject.SetActive(units.Count > 1);
         if (units.Count == 1)
             showOne(units[0]);
@@ -90,6 +94,10 @@ public class SelectionPanel : MonoBehaviour
         icon.sprite = unit.entityData.Icon;
         title.text = unit.entityData.DisplayName;
         skills.text = UnitText.Describe(unit);
+        single.preferredWidth = Mathf.Max(
+            smallestWidth,
+            skills.rectTransform.anchoredPosition.x + skills.preferredWidth
+        );
     }
 
     void showGroup(List<Entity> units)
