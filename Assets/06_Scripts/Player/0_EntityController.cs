@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class EntityController : MonoBehaviour
@@ -25,6 +26,15 @@ public class EntityController : MonoBehaviour
 
     // Nothing when the player is not sending units anywhere.
     OrderDrag drag;
+
+    /// <summary> The key of every formation. </summary>
+    public static readonly (GameKey key, FormationShape shape)[] Shapes =
+    {
+        (GameKey.Line, FormationShape.Line),
+        (GameKey.Box, FormationShape.Box),
+        (GameKey.Spread, FormationShape.Spread),
+        (GameKey.Split, FormationShape.Split),
+    };
 
     /// <summary> The attack key was pressed, so the next click is an attack. </summary>
     public bool IsChoosingAttack { get; private set; } = false;
@@ -132,7 +142,12 @@ public class EntityController : MonoBehaviour
         List<Entity> units = this.units;
         if (facing != null && units.Count > 0)
             EntitySelectionDisplay.singleton.DrawFormation(
-                Formation.GetSpots(units, toCell(drag.spot), facing.Value),
+                Formation.GetSpots(
+                    units,
+                    toCell(drag.spot),
+                    facing.Value,
+                    Shape
+                ),
                 toCell(drag.spot),
                 facing.Value
             );
@@ -390,7 +405,13 @@ public class EntityController : MonoBehaviour
             && (
                 isNearEnemies || units.TrueForAll(unit => unit.fighting == null)
             );
-        var spots = Formation.GetSpots(units, desiredLocation, facing);
+
+        // Whoever joined the group stands like the others.
+        FormationShape shape = Shape;
+        foreach (Entity unit in units)
+            unit.moving.Shape = shape;
+
+        var spots = Formation.GetSpots(units, desiredLocation, facing, shape);
         foreach (Entity unit in units)
             give(
                 unit.moving,
@@ -403,6 +424,143 @@ public class EntityController : MonoBehaviour
             March.Leave(units);
         else
             March.Start(units);
+    }
+
+    /// <summary> How most of the units stand that get the next order. </summary>
+    public FormationShape Shape =>
+        units
+            .GroupBy(unit => unit.moving.Shape)
+            .OrderByDescending(same => same.Count())
+            .Select(same => same.Key)
+            .FirstOrDefault();
+
+    /// <summary> Whether there is a group that can stand in some way. </summary>
+    public bool HasFormation => units.Count > 1;
+
+    /// <summary>
+    ///     From now on the group stands like this. It starts with it right away,
+    ///     where it is or where it was going.
+    /// </summary>
+    public void Arrange(FormationShape shape)
+    {
+        List<Entity> units = this.units;
+        if (units.Count < 2)
+            return;
+
+        foreach (Entity unit in units)
+            unit.moving.Shape = shape;
+        playOrderSound();
+
+        // They are busy with one enemy, so they stand like this after that.
+        if (units.Exists(unit => unit.moving.OrderedTarget != null))
+            return;
+
+        bool isOnTheWay = units.TrueForAll(unit => unit.moving.IsOrdered);
+        if (isOnTheWay)
+            arrangeRoute(units, shape);
+        else
+            arrangeHere(units, shape);
+    }
+
+    void arrangeHere(List<Entity> units, FormationShape shape)
+    {
+        Vector3 front = Vector3.zero;
+        foreach (Entity unit in units)
+            front += unit.transform.forward;
+
+        Vector3 middle = getMiddle(
+            units.Select(unit => unit.transform.position).ToList(),
+            front
+        );
+
+        // First take the new places, and then go on with the fight.
+        bool isNearEnemies = units.Exists(
+            unit => unit.fighting != null && unit.fighting.IsNearEnemies
+        );
+        if (isNearEnemies)
+            front = getEnemyDirection(units, middle);
+
+        foreach (
+            var (unit, spot) in Formation.GetSpots(units, middle, front, shape)
+        )
+            unit.moving.Execute(
+                isNearEnemies
+                    ? Order.Move(spot, front)
+                    : Order.AttackMove(spot, front)
+            );
+
+        March.Leave(units);
+    }
+
+    /// <summary> Every stop on the way, and the end of it. </summary>
+    static void arrangeRoute(List<Entity> units, FormationShape shape)
+    {
+        List<List<Order>> routes = units
+            .Select(
+                unit =>
+                    unit.moving.Route
+                        .Prepend(unit.moving.CurrentOrder.Value)
+                        .ToList()
+            )
+            .ToList();
+        int stops = routes.Min(route => route.Count);
+
+        for (int i = 0; i < stops; i++)
+        {
+            // Somebody who was further gets the last ones.
+            List<Order> orders = routes
+                .Select(route => route[route.Count - stops + i])
+                .ToList();
+            if (orders[0].kind == OrderKind.Attack)
+            {
+                for (int k = 0; k < units.Count; k++)
+                    units[k].moving.AddToRoute(orders[k]);
+                continue;
+            }
+
+            Vector3 front =
+                orders[0].facing ?? orders[0].Spot - getStart(units);
+            Vector3 middle = getMiddle(
+                orders.Select(order => order.Spot).ToList(),
+                front
+            );
+
+            foreach (
+                var (unit, spot) in Formation.GetSpots(
+                    units,
+                    middle,
+                    front,
+                    shape
+                )
+            )
+            {
+                Order order =
+                    orders[0].kind == OrderKind.Move
+                        ? Order.Move(spot, front)
+                        : Order.AttackMove(spot, front);
+                if (i == 0)
+                    unit.moving.Execute(order);
+                else
+                    unit.moving.AddToRoute(order);
+            }
+        }
+    }
+
+    /// <summary> Halfway from left to right, and from the front to the back. </summary>
+    static Vector3 getMiddle(List<Vector3> spots, Vector3 front)
+    {
+        front.y = 0f;
+        Quaternion turn =
+            front.sqrMagnitude > 0.01f
+                ? Quaternion.LookRotation(front)
+                : Quaternion.identity;
+        Quaternion back = Quaternion.Inverse(turn);
+
+        var area = new Bounds(back * spots[0], Vector3.zero);
+        foreach (Vector3 spot in spots)
+            area.Encapsulate(back * spot);
+
+        return turn * area.center;
     }
 
     /// <summary> Where the group will be when it starts with this order. </summary>
@@ -471,6 +629,11 @@ public class EntityController : MonoBehaviour
             IsChoosingAttack = !IsChoosingAttack;
         else if (GameKeys.IsPressed(GameKey.Stop))
             stopSelection();
+
+        if (isOnlyUnits)
+            foreach (var (key, shape) in Shapes)
+                if (GameKeys.IsPressed(key))
+                    Arrange(shape);
 
         if (GameKeys.IsPressed(GameKey.NextKind))
             ChooseKind(Game.IsShiftDown ? -1 : 1);

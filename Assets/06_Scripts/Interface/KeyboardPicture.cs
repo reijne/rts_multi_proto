@@ -68,6 +68,10 @@ public class KeyboardPicture : MonoBehaviour
             case GameKey.Attack:
             case GameKey.Stop:
             case GameKey.NextKind:
+            case GameKey.Line:
+            case GameKey.Box:
+            case GameKey.Spread:
+            case GameKey.Split:
                 return units;
             case GameKey.Home:
             case GameKey.Barracks:

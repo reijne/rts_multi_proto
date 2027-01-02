@@ -851,6 +851,7 @@ MonoBehaviour:
   - Every enemy you beat gives gold. More soldiers beat more enemies.
   - Press {Stop} to stop, and your soldiers stay where they are.
   - Press {NextKind} to give orders to one kind of soldier in a group.
+  - Press {Spread} to spread a group out. Then a golem hits fewer soldiers at once.
   - A fallen building leaves a ruin. Pay 250 gold, and your men build it up again.
 --- !u!1 &7061634460109323947
 GameObject:

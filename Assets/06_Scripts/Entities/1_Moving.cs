@@ -78,6 +78,9 @@ public class Moving : MonoBehaviour
     /// </summary>
     public float SpeedLimit { get; set; } = Mathf.Infinity;
 
+    /// <summary> How the player wants the group of this unit to stand. </summary>
+    public FormationShape Shape { get; set; } = FormationShape.Line;
+
     public bool IsWalking =>
         entity.IsEnabled
         && (navMeshAgent.pathPending || navMeshAgent.velocity.magnitude > 0.5f);

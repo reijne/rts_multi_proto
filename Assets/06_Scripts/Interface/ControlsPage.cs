@@ -187,6 +187,14 @@ public class ControlsPage : MonoBehaviour
                 return "stop";
             case GameKey.NextKind:
                 return "give orders to one kind of the group";
+            case GameKey.Line:
+                return "stand in lines";
+            case GameKey.Box:
+                return "stand in a box";
+            case GameKey.Spread:
+                return "spread out";
+            case GameKey.Split:
+                return "split in two";
             case GameKey.Home:
                 return "go to your base";
             case GameKey.Barracks:

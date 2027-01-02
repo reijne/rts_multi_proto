@@ -30,7 +30,15 @@ public static class Pace
             middle += unit.transform.position / units.Count;
         }
 
-        float room = roomPerUnit * Mathf.Sqrt(units.Count);
+        // In a box nobody is behind, and a spread group needs more room.
+        FormationShape shape = units[0].moving.Shape;
+        if (shape == FormationShape.Box)
+            hasFront = false;
+
+        float room =
+            roomPerUnit
+            * Mathf.Sqrt(units.Count)
+            * (shape == FormationShape.Spread ? Formation.SpreadRoom : 1f);
         foreach (Entity unit in units)
         {
             Transform body = unit.transform;

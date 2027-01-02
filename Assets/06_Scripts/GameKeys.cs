@@ -35,6 +35,11 @@ public enum GameKey
     Menu = 17,
 
     NextKind = 18,
+
+    Line = 19,
+    Box = 20,
+    Spread = 21,
+    Split = 22,
 }
 
 /// <summary> The keys that belong together, as a start. </summary>
@@ -75,6 +80,10 @@ public static class GameKeys
         { GameKey.Sound, KeyCode.M },
         { GameKey.Menu, KeyCode.F10 },
         { GameKey.NextKind, KeyCode.Tab },
+        { GameKey.Line, KeyCode.Z },
+        { GameKey.Box, KeyCode.X },
+        { GameKey.Spread, KeyCode.C },
+        { GameKey.Split, KeyCode.B },
     };
 
     // What is not in here is the same as in the other set.
@@ -93,6 +102,7 @@ public static class GameKeys
         { GameKey.TrainSecond, KeyCode.W },
         { GameKey.TrainThird, KeyCode.E },
         { GameKey.TrainFourth, KeyCode.R },
+        { GameKey.Split, KeyCode.V },
     };
 
     // Ctrl and a number can go to another tab of a browser.
@@ -344,6 +354,10 @@ public static class GameKeys
             case GameKey.Attack:
             case GameKey.Stop:
             case GameKey.NextKind:
+            case GameKey.Line:
+            case GameKey.Box:
+            case GameKey.Spread:
+            case GameKey.Split:
                 return User.Units;
             case GameKey.TrainFirst:
             case GameKey.TrainSecond:
